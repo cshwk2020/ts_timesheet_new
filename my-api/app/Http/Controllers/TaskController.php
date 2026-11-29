@@ -10,6 +10,34 @@ use Illuminate\Support\Facades\Log;
 class TaskController extends Controller
 {
     // listAllTasks
+    public function index(Request $request) {
+
+        $userId = $request->header('X-User-Id');
+        
+        $query = Task::where('user_id', $userId)->with('taskType');
+
+        if ($request->has('start') && $request->has('end')) {
+            $start = $request->start;
+            $end = $request->end;
+            
+            $query->where(function ($q) use ($start, $end) {
+                $q->where('from_timestamp', '<=', $end)
+                ->where('to_timestamp', '>=', $start);
+            });
+        }
+        /*
+        if ($request->has('start') && $request->has('end')) {
+            $query->where(function ($q) use ($request) {
+                $q->whereBetween('from_timestamp', [$request->start, $request->end])
+                ->orWhereBetween('to_timestamp', [$request->start, $request->end]);
+            });
+        }
+        */
+
+        return response()->json($query->orderBy('from_timestamp', 'asc')->get());
+    }
+
+    /*
     public function index(Request $request)
     {
         Log::error("TaskController");
@@ -21,6 +49,7 @@ class TaskController extends Controller
         
         return response()->json($tasks);
     }
+    */
 
     // saveTask (Create)
     public function store(Request $request)
