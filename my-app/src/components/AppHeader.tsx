@@ -2,9 +2,10 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../reducers';
 import { logoutAsync } from '../actions/authThunks';
-import { setViewMode } from '../actions/calendarActions'; // 👈 Import action
+import { setViewMode, toggleTaskTypeManager } from '../actions/calendarActions'; // 👈 Import action
 import { TOGGLE_TASK_TYPE_MANAGER } from '../types'; 
 import './AppHeader.css';
+import { List, Menu, Settings, X } from 'lucide-react';
 
 export const AppHeader = () => {
   const dispatch = useDispatch();
@@ -37,30 +38,55 @@ export const AppHeader = () => {
     setIsMenuOpen(false);
   };
 
+  const handleOpenTaskTypes = () => {
+    dispatch(toggleTaskTypeManager(true));
+    setIsMenuOpen(false); // Close menu after clicking
+  };
+
   return (
     <header className="app-header">
-      <div className="header-left">
-        <button className="header-icon-btn">☰</button>
-        <span className="header-logo">my-app</span>
+      <div className="header-left" ref={menuRef}>
+        {/* 👇 Toggle Menu Button */}
+        <button className="icon-btn" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+          {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
+        <h1 className="app-title">my-app</h1>
+
+        {/* 👇 The Dropdown Menu */}
+        {isMenuOpen && (
+          <div className="nav-dropdown">
+            <button className="nav-item" onClick={handleOpenTaskTypes}>
+              <List size={16} />
+              Manage Task Types
+            </button>
+            <button className="dropdown-logout" onClick={handleLogout}>
+                Log Out
+              </button>
+            <button className="nav-item" onClick={() => { setIsMenuOpen(false); alert('Settings coming soon!'); }}>
+              <Settings size={16} />
+              Settings
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="header-center">
         <div className="header-view-toggles">
           {/* 👈 Dispatch setViewMode instead of local state */}
           <button 
-            className={`view-toggle ${viewMode === 'day' ? 'active' : ''}`}
+            className={`switch-toggle-btn ${viewMode === 'day' ? 'active' : ''}`}
             onClick={() => dispatch(setViewMode('day'))}
           >
             Day
           </button>
           <button 
-            className={`view-toggle ${viewMode === 'week' ? 'active' : ''}`}
+            className={`switch-toggle-btn ${viewMode === 'week' ? 'active' : ''}`}
             onClick={() => dispatch(setViewMode('week'))}
           >
             Week
           </button>
           <button 
-            className={`view-toggle ${viewMode === 'month' ? 'active' : ''}`}
+            className={`switch-toggle-btn ${viewMode === 'month' ? 'active' : ''}`}
             onClick={() => dispatch(setViewMode('month'))}
           >
             Month
@@ -69,33 +95,9 @@ export const AppHeader = () => {
       </div>
 
       <div className="header-right">
-        <button className="header-icon-btn">⚙</button>
+         
         
-        <div className="user-menu-container" ref={menuRef}>
-          <button 
-            className="user-avatar-btn" 
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-          >
-            {user?.username?.charAt(0).toUpperCase() || 'U'}
-          </button>
-
-          {isMenuOpen && (
-            <div className="user-dropdown">
-              <div className="dropdown-header">
-                <span className="dropdown-username">{user?.username || 'User'}</span>
-                <span className="dropdown-user-id">ID: {user?.user_id}</span>
-              </div>
-              <div className="dropdown-divider" />
-              <button className="dropdown-item" onClick={handleManageTaskTypes}>
-                Manage Task Types
-              </button>
-              <div className="dropdown-divider" />
-              <button className="dropdown-logout" onClick={handleLogout}>
-                Log Out
-              </button>
-            </div>
-          )}
-        </div>
+         
       </div>
     </header>
   );
