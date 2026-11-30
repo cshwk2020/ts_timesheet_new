@@ -2,6 +2,40 @@
 
 import type { Task } from "../types";
 
+
+// src/utils/dateHelpers.ts
+export const getDateRange = (currentDate: string, viewMode: 'day' | 'week' | 'month') => {
+  const date = new Date(currentDate);
+  let start = new Date(date);
+  let end = new Date(date);
+
+  if (viewMode === 'day') {
+    start.setHours(0, 0, 0, 0);
+    end.setHours(23, 59, 59, 999);
+  } else if (viewMode === 'week') {
+    const dayOfWeek = date.getDay();
+    start.setDate(date.getDate() - dayOfWeek);
+    start.setHours(0, 0, 0, 0);
+    end.setDate(start.getDate() + 6);
+    end.setHours(23, 59, 59, 999);
+  } else if (viewMode === 'month') {
+    start.setDate(1);
+    start.setHours(0, 0, 0, 0);
+    end = new Date(start.getFullYear(), start.getMonth() + 1, 0);
+    end.setHours(23, 59, 59, 999);
+  }
+
+  const result = {
+    start: start.getTime(),
+    end: end.getTime(),
+  }
+
+  console.log(`DEBUG getDateRange==`, start, end, result);
+
+  return result;
+};
+
+
 export const generateId = (): string => {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID();
@@ -9,6 +43,14 @@ export const generateId = (): string => {
   return `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
 };
 
+
+// Helper to format date as YYYY-MM-DD HH:mm:ss in LOCAL time
+export const formatLocalDateTime = (date: Date) => {
+  const pad = (n: number) => n.toString().padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+};
+
+ 
 export const formatDateTime = (isoString: string): string => {
   return new Date(isoString).toLocaleString();
 };

@@ -9,8 +9,17 @@ import {
   ADD_TASK_TYPE, 
   UPDATE_TASK_TYPE,
   TOGGLE_TASK_STATUS, 
-  SET_TASKS
+  SET_TASKS,
+  type Task
 } from '../types';
+
+import { 
+  OPTIMISTIC_TOGGLE, 
+  SYNC_SUCCESS, 
+  SYNC_ERROR, 
+  CLEAR_SYNC_STATUS 
+} from '../types';
+
 
 const initialState: TaskState = {
   tasks: [],
@@ -50,11 +59,53 @@ const taskReducer = (
           taskTypes: action.payload,
         };
 
+    /*
     case SET_TASKS:
         return {
           ...state,
           tasks: action.payload,
         };
+    */
+
+    // src/reducers/taskReducer.ts
+    /*
+    case SET_TASKS:
+      // Instead of replacing, merge the new tasks with the existing ones.
+      // We use a Map to ensure we don't duplicate tasks if they already exist.
+      const taskMap = new Map(state.tasks.map(t => [t.id, t]));
+      action.payload.forEach((newTask: Task) => {
+        taskMap.set(newTask.id, newTask); // Overwrite if it exists, add if new
+      });
+      
+      return {
+        ...state,
+        tasks: Array.from(taskMap.values()),
+      };
+      */
+
+    case SET_TASKS:
+      //const { tasks: newTasks, start, end } = action.payload;
+
+      const payload = action.payload as { tasks: Task[]; start: number; end: number };
+      
+      // 2. Default to empty array if tasks is missing (safety net)
+      const newTasks = payload.tasks || []; 
+      const start = payload.start;
+      const end = payload.end;
+
+
+      // 1. Keep tasks that are OUTSIDE the fetched date range
+      const tasksOutsideRange = state.tasks.filter(task => {
+        return task.to_timestamp < start || task.from_timestamp > end;
+      });
+
+      // 2. Combine them with the NEW tasks from the server
+      // If server returns [], the UI correctly reflects the deletion for this window!
+      return {
+        ...state,
+        tasks: [...tasksOutsideRange, ...newTasks], 
+      };
+
 
     case ADD_TASK_TYPE:
       return {
@@ -71,23 +122,61 @@ const taskReducer = (
       };
 
      case TOGGLE_TASK_STATUS:
-      console.log('TOGGLE_TASK_STATUS...0...');
+
         return {
           ...state,
           tasks: state.tasks.map((t) => {
             if (t.id === action.payload) {
-              // 👇 MUST create a new object reference
               return {
                 ...t,
                 status: t.status === 'done' ? 'planned' : 'done',
               };
             }
-            console.log('TOGGLE_TASK_STATUS...1...');
+
             return t;
           }),
         };
- 
- 
+
+    case OPTIMISTIC_TOGGLE:
+      return {
+        ...state,
+        tasks: state.tasks.map((t) => 
+          t.id === action.payload.id 
+            ? { ...t, status: action.payload.status, syncStatus: action.payload.syncStatus } 
+            : t
+        ),
+      };
+
+    case SYNC_SUCCESS:
+      return {
+        ...state,
+        tasks: state.tasks.map((t) => 
+          t.id === action.payload.id 
+            ? { ...t, syncStatus: action.payload.syncStatus } 
+            : t
+        ),
+      };
+
+    case SYNC_ERROR:
+      return {
+        ...state,
+        tasks: state.tasks.map((t) => 
+          t.id === action.payload.id 
+            ? { ...t, syncStatus: action.payload.syncStatus } 
+            : t
+        ),
+      };
+
+    case CLEAR_SYNC_STATUS:
+      return {
+        ...state,
+        tasks: state.tasks.map((t) => 
+          t.id === action.payload 
+            ? { ...t, syncStatus: 'idle' } 
+            : t
+        ),
+      };
+  
     default:
       return state;
   }

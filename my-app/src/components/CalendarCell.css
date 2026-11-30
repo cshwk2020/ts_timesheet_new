@@ -1,0 +1,65 @@
+/* Add to the end of your task-line styles */
+
+.task-sync-indicator {
+  margin-left: auto; /* Push to the right */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px; /* Reserve space so layout doesn't jump */
+}
+
+/* Spinner for saving */
+.mini-spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(0, 0, 0, 0.1);
+  border-top-color: #3461ff; /* Use your theme primary color */
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Green tick for success */
+.icon-sync-success {
+  color: #10b981; /* Tailwind green-500 */
+  animation: popIn 0.3s ease-out;
+}
+
+/* Red cross and retry button */
+.sync-error-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  animation: popIn 0.3s ease-out;
+}
+
+.icon-sync-error {
+  color: #ef4444; /* Tailwind red-500 */
+}
+
+.retry-btn {
+  background: transparent;
+  border: 1px solid #ef4444;
+  color: #ef4444;
+  border-radius: 4px;
+  padding: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.retry-btn:hover {
+  background: #ef4444;
+  color: white;
+}
+
+/* Simple pop-in animation for the icons */
+@keyframes popIn {
+  0% { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}

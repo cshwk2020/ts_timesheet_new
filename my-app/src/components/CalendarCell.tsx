@@ -1,9 +1,13 @@
-// src/components/CalendarCell.tsx
 import React from 'react';
 import type { Task } from '../types';
-import { toggleTaskStatus } from '../actions/taskActions';
-import { Check, Circle } from 'lucide-react';
+import { ErrorMessages } from '../constants/errorMessages';
+import { getErrorMessage } from '../utils/errorHandler';
+
+import { Check, Circle, XCircle, CheckCircle, RefreshCw } from 'lucide-react';
 import { useDispatch } from 'react-redux';
+import { toggleTaskAsync } from '../actions/taskThunks';
+import { setError } from '../actions/errorActions';
+import './CalendarCell.css';
 
 interface CalendarCellProps {
   task: Task;
@@ -15,14 +19,11 @@ interface CalendarCellProps {
 export const CalendarCell: React.FC<CalendarCellProps> = ({ task, cellDate, hour, onTaskClick }) => {
   const dispatch = useDispatch();
 
-  const start = new Date(task.from_datetime);
-  const end = new Date(task.to_datetime);
+  const start = new Date(task.from_timestamp);
+  const end = new Date(task.to_timestamp);
 
-  // Format helper to keep it clean (e.g., 06:00)
   const formatTime = (d: Date) => 
     `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-
-  const rangeLabel = `[${formatTime(start)}-${formatTime(end)}]`;
 
   const cellStart = new Date(cellDate);
   cellStart.setHours(hour, 0, 0, 0);
@@ -31,32 +32,36 @@ export const CalendarCell: React.FC<CalendarCellProps> = ({ task, cellDate, hour
 
   const overlapStart = Math.max(start.getTime(), cellStart.getTime());
   const overlapEnd = Math.min(end.getTime(), cellEnd.getTime());
-
   const minutesInCell = Math.max(0, Math.round((overlapEnd - overlapStart) / 60000));
   const formattedMinutes = String(minutesInCell).padStart(2, '0');
 
-  const handleToggle = (e: React.MouseEvent) => {
-    console.log(`handleToggle...0...`, handleToggle);
+  const handleToggle = async (e: React.MouseEvent) => {
     e.stopPropagation(); 
-    e.preventDefault(); // Add this just in case
+    e.preventDefault(); 
     
-    console.log("🔴 CHECKBOX CLICKED!", task.id); // 👈 ADD THIS
-    
-    dispatch(toggleTaskStatus(task.id));
+    try {
+      dispatch({ type: 'CLEAR_ERROR' });   
+      // 👈 Pass the ID and the CURRENT status to trigger the optimistic update
+      await dispatch(toggleTaskAsync(task.id, task.status) as any);
+    } catch (error) {
+      dispatch(setError(getErrorMessage(error, ErrorMessages.TASK_SAVE)));
+    } 
+  };
+
+  const handleRetry = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    handleToggle(e); // Just call toggle again to retry
   };
 
   return (
     <div 
-      // 👇 Add dynamic classes for the visual style
       className={`task-line ${task.status === 'planned' ? 'is-planned' : 'is-done'}`}
       onClick={(e) => {
-        console.log('TEST...');
         e.stopPropagation();
         onTaskClick(task);
       }}
     >
-         
-      {/* 👇 Clickable Status Icon */}
+      {/* 👈 The Checkbox Toggle */}
       <div className="task-status-toggle" onClick={handleToggle}>
         {task.status === 'done' ? (
           <Check size={14} className="icon-done" />
@@ -65,14 +70,31 @@ export const CalendarCell: React.FC<CalendarCellProps> = ({ task, cellDate, hour
         )}
       </div>
 
- 
-      
       <span className="task-details">{task.task_details}</span>
       
       <span className="task-duration">
         <span>{formattedMinutes} min</span>
       </span>
-      
+
+      {/* 👈 The Sync Status Indicator */}
+      <div className="task-sync-indicator">
+        {task.syncStatus === 'saving' && (
+          <div className="mini-spinner" />
+        )}
+        
+        {task.syncStatus === 'success' && (
+          <CheckCircle size={16} className="icon-sync-success" />
+        )}
+        
+        {task.syncStatus === 'error' && (
+          <div className="sync-error-group">
+            <XCircle size={16} className="icon-sync-error" />
+            <button className="retry-btn" onClick={handleRetry} title="Retry Save">
+              <RefreshCw size={12} />
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

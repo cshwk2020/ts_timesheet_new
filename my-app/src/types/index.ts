@@ -1,6 +1,8 @@
 // src/types/index.ts
 
  
+ 
+
 
 // --- AUTH TYPES ---
 export interface User {
@@ -31,13 +33,19 @@ export type AuthAction =
 export interface CalendarState {
   currentDate: string;  
   viewMode: 'day' | 'week' | 'month';  
-  isTaskTypeManagerOpen: boolean;     
+  isTaskTypeManagerOpen: boolean;  
+  isFetching: boolean;
 }
 
 export const SET_CURRENT_DATE = 'SET_CURRENT_DATE';
 export const SET_VIEW_MODE = 'SET_VIEW_MODE';
 export const TOGGLE_TASK_TYPE_MANAGER = 'TOGGLE_TASK_TYPE_MANAGER';
+export const SET_IS_FETCHING = 'SET_IS_FETCHING';
 
+export interface SetIsFetchingAction {
+  type: typeof SET_IS_FETCHING;
+  payload: boolean;
+}
  
 
 interface SetCurrentDateAction {
@@ -71,6 +79,38 @@ export const ADD_TASK_TYPE = 'ADD_TASK_TYPE';
 export const UPDATE_TASK_TYPE = 'UPDATE_TASK_TYPE';
 export const TOGGLE_TASK_STATUS = 'TOGGLE_TASK_STATUS';
  
+// src/types/index.ts
+export type SyncStatus = 'idle' | 'saving' | 'success' | 'error';
+
+// --- Action Constants ---
+export const OPTIMISTIC_TOGGLE = 'OPTIMISTIC_TOGGLE';
+export const SYNC_SUCCESS = 'SYNC_SUCCESS';
+export const SYNC_ERROR = 'SYNC_ERROR';
+export const CLEAR_SYNC_STATUS = 'CLEAR_SYNC_STATUS';
+
+ 
+export interface OptimisticToggleAction {
+  type: typeof OPTIMISTIC_TOGGLE;
+  payload: { id: string; status: 'planned' | 'done'; syncStatus: SyncStatus };
+}
+
+export interface SyncSuccessAction {
+  type: typeof SYNC_SUCCESS;
+  payload: { id: string; syncStatus: SyncStatus };
+}
+
+export interface SyncErrorAction {
+  type: typeof SYNC_ERROR;
+  payload: { id: string; syncStatus: SyncStatus };
+}
+
+export interface ClearSyncStatusAction {
+  type: typeof CLEAR_SYNC_STATUS;
+  payload: string; // Task ID
+}
+
+
+
 
 
 /**
@@ -100,6 +140,8 @@ export interface Task {
   task_type_id: string;
   status: 'planned' | 'done';
   difficulty_level: number;
+
+  syncStatus?: SyncStatus;
 }
 
 
@@ -128,11 +170,21 @@ export interface SetTaskTypesAction {
   type: typeof SET_TASK_TYPES;
   payload: TaskType[];
 }
-
+/*
 export interface SetTasksAction {
   type: typeof SET_TASKS;
   payload: Task[];
 }
+*/
+export interface SetTasksAction {
+  type: typeof SET_TASKS;
+  payload: {
+    tasks: Task[];
+    start: number;
+    end: number;
+  };
+}
+
 
 export interface UpdateTaskAction {
   type: typeof UPDATE_TASK;
@@ -155,7 +207,11 @@ interface UpdateTaskTypeAction {
 }
 
 //
-export type TaskAction = AddTaskAction | SetTaskTypesAction | UpdateTaskAction | DeleteTaskAction | AddTaskTypeAction | UpdateTaskTypeAction | SetTasksAction | ToggleTaskStatusAction;
+export type TaskAction =  | SetTaskTypesAction | AddTaskAction | UpdateTaskAction | DeleteTaskAction 
+                          | AddTaskTypeAction | UpdateTaskTypeAction 
+                          | SetTasksAction | ToggleTaskStatusAction
+                          | OptimisticToggleAction   
+                          | SyncSuccessAction | SyncErrorAction | ClearSyncStatusAction;
 
 
 
@@ -239,6 +295,7 @@ export type AppActionTypes = TaskAction
   | ToggleTaskTypeManagerAction 
   | SetCurrentDateAction
   | TaskAction
+  | SetIsFetchingAction
   | AuthAction;
 
 

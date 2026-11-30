@@ -15,11 +15,14 @@ const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
 const CalendarDayView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
 
-  const tasks = useSelector((state: RootState) => state.tasks.tasks);
-  
-  const currentDateStr = useSelector((state: RootState) => state.calendar.currentDate);
-  const selectedDate = new Date(currentDateStr);
- 
+  const allTasks = useSelector((state: RootState) => state.tasks.tasks);
+const currentDate = new Date(useSelector((state: RootState) => state.calendar.currentDate));
+
+// Filter locally for this specific day
+const todaysTasks = allTasks.filter(task => {
+  const taskDate = new Date(task.from_timestamp);
+  return taskDate.toDateString() === currentDate.toDateString();
+});
 
   const getTasksForHour = (date: Date, hour: number) => {
     const cellStart = new Date(date);
@@ -27,7 +30,7 @@ const CalendarDayView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
     const cellEnd = new Date(date);
     cellEnd.setHours(hour + 1, 0, 0, 0); 
 
-    return tasks.filter((t) => {
+    return todaysTasks.filter((t) => {
       return t.from_timestamp < cellEnd.getTime() && t.to_timestamp > cellStart.getTime();
     });
   };
@@ -38,11 +41,10 @@ const CalendarDayView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
 return (
     <div className="day-view">
  
-
       <div className="day-view-hours">
         {HOURS.map((hour) => {
-          const cellTasks = getTasksForHour(selectedDate, hour);
-          const cellDate = new Date(selectedDate);
+          const cellTasks = getTasksForHour(currentDate, hour);
+          const cellDate = new Date(currentDate);
           cellDate.setHours(hour, 0, 0, 0);
 
           return (

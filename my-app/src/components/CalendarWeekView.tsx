@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { type RootState } from '../reducers';
 import { CalendarWeekCell } from './CalendarWeekCell';
@@ -15,16 +15,12 @@ const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
 const CalendarWeekView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
   const tasks = useSelector((state: RootState) => state.tasks.tasks);
-  
-  // Inside the component:
   const currentDateStr = useSelector((state: RootState) => state.calendar.currentDate);
   const currentDate = new Date(currentDateStr);
  
-  // Calculate the 7 days of the current week (Sunday to Saturday)
   const weekDays = useMemo(() => {
     const days = [];
     const startOfWeek = new Date(currentDate);
-    // Get current day of week (0 = Sun, 1 = Mon, etc.) and shift back to Sunday
     const dayOfWeek = startOfWeek.getDay();
     startOfWeek.setDate(startOfWeek.getDate() - dayOfWeek);
 
@@ -36,9 +32,6 @@ const CalendarWeekView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
     return days;
   }, [currentDate]);
 
-   
-
-  // Helper to find tasks for a specific cell (day + hour)
   const getTasksForCell = (day: Date, hour: number) => {
     const cellStart = new Date(day);
     cellStart.setHours(hour, 0, 0, 0);
@@ -52,50 +45,62 @@ const CalendarWeekView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
 
   return (
     <div className="week-view">
-
-      {/* The Grid */}
-      <div className="week-grid-body">
-        {HOURS.map((hour) => (
-          <div key={hour} className="week-row">
-            {/* Column 1: Time Label */}
-            <div className="week-hour-label">
-              {String(hour).padStart(2, '0')}:00 - {String((hour + 1) % 24).padStart(2, '0')}:00
-            </div>
-
-            {/* Columns 2-8: The 7 Days */}
-            {weekDays.map((day, dayIndex) => {
-              const cellTasks = getTasksForCell(day, hour);
-              
-              // Create the specific Date object for this cell context
-              const cellDate = new Date(day);
-              cellDate.setHours(hour, 0, 0, 0);
-
-              return (
-                <div 
-                  key={dayIndex} 
-                  className="week-cell"
-                  onClick={() => onCellClick(cellDate, hour)}
-                >
-                  {cellTasks.map((t) => (
-                    <CalendarWeekCell 
-                      key={t.id} 
-                      task={t} 
-                      cellDate={cellDate} 
-                      hour={hour} 
-                      onTaskClick={onTaskClick} 
-                    />
-
-                  ))}
-                  
-                  {/* Only show the "+" target if there's space */}
-                  <div className="empty-cell-target">
-                     {cellTasks.length === 0 && <span className="empty-placeholder">+</span>}
-                  </div>
-                </div>
-              );
-            })}
+      <div className="week-scroll-wrapper">
+        <div className="week-grid-body">
+          
+          {/* 👈 ADDED BACK: Top Header Row */}
+          <div className="week-row week-header-row">
+            <div className="week-header-corner" />
+            {weekDays.map((day, i) => (
+              <div key={i} className="week-day-header">
+                <span className="week-day-name">
+                  {day.toLocaleDateString(undefined, { weekday: 'short' })}
+                </span>
+                <span className="week-day-number">
+                  {day.getDate()}
+                </span>
+              </div>
+            ))}
           </div>
-        ))}
+
+          {/* Time Grid Rows */}
+          {HOURS.map((hour) => (
+            <div key={hour} className="week-row">
+              <div className="week-hour-label">
+                {String(hour).padStart(2, '0')}:00 - {String((hour + 1) % 24).padStart(2, '0')}:00
+              </div>
+
+              {weekDays.map((day, dayIndex) => {
+                const cellTasks = getTasksForCell(day, hour);
+                
+                const cellDate = new Date(day);
+                cellDate.setHours(hour, 0, 0, 0);
+
+                return (
+                  <div 
+                    key={dayIndex} 
+                    className="week-cell"
+                    onClick={() => onCellClick(cellDate, hour)}
+                  >
+                    {cellTasks.map((t) => (
+                      <CalendarWeekCell 
+                        key={t.id} 
+                        task={t} 
+                        cellDate={cellDate} 
+                        hour={hour} 
+                        onTaskClick={onTaskClick} 
+                      />
+                    ))}
+                    
+                    <div className="empty-cell-target">
+                       {cellTasks.length === 0 && <span className="empty-placeholder">+</span>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

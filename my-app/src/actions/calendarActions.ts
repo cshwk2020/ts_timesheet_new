@@ -1,6 +1,12 @@
 // src/actions/calendarActions.ts
 
 import { SET_CURRENT_DATE, SET_VIEW_MODE, TOGGLE_TASK_TYPE_MANAGER } from '../types';
+import { SET_IS_FETCHING } from '../types';
+
+export const setIsFetching = (isFetching: boolean) => ({
+  type: SET_IS_FETCHING,
+  payload: isFetching,
+});
 
 export const setCurrentDate = (date: Date) => ({
   type: SET_CURRENT_DATE,

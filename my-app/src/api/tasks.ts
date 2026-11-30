@@ -3,7 +3,15 @@ import type { Task, TaskType } from '../types'; // Assuming your interfaces are 
 
 
 // --- TASKS ---
-export const apiFetchTasks = () => apiClient('/tasks');
+//export const apiFetchTasks = () => apiClient('/tasks');
+export const apiFetchTasks = (start?: number, end?: number) => {
+  let url = '/tasks';
+  if (start && end) {
+    url += `?start=${start}&end=${end}`;
+  }
+  return apiClient(url);
+};
+
 export const apiCreateTask = (taskData: Partial<Task>) => apiClient('/tasks', { method: 'POST', body: JSON.stringify(taskData) });
 export const apiUpdateTask = (id: string, taskData: Partial<Task>) => apiClient(`/tasks/${id}`, { method: 'PUT', body: JSON.stringify(taskData) });
 export const apiToggleTask = (id: string) => apiClient(`/tasks/${id}/toggle`, { method: 'PATCH' });

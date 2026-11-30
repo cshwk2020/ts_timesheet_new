@@ -1,12 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { type RootState } from '../reducers';
-import { addTask, updateTask, deleteTask } from '../actions/taskActions';
 import { ErrorMessages } from '../constants/errorMessages';
 import { getErrorMessage } from '../utils/errorHandler';
 
-import { checkTaskOverlap } from '../utils/dateUtils';
-import { BlockingOverlay } from './BlockingOverlay';
+import { checkTaskOverlap, formatLocalDateTime } from '../utils/dateUtils';
 import { StarRating } from './StarRating';
 
 import { setError } from '../actions/errorActions';
@@ -47,13 +45,11 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
   // Helpers
   const toTimeStr = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
-  
-
   const [difficulty, setDifficulty] = useState<number>(
     editingTask?.difficulty_level || 0
   );
 
-  // 👇 Single, unified useEffect for initialization
+  // 👇 Unified useEffect for initialization
   useEffect(() => {
     if (!isOpen) return;
 
@@ -65,8 +61,10 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
     // 2. Setup dates and fields based on Add vs Edit mode
     if (editingTask) {
       // EDIT MODE
-      const start = new Date(editingTask.from_datetime);
-      const end = new Date(editingTask.to_datetime);
+ 
+      const start = new Date(editingTask.from_timestamp);
+      const end = new Date(editingTask.to_timestamp);
+      
       setStartDateTime(start);
       setEndDateTime(end);
       setStartTimeStr(toTimeStr(start));
@@ -78,13 +76,23 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
 
     } else {
       // ADD MODE
-      const start = new Date(selectedDate);
-      start.setHours(selectedHour, 0, 0, 0);
+      // 👈 FIX: Construct the local date exactly using the selectedDate's YMD
+      const start = new Date(
+        selectedDate.getFullYear(),
+        selectedDate.getMonth(),
+        selectedDate.getDate(),
+        selectedHour, // 2:00 PM = 14
+        0, 
+        0
+      );
+      
       const end = new Date(start);
       end.setHours(end.getHours() + 1);
 
       setStartDateTime(start);
       setEndDateTime(end);
+      
+      // 👈 Now startTimeStr will be "14:00" instead of "10:00"
       setStartTimeStr(toTimeStr(start));
       setEndTimeStr(toTimeStr(end));
       setDetails('');
@@ -121,52 +129,31 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
     setEndDateTime(newEnd);
   };
 
-
   const handleDeleteClick = () => {
-
-      if (!editingTask) return;
-        
-    // 1. Clear any old errors so the banner is empty
+    if (!editingTask) return;
+      
     dispatch({ type: 'CLEAR_ERROR' });
 
-    // 2. Show the dialog
     dispatch(
       showDialog(
         'Delete Task?',
         'Are you sure you want to delete this task? This action cannot be undone.',
         'Delete',
         async () => {
-          // 3. This runs when the user clicks "Delete" in the dialog
-          //setIsSaving(true);
           try {
             await dispatch(deleteTaskAsync(editingTask.id) as any);
-            onClose(); // Close the slide-up form on success
-          } catch (error) {
+            onClose();   
+          } 
+          catch (error) {
             console.error("Delete failed:", error);
-            
-            // 4. Dispatch the error. The Global ErrorBanner will catch this.
-            /*
-            dispatch(
-              setError('Failed to delete task. Network disconnected or server error.')
-            );
-            */
-            dispatch(setError(getErrorMessage(error, ErrorMessages.TASK_DELETE)));
-
-            
-            // Important: If your Dialog component automatically hides itself
-            // when the callback finishes, the error banner will still show at the top of the screen.
-          } finally {
-            //setIsSaving(false);
+            dispatch(setError(getErrorMessage(error, ErrorMessages.TASK_DELETE))); 
           }
         }
       )
     );
-};
-
-
+  };
   
   const handleSubmit = async (e: React.FormEvent) => {
-
     e.preventDefault();
     if (!details.trim() || !typeId ) return;
 
@@ -179,18 +166,16 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
       const conflictStart = conflictingTask ? new Date(conflictingTask.from_datetime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
       const conflictEnd = conflictingTask ? new Date(conflictingTask.to_datetime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
       dispatch(setError(`Time conflict! You already have a task from ${conflictStart} to ${conflictEnd}.`));
-      
       return; 
     }
 
     const finalStatus = isDone ? 'done' : 'planned';
 
-    // Prepare the payload based on your TS interface
     const taskPayload = {
       ...editingTask,
-      from_datetime: startDateTime.toISOString(),
+      from_datetime: formatLocalDateTime(startDateTime),
+      to_datetime: formatLocalDateTime(endDateTime),
       from_timestamp: startDateTime.getTime(),
-      to_datetime: endDateTime.toISOString(),
       to_timestamp: endDateTime.getTime(),
       task_details: details.trim(),
       task_type_id: typeId,
@@ -198,37 +183,21 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
       difficulty_level: difficulty,
     };
 
-
-    console.log(`DEBUG...handleSubmit...taskPayload==`, taskPayload);
-
-
-    //setIsSaving(true); // 👈 Start blocking overlay
-
     try {
-
       dispatch({ type: 'CLEAR_ERROR' });
-      
+
       if (editingTask) {
-        // 👈 Dispatch thunk (no dispatch argument needed)
         await dispatch(updateTaskAsync(taskPayload as Task) as any);
       } else {
-        // 👈 Dispatch thunk (no dispatch argument needed)
         await dispatch(createTaskAsync(taskPayload as Task) as any);
       }
       
-      onClose(); // Only close modal on success
+      onClose(); 
 
     } catch (error) {
-      // The thunk throws an error if Laravel rejects it (e.g., 500 or 403)
-      //dispatch(setError("Failed to save task. Please check the server and try again."));
       dispatch(setError(getErrorMessage(error, ErrorMessages.TASK_SAVE)));
-       
-      
-    } finally {
-      //setIsSaving(false); // 👈 Stop blocking overlay
     }
   };
-
 
   return (
     <>
@@ -271,9 +240,7 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
                 ))}
               </select>
 
-
               <div className="util-row-wrapper">
-
                 <div>
                   <label className="status-checkbox-label">
                     <input 
@@ -295,22 +262,16 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
                     onChange={(val:number) => setDifficulty(val)} 
                   />
                 </div>
-
-
               </div>
                
-                
               <button type="submit" className="submit-btn" disabled={!details.trim() || !typeId}>
                 {editingTask ? 'Update' : 'Save'}
               </button>
             </div>
           </div>
 
-
-
           {/* RIGHT COLUMN */}
           <div className="command-right-col">
-            {/* Delete Button (Only in Edit Mode) */}
             {editingTask && (
               <div className='util-row_item-rightmost'>
                 <button 
@@ -331,7 +292,7 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
               value={details} 
               onChange={(e) => setDetails(e.target.value)} 
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
+                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
                   e.preventDefault();
                   handleSubmit(e as any);
                 }

@@ -2,8 +2,56 @@
 import { apiUpdateTask, apiDeleteTask, apiToggleTask, apiCreateTask, apiFetchTasks, apiFetchTaskTypes } from '../api/tasks';
 import type { TaskType, Task, TaskAction } from '../types';
 import { apiClient } from '../api/client';
- import { HIDE_GLOBAL_OVERLAY, SHOW_GLOBAL_OVERLAY } from '../types';
+ import { HIDE_GLOBAL_OVERLAY, SET_TASKS, SHOW_GLOBAL_OVERLAY } from '../types';
 import { UiMessages } from '../constants/uiMessages';
+import { optimisticToggle, syncSuccess, syncError, clearSyncStatus, setTasks } from './taskActions';
+import { setIsFetching } from './calendarActions';
+
+/*
+export const fetchTasksForRangeAsync = (start: number, end: number) => async (dispatch: any) => {
+  
+  dispatch(setIsFetching(true));
+  
+  try {
+    const tasks = await apiFetchTasks(start, end);
+    
+    // Replace the tasks in Redux. We only clear and replace for this range.
+    // (If you have tasks from other dates, you might want to merge them instead of replacing).
+    dispatch({ type: SET_TASKS, payload: tasks });
+  } catch (error) {
+    console.error("Failed to fetch tasks", error);
+    // Optionally dispatch error
+  } finally {
+    dispatch(setIsFetching(false));
+  }
+};
+*/
+
+
+export const fetchTasksForRangeAsync = (start: number, end: number) => async (dispatch: any) => {
+  
+  dispatch(setIsFetching(true));
+  
+  try {
+    const tasks = await apiFetchTasks(start, end);
+    dispatch(setTasks(tasks, start, end)); // 👈 Passing the range
+  } catch (error) {
+    console.error("Failed to fetch tasks", error);
+  } finally {
+    dispatch(setIsFetching(false));
+  }
+};
+
+
+export const loadTaskTypesAsync = () => async (dispatch: any) => {
+  try {
+    const taskTypes = await apiFetchTaskTypes();
+    dispatch({ type: 'SET_TASK_TYPES', payload: taskTypes });
+  } catch (error) {
+    console.error("Failed to load task types", error);
+  }
+};
+
 
 export const loadTasksAsync = () => async (dispatch: any) => {
   
@@ -58,6 +106,67 @@ export const updateTaskAsync = (task: Task) => async (dispatch: any) =>  {
 
  
 // 2. Toggle Status
+// src/actions/taskThunks.ts
+/*
+export const toggleTaskAsync = (taskId: string, currentStatus: 'planned' | 'done') => async (dispatch: any) => {
+  
+  const newStatus = currentStatus === 'done' ? 'planned' : 'done';
+
+  // 1. Instantly update Redux
+  dispatch(optimisticToggle(taskId, newStatus, 'saving'));
+
+  try {
+    // 2. Call Laravel
+    await apiToggleTask(taskId);
+    
+    // 3. Success: Green Tick
+    dispatch(syncSuccess(taskId));
+    
+    // Clear the green tick after 3 seconds
+    setTimeout(() => {
+      dispatch(clearSyncStatus(taskId));
+    }, 3000);
+
+  } catch (error) {
+    // 4. Failure: Red Cross
+    dispatch(syncError(taskId));
+  }
+};
+*/
+
+export const toggleTaskAsync = (taskId: string, currentStatus: 'planned' | 'done') => async (dispatch: any) => {
+  const newStatus = currentStatus === 'done' ? 'planned' : 'done';
+
+  // 1. Optimistic update (Turns icon + starts spinner)
+  dispatch({ 
+    type: 'OPTIMISTIC_TOGGLE', 
+    payload: { id: taskId, status: newStatus, syncStatus: 'saving' } 
+  });
+
+  try {
+    await apiToggleTask(taskId);
+    
+    // 2. Success
+    dispatch({ 
+      type: 'SYNC_SUCCESS', 
+      payload: { id: taskId, syncStatus: 'success' } 
+    });
+    
+    // Optional: Remove the green check after 2 seconds
+    setTimeout(() => {
+      dispatch({ type: 'CLEAR_SYNC_STATUS', payload: taskId });
+    }, 2000);
+
+  } catch (error) {
+    // 3. Failure
+    dispatch({ 
+      type: 'SYNC_ERROR', 
+      payload: { id: taskId, syncStatus: 'error' } 
+    });
+  }
+};
+
+/*
 export const toggleTaskAsync = (taskId: string) => async (dispatch: any) => {
 
   try {
@@ -76,6 +185,9 @@ export const toggleTaskAsync = (taskId: string) => async (dispatch: any) => {
      dispatch({ type: HIDE_GLOBAL_OVERLAY });
   }
 };
+*/
+
+
  
  
 // 3. Delete Task

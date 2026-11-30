@@ -9,25 +9,62 @@
   text-align: left;
 }
 
-/* 
-  👇 Note: The navigation header styles (.week-header-left, .week-range-text, etc.) 
-  have been completely removed. They now live in calendar_header_nav.css.
-*/
-
-/* =========================================
-   THE 7 DAY HEADERS (Sunday to Saturday)
-   ========================================= */
- 
-
-.week-day-label {
-  text-align: center;
-  padding: 8px 4px;
-  border-left: 1px solid var(--border);
+.week-scroll-wrapper {
+  width: 100%;
+  /* 👈 FIX: Use auto for both axes to establish a scroll context */
+  overflow: auto; 
+  /* 👈 FIX: Set a max height so the grid scrolls internally */
+  max-height: calc(100vh - 150px); /* Adjust based on your header height */
+  -webkit-overflow-scrolling: touch;
 }
 
-/* Hide the left border for the very first day column */
-.week-day-label:nth-child(1) {
-  border-left: none;
+.week-grid-body {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+  min-width: 100%;
+}
+
+/* Each Row of the grid */
+.week-row {
+  display: grid;
+  grid-template-columns: 120px repeat(7, 1fr);
+  border-bottom: 1px solid var(--border);
+  min-height: 48px;
+}
+
+/* =========================================
+   TOP HEADER ROW (Sun to Sat)
+   ========================================= */
+.week-header-row {
+  border-bottom: 2px solid var(--border);
+  min-height: auto;
+  
+  /* 👈 Sticky Top */
+  position: sticky;
+  top: 0;
+  z-index: 30; 
+  background: var(--bg); 
+}
+
+.week-header-corner {
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+  
+  position: sticky;
+  top: 0;    /* 👈 Add this */
+  left: 0;
+  z-index: 31; 
+}
+
+.week-day-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
+  border-right: 1px solid var(--border);
+  background: var(--bg); /* 👈 Ensure header background is solid */
 }
 
 .week-day-name {
@@ -44,64 +81,42 @@
 }
 
 /* =========================================
-   THE GRID BODY (24 Hours)
+   TIME COLUMN (Sticky Left)
    ========================================= */
-.week-grid-body {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--border);
-}
-
-/* Each Row of the grid */
-.week-row {
-  display: grid;
-  /* 1 Time Column + 7 Equal Day Columns */
-  grid-template-columns: 120px repeat(7, 1fr);
-  border-bottom: 1px solid var(--border);
-  min-height: 48px;
-}
-
-/* Column 1: Time Label */
 .week-hour-label {
-  font-size: 0.75rem;
-  color: var(--accent);
+  /* ... your existing styles ... */
+  position: sticky;
+  left: 0;
+  z-index: 10;
   background: var(--bg);
-  border-right: 1px solid var(--border);
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 8px 4px;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05); 
 }
 
-/* Columns 2-8: The Day Cells */
+/* =========================================
+   DAY CELLS
+   ========================================= */
 .week-cell {
   border-right: 1px solid var(--border);
   padding: 4px;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-width: 0; /* Prevents grid blowout */
+  min-width: 0; 
   cursor: pointer;
   transition: background 0.1s;
 }
 
-/* Hover effect for cells */
 .week-cell:hover {
   background: var(--accent-bg);
 }
 
-/* Remove the right border on the very last cell of the row */
 .week-cell:last-child {
   border-right: none;
 }
 
 /* =========================================
-   TASK STYLING OVERRIDES (Scoped to Week View only)
+   TASK STYLING
    ========================================= */
-/* Because Week View columns are much narrower than Day View, 
-   we shrink the text slightly so it fits nicely. */
 .week-cell .task-line {
   font-size: 0.75rem;
   padding: 2px 4px;
@@ -111,4 +126,22 @@
 .week-cell .task-duration {
   font-size: 0.6rem;
   padding: 1px 4px;
+}
+
+/* =========================================
+   📱 MOBILE RESPONSIVENESS
+   ========================================= */
+@media (max-width: 768px) {
+  .week-grid-body {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .week-row {
+    grid-template-columns: 90px repeat(7, 110px); 
+  }
+
+  .week-hour-label {
+    font-size: 0.65rem;
+  }
 }

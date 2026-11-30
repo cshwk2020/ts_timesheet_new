@@ -1,7 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { type RootState } from '../reducers';
-import { CalendarMonthCell } from './CalendarMonthCell'; // 👈 Import the new cell
+import { CalendarMonthCell } from './CalendarMonthCell';
 import type { Task } from '../types';
 import './CalendarMonthView.css';
 import './CalendarNavHeader.css';
@@ -13,48 +13,48 @@ interface Props {
 
 const CalendarMonthView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
   const tasks = useSelector((state: RootState) => state.tasks.tasks);
-
   const currentDateStr = useSelector((state: RootState) => state.calendar.currentDate);
   const currentDate = new Date(currentDateStr);
 
-  // Generate the 42 days
-    const { calendarDays, rowCount } = useMemo(() => {
+  // Group days into exactly 6 weeks (rows)
+  const weeks = useMemo(() => {
+
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
-    
+
     const firstDayOfMonth = new Date(year, month, 1);
     const lastDayOfMonth = new Date(year, month + 1, 0);
-    
-    const startingDayOfWeek = firstDayOfMonth.getDay(); 
+
+    const leadingDays = firstDayOfMonth.getDay();
     const daysInMonth = lastDayOfMonth.getDate();
-    
-    const days = [];
-    
-    // Prev month padding
-    const prevMonthLastDay = new Date(year, month, 0).getDate();
-    for (let i = startingDayOfWeek - 1; i >= 0; i--) {
-      days.push({ date: new Date(year, month - 1, prevMonthLastDay - i), isCurrentMonth: false });
-    }
-    
-    // Current month
-    for (let i = 1; i <= daysInMonth; i++) {
-      days.push({ date: new Date(year, month, i), isCurrentMonth: true });
-    }
-    
-    // Next month padding (only fill the current week)
-    const remainingCellsInLastWeek = 7 - (days.length % 7);
-    if (remainingCellsInLastWeek < 7) {
-      for (let i = 1; i <= remainingCellsInLastWeek; i++) {
-        days.push({ date: new Date(year, month + 1, i), isCurrentMonth: false });
+    const trailingDays = 6 - lastDayOfMonth.getDay();
+
+    const totalDays = leadingDays + daysInMonth + trailingDays;
+    const gridStartDate = new Date(year, month, 1 - leadingDays);
+
+    const result = [];
+    for (let weekIdx = 0; weekIdx < totalDays / 7; weekIdx++) {
+      const week = [];
+      for (let dayIdx = 0; dayIdx < 7; dayIdx++) {
+        const offset = weekIdx * 7 + dayIdx;
+        const date = new Date(
+          gridStartDate.getFullYear(),
+          gridStartDate.getMonth(),
+          gridStartDate.getDate() + offset
+        );
+        week.push({
+          date,
+          isCurrentMonth: date.getMonth() === month,
+        });
       }
+      result.push(week);
     }
-    
-    return { calendarDays: days, rowCount: Math.ceil(days.length / 7) };
-  }, [currentDate]);
+
+  return result;
+  
+}, [currentDate.getFullYear(), currentDate.getMonth()]);
 
 
-
-  // Helper to get tasks for a specific day
   const getTasksForDay = (day: Date) => {
     const dayStart = new Date(day);
     dayStart.setHours(0, 0, 0, 0);
@@ -66,37 +66,43 @@ const CalendarMonthView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
     });
   };
 
-  const monthName = currentDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
   const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   return (
     <div className="month-view">
-       
-
-      <div className="month-days-header">
-        {weekDays.map((day) => (
-          <div key={day} className="month-day-label">{day}</div>
-        ))}
-      </div>
-
-      <div 
-        className="month-grid"   
-        style={{ '--row-count': rowCount } as React.CSSProperties}
-      >
-        {calendarDays.map((item, index) => {
-          const dayTasks = getTasksForDay(item.date);
+      <div className="month-scroll-wrapper">
+        <div className="month-grid">
           
-          return (
-            <CalendarMonthCell 
-              key={index}
-              date={item.date}
-              isCurrentMonth={item.isCurrentMonth}
-              dayTasks={dayTasks}
-              onCellClick={onCellClick}
-              onTaskClick={onTaskClick}
-            />
-          );
-        })}
+          {/* Header Row */}
+          <div className="month-header-row">
+            <div className="month-corner-cell" />
+            {weekDays.map((day) => (
+              <div key={day} className="month-day-header">{day}</div>
+            ))}
+          </div>
+
+          {/* Body Rows (One for each week) */}
+          {weeks.map((week, weekIndex) => (
+            <div key={weekIndex} className="month-week-row">
+              {/* Empty left column for sticky alignment */}
+              <div className="month-left-spacer" />
+              
+              {week.map((item, dayIndex) => {
+                const dayTasks = getTasksForDay(item.date);
+                return (
+                  <CalendarMonthCell 
+                    key={dayIndex}
+                    date={item.date}
+                    isCurrentMonth={item.isCurrentMonth}
+                    dayTasks={dayTasks}
+                    onCellClick={onCellClick}
+                    onTaskClick={onTaskClick}
+                  />
+                );
+              })}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

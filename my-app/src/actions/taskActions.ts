@@ -1,5 +1,38 @@
 import { ADD_TASK_TYPE, UPDATE_TASK_TYPE, ADD_TASK, DELETE_TASK, SET_TASK_TYPES, UPDATE_TASK, TOGGLE_TASK_STATUS, type Task, type TaskType, SET_TASKS } from '../types';
+import { OPTIMISTIC_TOGGLE, SYNC_SUCCESS, SYNC_ERROR, CLEAR_SYNC_STATUS } from '../types';
+import type { SyncStatus } from '../types';
 import { generateId } from '../utils/dateUtils';
+
+
+export const optimisticToggle = (id: string, status: 'planned' | 'done', syncStatus: SyncStatus) => {
+  return {
+    type: OPTIMISTIC_TOGGLE,
+    payload: { id, status, syncStatus },
+  };
+};
+
+export const syncSuccess = (id: string, syncStatus: SyncStatus = 'success') => {
+  return {
+    type: SYNC_SUCCESS,
+    payload: { id, syncStatus },
+  };
+};
+
+export const syncError = (id: string, syncStatus: SyncStatus = 'error') => {
+  return {
+    type: SYNC_ERROR,
+    payload: { id, syncStatus },
+  };
+};
+
+export const clearSyncStatus = (id: string) => {
+  return {
+    type: CLEAR_SYNC_STATUS,
+    payload: id,
+  };
+};
+
+
 
 /**
  * Add a single task with a start and end time
@@ -55,13 +88,19 @@ export const setTaskTypes = (taskTypes: TaskType[]) => {
   };
 };
 
-
+/*
 export const setTasks = (tasks: Task[]) => {
   return {
     type: SET_TASKS,
     payload: tasks,
   };
 };
+*/
+
+export const setTasks = (tasks: Task[], start: number, end: number) => ({
+  type: SET_TASKS,
+  payload: { tasks, start, end },
+});
 
 export const addTaskType = (name: string, color: string) => {
   const newType: TaskType = { id: generateId(), name, color };
