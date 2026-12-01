@@ -69,7 +69,7 @@ const CalendarMain: React.FC = () => {
   const handleCloseBar = () => setIsBarOpen(false);
 
   return (
-    <div className="calendar-main">
+    <div className="calendar-main" data-testid="calendar-main">
       {errorMessage && <ErrorModal />}
       <AppHeader />
 

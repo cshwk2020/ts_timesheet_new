@@ -71,6 +71,7 @@ export const CalendarMonthCell: React.FC<Props> = ({
       </div>
       
       {/* 👇 3. Task Area (Bottom 80% of cell) */}
+      {/* 
       <div className="month-cell-tasks">
         {dayTasks.slice(0, 4).map((t) => (
           <CalendarCell 
@@ -85,6 +86,20 @@ export const CalendarMonthCell: React.FC<Props> = ({
           <div className="more-tasks">+ {dayTasks.length - 4} more</div>
         )}
       </div>
+      */}
+
+      <div className="month-cell-tasks">
+        {dayTasks.map((t) => (
+          <CalendarCell 
+            key={t.id}
+            task={t}
+            cellDate={date}
+            hour={new Date(t.from_datetime).getHours()} 
+            onTaskClick={onTaskClick} 
+          />
+        ))}
+      </div>
+
 
       {/* The Floating Tooltip */}
       {timeHint && (

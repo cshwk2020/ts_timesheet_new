@@ -7,7 +7,9 @@
   
   "compilerOptions": {
 	"jsx": "react-jsx",
-  }
+  },
+
+  "types": ["vitest/globals", "node"]
 }
 
 

@@ -11,10 +11,8 @@
 
 .week-scroll-wrapper {
   width: 100%;
-  /* 👈 FIX: Use auto for both axes to establish a scroll context */
   overflow: auto; 
-  /* 👈 FIX: Set a max height so the grid scrolls internally */
-  max-height: calc(100vh - 150px); /* Adjust based on your header height */
+  max-height: calc(100vh - 150px); 
   -webkit-overflow-scrolling: touch;
 }
 
@@ -39,8 +37,6 @@
 .week-header-row {
   border-bottom: 2px solid var(--border);
   min-height: auto;
-  
-  /* 👈 Sticky Top */
   position: sticky;
   top: 0;
   z-index: 30; 
@@ -50,9 +46,8 @@
 .week-header-corner {
   background: var(--bg);
   border-right: 1px solid var(--border);
-  
   position: sticky;
-  top: 0;    /* 👈 Add this */
+  top: 0;
   left: 0;
   z-index: 31; 
 }
@@ -64,7 +59,7 @@
   justify-content: center;
   padding: 8px 4px;
   border-right: 1px solid var(--border);
-  background: var(--bg); /* 👈 Ensure header background is solid */
+  background: var(--bg); 
 }
 
 .week-day-name {
@@ -84,11 +79,20 @@
    TIME COLUMN (Sticky Left)
    ========================================= */
 .week-hour-label {
-  /* ... your existing styles ... */
+  font-size: 0.75rem;
+  color: var(--accent);
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8px 4px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  
   position: sticky;
   left: 0;
   z-index: 10;
-  background: var(--bg);
   box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05); 
 }
 
@@ -103,15 +107,46 @@
   gap: 4px;
   min-width: 0; 
   cursor: pointer;
-  transition: background 0.1s;
+  transition: background 0.2s;
+  position: relative; /* Needed for hover effects */
 }
 
 .week-cell:hover {
-  background: var(--accent-bg);
+  background: var(--accent-bg); /* Subtle highlight for empty space */
 }
 
 .week-cell:last-child {
   border-right: none;
+}
+
+/* =========================================
+   EMPTY CELL TARGET (+ ICON)
+   ========================================= */
+.empty-cell-target {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0; /* Hidden by default */
+  transition: opacity 0.2s ease-in-out;
+  min-height: 20px; /* Ensure it has some height to hover over */
+}
+
+/* 👈 Show the + icon when hovering over the empty cell */
+.week-cell:hover .empty-cell-target {
+  opacity: 1;
+}
+
+.empty-placeholder {
+  font-size: 1.5rem;
+  color: var(--border);
+  transition: color 0.2s;
+  line-height: 1;
+}
+
+/* Brighten the + icon when specifically hovering the target */
+.week-cell:hover .empty-placeholder {
+  color: var(--accent); 
 }
 
 /* =========================================
@@ -121,6 +156,19 @@
   font-size: 0.75rem;
   padding: 2px 4px;
   gap: 4px; 
+  
+  /* 👈 Task Hover Highlight (Edit Mode) */
+  position: relative;
+  z-index: 10; /* Sit above the empty cell target */
+  border: 1px solid transparent; /* Prevents layout shift when border thickens */
+  transition: border-color 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+
+/* 👈 Highlight the task on hover */
+.week-cell .task-line:hover {
+  border: 1px solid var(--accent);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
 .week-cell .task-duration {
@@ -143,5 +191,11 @@
 
   .week-hour-label {
     font-size: 0.65rem;
+  }
+  
+  /* On mobile, there is no hover. 
+     Ensure the + icon is at least visible or tapping the cell works directly. */
+  .empty-cell-target {
+    opacity: 1; /* Always show + on mobile so users know they can tap */
   }
 }

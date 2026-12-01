@@ -93,7 +93,13 @@ const CalendarWeekView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
                     ))}
                     
                     <div className="empty-cell-target">
-                       {cellTasks.length === 0 && <span className="empty-placeholder">+</span>}
+                       
+                        
+                          <span className="empty-placeholder">
+                            +
+                          </span>
+                      
+                        
                     </div>
                   </div>
                 );
