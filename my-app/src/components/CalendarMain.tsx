@@ -18,6 +18,7 @@ import './CalendarModalHeader.css';
 import { fetchTasksForRangeAsync, loadTaskTypesAsync } from '../actions/taskThunks';
 import { BlockingOverlay } from './BlockingOverlay';
 import { getDateRange } from '../utils/dateUtils';
+import CalendarYearView from './CalendarYearView';
 
 const CalendarMain: React.FC = () => {
   const dispatch = useDispatch();
@@ -82,6 +83,7 @@ const CalendarMain: React.FC = () => {
         {viewMode === 'day' && <CalendarDayView onCellClick={handleCellClick} onTaskClick={handleTaskClick} />}
         {viewMode === 'week' && <CalendarWeekView onCellClick={handleCellClick} onTaskClick={handleTaskClick} />}
         {viewMode === 'month' && <CalendarMonthView onCellClick={handleCellClick} onTaskClick={handleTaskClick} />}
+        {viewMode === 'year' && <CalendarYearView />}
       </div>
 
       <TaskCommandBar 

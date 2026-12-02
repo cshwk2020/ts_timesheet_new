@@ -1,0 +1,63 @@
+.yv-wrapper {
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  box-sizing: border-box;
+  background: var(--bg, #ffffff);
+  color: var(--text, #1f2937);
+  overflow: auto;
+}
+
+.yv-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+
+/* Wide desktop: 4 columns x 3 rows (Jan..Dec left-to-right) */
+.yv-grid {
+  display: grid;
+  width: 100%;
+  min-width: max-content;
+  grid-template-columns: repeat(4, minmax(220px, 1fr));
+  grid-auto-flow: row;
+  gap: 16px;
+  box-sizing: border-box;
+}
+
+/* Medium screens: 3 columns x 4 rows */
+@media (max-width: 1200px) {
+  .yv-grid {
+    grid-template-columns: repeat(3, minmax(220px, 1fr));
+    grid-auto-flow: row;
+  }
+}
+
+/* Tablet / smaller screens: 2 columns x 6 rows */
+@media (max-width: 900px) {
+  .yv-grid {
+    grid-template-columns: repeat(2, minmax(220px, 1fr));
+    grid-auto-flow: row;
+  }
+}
+
+/* Very narrow / mobile screens: preserve min-width and scroll horizontally if needed */
+@media (max-width: 600px) {
+  .yv-wrapper {
+    padding: 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .yv-grid {
+    min-width: 220px;
+    grid-template-columns: minmax(220px, 1fr);
+    grid-auto-flow: row;
+    gap: 12px;
+  }
+}

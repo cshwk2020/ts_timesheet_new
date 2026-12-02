@@ -1,10 +1,10 @@
 // src/utils/dateUtils.ts
 
-import type { Task } from "../types";
+import type { Task, CalendarAllMode } from "../types";
 
 
 // src/utils/dateHelpers.ts
-export const getDateRange = (currentDate: string, viewMode: 'day' | 'week' | 'month') => {
+export const getDateRange = (currentDate: string, viewMode: CalendarAllMode) => {
   const date = new Date(currentDate);
   let start = new Date(date);
   let end = new Date(date);

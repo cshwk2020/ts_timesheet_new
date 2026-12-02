@@ -2,6 +2,20 @@
 
  
  
+export const SET_YEAR_STATS = 'SET_YEAR_STATS';
+export const SET_STATS_LOADING = 'SET_STATS_LOADING';
+
+ export interface SetYearStatsAction {
+  type: typeof SET_YEAR_STATS;
+  payload: any[]; // You can replace 'any' with the MonthStat[] interface
+}
+
+export interface SetStatsLoadingAction {
+  type: typeof SET_STATS_LOADING;
+  payload: boolean;
+}
+
+
 
 
 // --- AUTH TYPES ---
@@ -28,11 +42,13 @@ export type AuthAction =
 
 
 
+export type CalendarAllMode = 'day' | 'week' | 'month' | 'year';
 
+// Action Types
 //
 export interface CalendarState {
   currentDate: string;  
-  viewMode: 'day' | 'week' | 'month';  
+  viewMode: CalendarAllMode;  
   isTaskTypeManagerOpen: boolean;  
   isFetching: boolean;
 }
@@ -55,7 +71,7 @@ interface SetCurrentDateAction {
 
 interface SetViewModeAction {
   type: typeof SET_VIEW_MODE;
-  payload: 'day' | 'week' | 'month';
+  payload: CalendarAllMode;
 }
 
 interface ToggleTaskTypeManagerAction {
@@ -296,7 +312,9 @@ export type AppActionTypes = TaskAction
   | SetCurrentDateAction
   | TaskAction
   | SetIsFetchingAction
-  | AuthAction;
+  | AuthAction
+  | SetYearStatsAction
+  | SetStatsLoadingAction;;
 
 
 

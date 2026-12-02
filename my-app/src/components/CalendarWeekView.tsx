@@ -17,16 +17,18 @@ const CalendarWeekView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
   const tasks = useSelector((state: RootState) => state.tasks.tasks);
   const currentDateStr = useSelector((state: RootState) => state.calendar.currentDate);
   const currentDate = new Date(currentDateStr);
- 
+
+  // Sunday (0) through Saturday (6)
   const weekDays = useMemo(() => {
-    const days = [];
+    const days: Date[] = [];
     const startOfWeek = new Date(currentDate);
+    startOfWeek.setHours(0, 0, 0, 0);
     const dayOfWeek = startOfWeek.getDay();
     startOfWeek.setDate(startOfWeek.getDate() - dayOfWeek);
 
     for (let i = 0; i < 7; i++) {
       const day = new Date(startOfWeek);
-      day.setDate(day.getDate() + i);
+      day.setDate(startOfWeek.getDate() + i);
       days.push(day);
     }
     return days;
@@ -36,70 +38,68 @@ const CalendarWeekView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
     const cellStart = new Date(day);
     cellStart.setHours(hour, 0, 0, 0);
     const cellEnd = new Date(day);
-    cellEnd.setHours(hour + 1, 0, 0, 0); 
+    cellEnd.setHours(hour + 1, 0, 0, 0);
 
-    return tasks.filter((t) => {
-      return t.from_timestamp < cellEnd.getTime() && t.to_timestamp > cellStart.getTime();
-    });
+    return tasks.filter(
+      (t) => t.from_timestamp < cellEnd.getTime() && t.to_timestamp > cellStart.getTime()
+    );
   };
 
   return (
-    <div className="week-view">
-      <div className="week-scroll-wrapper">
-        <div className="week-grid-body">
-          
-          {/* 👈 ADDED BACK: Top Header Row */}
-          <div className="week-row week-header-row">
-            <div className="week-header-corner" />
-            {weekDays.map((day, i) => (
-              <div key={i} className="week-day-header">
-                <span className="week-day-name">
-                  {day.toLocaleDateString(undefined, { weekday: 'short' })}
-                </span>
-                <span className="week-day-number">
-                  {day.getDate()}
-                </span>
-              </div>
-            ))}
+    <div className="wv-container">
+      <div className="wv-scroll">
+        <div className="wv-grid">
+          {/* Header Row: Time Corner + Sun..Sat (7 columns) */}
+          <div className="wv-row wv-header-row">
+            <div className="wv-corner" />
+            {weekDays.map((day) => {
+              const isToday = day.toDateString() === new Date().toDateString();
+              return (
+                <div
+                  key={day.toISOString()}
+                  className={`wv-day-header ${isToday ? 'is-today' : ''}`}
+                >
+                  <span className="wv-day-name">
+                    {day.toLocaleDateString(undefined, { weekday: 'short' })}
+                  </span>
+                  <span className="wv-day-num">{day.getDate()}</span>
+                </div>
+              );
+            })}
           </div>
 
-          {/* Time Grid Rows */}
+          {/* 24 Hour Rows */}
           {HOURS.map((hour) => (
-            <div key={hour} className="week-row">
-              <div className="week-hour-label">
+            <div key={hour} className="wv-row">
+              <div className="wv-time-col">
                 {String(hour).padStart(2, '0')}:00 - {String((hour + 1) % 24).padStart(2, '0')}:00
               </div>
 
-              {weekDays.map((day, dayIndex) => {
+              {weekDays.map((day) => {
                 const cellTasks = getTasksForCell(day, hour);
-                
                 const cellDate = new Date(day);
                 cellDate.setHours(hour, 0, 0, 0);
 
                 return (
-                  <div 
-                    key={dayIndex} 
-                    className="week-cell"
+                  <div
+                    key={`${day.toISOString()}-${hour}`}
+                    className="wv-cell"
                     onClick={() => onCellClick(cellDate, hour)}
                   >
-                    {cellTasks.map((t) => (
-                      <CalendarWeekCell 
-                        key={t.id} 
-                        task={t} 
-                        cellDate={cellDate} 
-                        hour={hour} 
-                        onTaskClick={onTaskClick} 
-                      />
-                    ))}
-                    
-                    <div className="empty-cell-target">
-                       
-                        
-                          <span className="empty-placeholder">
-                            +
-                          </span>
-                      
-                        
+                    <div className="wv-cell-tasks">
+                      {cellTasks.map((t) => (
+                        <CalendarWeekCell
+                          key={t.id}
+                          task={t}
+                          cellDate={cellDate}
+                          hour={hour}
+                          onTaskClick={onTaskClick}
+                        />
+                      ))}
+                    </div>
+
+                    <div className="wv-add-hint" aria-hidden="true">
+                      <span>+</span>
                     </div>
                   </div>
                 );

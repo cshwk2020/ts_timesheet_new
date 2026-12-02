@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskTypeController;
+use App\Http\Controllers\StatsController;
 
 
 // Public route
@@ -27,6 +28,9 @@ Route::middleware('jwt.auth')->group(function () {
     Route::post('/task-types', [TaskTypeController::class, 'store']);
     Route::put('/task-types/{id}', [TaskTypeController::class, 'update']);
     Route::delete('/task-types/{id}', [TaskTypeController::class, 'destroy']);
+
+
+    Route::get('/stats/year', [StatsController::class, 'yearStats']);
 });
 
 

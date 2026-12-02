@@ -5,6 +5,7 @@ import errorReducer from './errorReducer'; // 👈 Import it
 import dialogReducer from './dialogReducer';
 import { authReducer } from './authReducer';
 import { uiReducer } from './uiReducer';
+import { statsReducer } from '../types/statsReducer';
 
 
 const rootReducer = combineReducers({
@@ -14,6 +15,7 @@ const rootReducer = combineReducers({
   error: errorReducer,  
   dialog: dialogReducer,
   auth: authReducer,
+  stats: statsReducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;  // 👈 defined here

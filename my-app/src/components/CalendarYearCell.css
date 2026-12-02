@@ -1,0 +1,138 @@
+.yvc-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  min-width: 220px;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 10px;
+  background: var(--bg, #ffffff);
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.yvc-cell:hover {
+  border-color: var(--accent, #7c69ef);
+  background: #fcfbff;
+  box-shadow: 0 4px 12px rgba(124, 105, 239, 0.08);
+}
+
+.yvc-header {
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-h, #111827);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border, #f3f4f6);
+}
+
+.yvc-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--text, #374151);
+  font-variant-numeric: tabular-nums;
+}
+
+.yvc-summary-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.yvc-summary-difficulty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.yvc-micro-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  line-height: 1;
+}
+
+.yvc-star-full {
+  color: #f59e0b;
+}
+
+.yvc-star-empty {
+  color: #d1d5db;
+}
+
+.yvc-star-half-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.yvc-star-half-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.yvc-weeks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border, #e5e7eb);
+}
+
+.yvc-week-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.yvc-week-row:hover {
+  background: #f5f3ff;
+}
+
+.yvc-week-label {
+  font-weight: 600;
+  color: var(--text-h, #111827);
+  white-space: nowrap;
+}
+
+.yvc-week-days {
+  font-weight: 400;
+  color: #6b7280;
+}
+
+.yvc-week-hours {
+  text-align: right;
+  font-weight: 500;
+  color: var(--accent, #7c69ef);
+  white-space: nowrap;
+}
+
+.yvc-week-stars {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.yvc-week-empty {
+  padding: 10px 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #9ca3af;
+}

@@ -13,7 +13,7 @@ export const setCurrentDate = (date: Date) => ({
   payload: date.toISOString(),
 });
 
-export const setViewMode = (mode: 'day' | 'week' | 'month') => ({
+export const setViewMode = (mode: 'day' | 'week' | 'month' | 'year') => ({
   type: SET_VIEW_MODE,
   payload: mode,
 });

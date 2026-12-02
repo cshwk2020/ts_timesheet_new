@@ -90,6 +90,11 @@ export const AppHeader = () => {
             onClick={() => dispatch(setViewMode('month'))} >
             Month
           </button>
+          <button 
+            className={`switch-toggle-btn ${viewMode === 'year' ? 'active' : ''}`}
+            onClick={() => dispatch(setViewMode('year'))} >
+            Year
+          </button>
         </div>
       </div>
 
