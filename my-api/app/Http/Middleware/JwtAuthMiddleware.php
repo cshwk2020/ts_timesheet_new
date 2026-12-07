@@ -14,15 +14,17 @@ class JwtAuthMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        dd('Our custom JwtAuthMiddleware is running!');
-
         $authHeader = $request->header('Authorization');
         if (!$authHeader || !str_starts_with($authHeader, 'Bearer ')) {
             return response()->json(['error' => 'Missing token'], 401);
         }
 
         $token = substr($authHeader, 7);
-        $secret = env('JWT_SECRET');
+        $secret = config('services.jwt_secret');
+
+        if (empty($secret)) {
+            return response()->json(['error' => 'Server auth configuration error'], 500);
+        }
 
         try {
             $decoded = JWT::decode($token, new Key($secret, 'HS256'));
@@ -37,14 +39,15 @@ class JwtAuthMiddleware
 
         // --- DEFENSE IN DEPTH: Check X-User-Id header ---
         $headerUserId = $request->header('X-User-Id');
-        
+        $subjectId = (string) ($decoded->sub ?? '');
+
         // 1. If React sent the header, it MUST match the JWT
-        if ($headerUserId && $headerUserId !== $decoded->sub) {
+        if ($headerUserId !== null && $headerUserId !== '' && (string) $headerUserId !== $subjectId) {
             return response()->json(['error' => 'Unauthorized: User ID mismatch'], 403);
         }
-        
+
         // 2. Ensure token identity matches session row
-        if ($session->user_id !== $decoded->sub) {
+        if ((string) $session->user_id !== $subjectId) {
             return response()->json(['error' => 'Token mismatch'], 401);
         }
 

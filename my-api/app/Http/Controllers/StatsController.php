@@ -21,8 +21,7 @@ class StatsController extends Controller
         $year = (int) $request->query('year', date('Y'));
         $userId = $request->header('X-User-Id');
 
-        Log::info("Stats Debug - Year: $year, UserID: $userId");
-
+        
         $startOfYear = Carbon::create($year, 1, 1, 0, 0, 0)->startOfWeek(Carbon::MONDAY);
         $endOfYear = Carbon::create($year, 12, 31, 23, 59, 59)->endOfWeek(Carbon::SUNDAY);
 
@@ -33,17 +32,11 @@ class StatsController extends Controller
             ->where('from_timestamp', '>=', $startMs)
             ->where('to_timestamp', '<=', $endMs);
 
-        Log::info('DEBUG STATS SQL', [
-            'sql' => $query->toSql(),
-            'bindings' => $query->getBindings(),
-            'raw_sql' => $query->toRawSql(),
-        ]);
+        
 
         $tasks = $query->get();
 
-        Log::info('Stats Debug - Tasks found: ' . $tasks->count());
-        Log::info('Stats Debug - Task Data: ' . json_encode($tasks->first()));
-
+         
         $toSeconds = fn ($ts) => (int) floor(((int) $ts) / 1000);
 
         $calcHours = function ($task) use ($toSeconds) {
@@ -66,8 +59,7 @@ class StatsController extends Controller
 
                 $totalHours = $weekTasks->sum(fn ($t) => $calcHours($t));
 
-                Log::info('Stats Debug - totalHours : ' . $totalHours);
-
+                 
                 return new WeekStat(
                     week_number: (int) $weekNumber,
                     days_active: $daysActive,
@@ -76,8 +68,7 @@ class StatsController extends Controller
                 );
             });
 
-        Log::info('Stats Debug - allWeeks: ' . $allWeeks);
-
+         
         $monthlyStats = collect();
 
         for ($month = 1; $month <= 12; $month++) {
@@ -91,16 +82,14 @@ class StatsController extends Controller
                 return $weekStart->lte($endOfMonth) && $weekEnd->gte($startOfMonth);
             })->sortBy('week_number')->values();
 
-            Log::info('Stats Debug - weeksInMonth : ' . $weeksInMonth);
-
+             
             $monthTasks = $tasks->filter(function ($task) use ($startOfMonth, $endOfMonth, $toSeconds) {
                 $taskDate = Carbon::createFromTimestamp($toSeconds($task->from_timestamp));
 
                 return $taskDate->between($startOfMonth, $endOfMonth, true);
             });
 
-            Log::info('Stats Debug - monthTasks : ' . $monthTasks);
-
+             
             $monthTotalHours = $monthTasks->sum(fn ($t) => $calcHours($t));
 
              

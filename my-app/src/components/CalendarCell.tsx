@@ -21,10 +21,10 @@ export const CalendarCell: React.FC<CalendarCellProps> = ({ task, cellDate, hour
 
   const start = new Date(task.from_timestamp);
   const end = new Date(task.to_timestamp);
-
+  /*
   const formatTime = (d: Date) => 
     `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-
+  */
   const cellStart = new Date(cellDate);
   cellStart.setHours(hour, 0, 0, 0);
   const cellEnd = new Date(cellDate);

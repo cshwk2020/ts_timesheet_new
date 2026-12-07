@@ -23,7 +23,7 @@ export const fetchYearStatsAsync = (year: number) => async (dispatch: any) => {
   try {
     const data = await apiFetchYearStats(year);
 
-    console.log(`DEBUG fetchYearStatsAsync...data==`, data);
+    //console.log(`DEBUG fetchYearStatsAsync...data==`, data);
 
     dispatch(setYearStats(data));
   } catch (error) {

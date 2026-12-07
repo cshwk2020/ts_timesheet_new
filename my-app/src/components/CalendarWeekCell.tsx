@@ -13,12 +13,15 @@ interface CalendarWeekCellProps {
 
 export const CalendarWeekCell: React.FC<CalendarWeekCellProps> = ({ task, cellDate, hour, onTaskClick }) => {
   const dispatch = useDispatch();
-
+  /*
   const start = new Date(task.from_datetime);
   const formatTime = (d: Date) => 
     `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  
-  const rangeLabel = `[${formatTime(start)}]`;
+  */
+  //const rangeLabel = `[${formatTime(start)}]`;
+
+  console.log(cellDate);
+  console.log(hour);
 
   const handleToggle = (e: React.MouseEvent) => {
     e.stopPropagation();

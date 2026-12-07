@@ -1,4 +1,3 @@
-import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
@@ -60,13 +59,13 @@ describe('CalendarMain Auth Integration Flow', () => {
       const submitButton = screen.getByRole('button', { name: /log in/i });
       const user = userEvent.setup();
 
-      console.log(`DEBUG...test...0...`);
+      //console.log(`DEBUG...test...0...`);
       await user.type(usernameInput, username);
-      console.log(`DEBUG...test...1...`, usernameInput.value);
+      //console.log(`DEBUG...test...1...`, usernameInput.value);
       await user.type(passwordInput, password);
-      console.log(`DEBUG...test...2...`, passwordInput.value);
+      //console.log(`DEBUG...test...2...`, passwordInput.value);
       await user.click(submitButton);
-      console.log(`DEBUG...test...3...`, submitButton.textContent);
+      //console.log(`DEBUG...test...3...`, submitButton.textContent);
 
       // 3. Wait for CalendarMain after login succeeds (or fail fast if login shows an error)
       await waitFor(

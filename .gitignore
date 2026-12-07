@@ -2,6 +2,22 @@
 .DS_Store
 Thumbs.db
 
+# other workflow steps folder
+ssl/
+htdocs/
+tmp/
+
+# Ignore Laravel .env
+my-api/.env
+my-api/.env.production
+my-api/database/seeders/DatabaseSeeder.php
+my-api/database/database.sqlite
+# Ignore React .env files
+my-app/.env.local
+my-app/.env.production
+my-app/.env.development
+my-app/.env.test
+
 # IDE / Editor Settings
 .vscode/
 .idea/

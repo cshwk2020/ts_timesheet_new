@@ -16,7 +16,7 @@ export const CalendarMonthCell: React.FC<Props> = ({
 }) => {
   const [hoveredHour, setHoveredHour] = useState<number | null>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
+  const [_, setIsDragging] = useState(false);
 
   // 👇 1. Calculate hour based on HORIZONTAL (X) position
   const handleTimeBarInteraction = (e: React.MouseEvent<HTMLDivElement>, isClick: boolean = false) => {

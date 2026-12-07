@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
     public function up(): void {
+        /*
         Schema::create('timesheet_records', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
@@ -19,9 +20,10 @@ return new class extends Migration {
             // Compound index for high-performance range filtering
             $table->index(['user_id', 'from_date_time']);
         });
+        */
     }
 
     public function down(): void {
-        Schema::dropIfExists('timesheet_records');
+        // Schema::dropIfExists('timesheet_records');
     }
 };

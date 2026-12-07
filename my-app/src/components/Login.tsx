@@ -5,9 +5,11 @@ import { loginAsync } from '../actions/authThunks';
 import './Login.css';
 
 export const Login = () => {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  
+  //const [username, setUsername] = useState('demo');
+  //const [password, setPassword] = useState('demo');
+  const [username, setUsername] = useState(import.meta.env.VITE_DEFAULT_USERNAME || '');
+  const [password, setPassword] = useState(import.meta.env.VITE_DEFAULT_PASSWORD || '');
+
   const dispatch = useDispatch();
   const { isLoading, error } = useSelector((state: RootState) => state.auth);
 

@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import type { RootState } from '../reducers';
 import { hideDialog } from '../actions/dialogActions';
 import './DialogModal.css'; // Keep the same CSS
-import { AlertTriangle, Trash2 } from 'lucide-react'; 
+// import { AlertTriangle, Trash2 } from 'lucide-react'; 
 
 export const DialogModal: React.FC = () => {
   const dispatch = useDispatch();

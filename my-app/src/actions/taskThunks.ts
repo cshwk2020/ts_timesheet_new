@@ -1,10 +1,10 @@
 
 import { apiUpdateTask, apiDeleteTask, apiToggleTask, apiCreateTask, apiFetchTasks, apiFetchTaskTypes } from '../api/tasks';
-import type { TaskType, Task, TaskAction } from '../types';
+import type { TaskType, Task } from '../types';
 import { apiClient } from '../api/client';
- import { HIDE_GLOBAL_OVERLAY, SET_TASKS, SHOW_GLOBAL_OVERLAY } from '../types';
+ import { HIDE_GLOBAL_OVERLAY, SHOW_GLOBAL_OVERLAY } from '../types';
 import { UiMessages } from '../constants/uiMessages';
-import { optimisticToggle, syncSuccess, syncError, clearSyncStatus, setTasks } from './taskActions';
+import { setTasks } from './taskActions';
 import { setIsFetching } from './calendarActions';
 
 /*
@@ -73,7 +73,7 @@ export const loadTasksAsync = () => async (dispatch: any) => {
     // tasks.forEach((t: any) => dispatch({ type: 'ADD_TASK', payload: t }));
     
   } catch (error) {
-    console.error("Failed to load initial data", error);
+    //console.error("Failed to load initial data", error);
     throw error;
   }
 };
@@ -82,7 +82,7 @@ export const loadTasksAsync = () => async (dispatch: any) => {
 // 1. Update Task
 export const updateTaskAsync = (task: Task) => async (dispatch: any) =>  {
 
-  console.log(`DEBUG updateTaskAsync,,,,,task==`,task);
+  //console.log(`DEBUG updateTaskAsync,,,,,task==`,task);
 
   try {
     
@@ -95,7 +95,7 @@ export const updateTaskAsync = (task: Task) => async (dispatch: any) =>  {
     dispatch({ type: 'UPDATE_TASK', payload: savedTask });
   } catch (error) {
     // Handle error (e.g., show toast)
-    console.error("Failed to update task", error);
+    //console.error("Failed to update task", error);
     throw error;
   }
   finally {
@@ -201,7 +201,7 @@ export const toggleTaskAsync = (taskId: string) => async (dispatch: any) => {
     dispatch({ type: 'DELETE_TASK', payload: taskId });
 
   } catch (error) {
-    console.error("Failed to delete task", error);
+    //console.error("Failed to delete task", error);
     throw error;
 
   } 
@@ -225,7 +225,7 @@ export const createTaskAsync = (newTaskData: Partial<Task>) => async (dispatch: 
     
   } 
   catch (error) {
-    console.error("Failed to create task", error);
+    //console.error("Failed to create task", error);
     throw error; 
     // Re-throw so the form can catch it and show a spinner error
   }
@@ -257,7 +257,7 @@ export const addTaskTypeAsync = (name: string, color: string) => async (dispatch
     dispatch({ type: 'ADD_TASK_TYPE', payload: newType });
   } 
   catch (error) {
-    console.error("Failed to add task type", error);
+    //console.error("Failed to add task type", error);
     throw error;
   }
   finally {
@@ -282,7 +282,7 @@ export const updateTaskTypeAsync = (taskType: TaskType) => async (dispatch: any)
 
   } 
   catch (error) {
-    console.error("Failed to update task type", error);
+    //console.error("Failed to update task type", error);
     throw error;
   }
   finally {

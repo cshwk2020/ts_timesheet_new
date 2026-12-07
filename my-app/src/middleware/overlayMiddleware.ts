@@ -3,7 +3,7 @@ import type { Middleware, UnknownAction } from '@reduxjs/toolkit';
 let overlayStartTime = 0;
 const MIN_DURATION = 500; // 500ms sliding window
 
-export const overlayMiddleware: Middleware = (store: any) => (next) => (action) => {
+export const overlayMiddleware: Middleware = (_: any) => (next) => (action) => {
   // 1. When overlay is shown, record the time
   const typedAction = action as UnknownAction; // or `as { type: string; payload?: any }`
 

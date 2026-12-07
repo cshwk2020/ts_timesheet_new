@@ -1,15 +1,15 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../reducers';
 import { logoutAsync } from '../actions/authThunks';
 import { setViewMode, toggleTaskTypeManager } from '../actions/calendarActions'; // 👈 Import action
-import { TOGGLE_TASK_TYPE_MANAGER } from '../types'; 
+
 import './AppHeader.css';
 import { List, Menu, Settings, X } from 'lucide-react';
 
 export const AppHeader = () => {
   const dispatch = useDispatch();
-  const { user } = useSelector((state: RootState) => state.auth);
+  //const { user } = useSelector((state: RootState) => state.auth);
   
   // 👈 Read viewMode from Redux
   const viewMode = useSelector((state: RootState) => state.calendar.viewMode); 
@@ -32,12 +32,12 @@ export const AppHeader = () => {
       dispatch(logoutAsync() as any);
     }
   };
-
+  /*
   const handleManageTaskTypes = () => {
     dispatch({ type: TOGGLE_TASK_TYPE_MANAGER, payload: true });
     setIsMenuOpen(false);
   };
-
+  */
   const handleOpenTaskTypes = () => {
     dispatch(toggleTaskTypeManager(true));
     setIsMenuOpen(false); // Close menu after clicking

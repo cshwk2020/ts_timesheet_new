@@ -1,5 +1,7 @@
  
-const BASE_URL = 'http://localhost:8000/api';
+// const BASE_URL = 'http://localhost:8000/api';
+export const BASE_URL =
+  import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -16,6 +18,8 @@ export const apiClient = async (endpoint: string, options: RequestInit = {}) => 
   const token = localStorage.getItem('auth_token');
   const userStr = localStorage.getItem('user_info');
   const userId = userStr ? JSON.parse(userStr).user_id : null;
+
+  console.log('BASE_URL==', BASE_URL);
 
   const headers = {
     'Content-Type': 'application/json',
@@ -34,8 +38,8 @@ export const apiClient = async (endpoint: string, options: RequestInit = {}) => 
 
   if (!response.ok) {
 
-    const errorData = await response.json().catch(() => ({}));
-    console.error(`API Error [${response.status}] on ${endpoint}:`, errorData);
+    //const errorData = await response.json().catch(() => ({}));
+    //console.error(`API Error [${response.status}] on ${endpoint}:`, errorData);
 
     if (response.status === 401) {
        

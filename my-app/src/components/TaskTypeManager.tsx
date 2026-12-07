@@ -22,7 +22,9 @@ export const TaskTypeManager: React.FC = () => {
   const [editName, setEditName] = useState('');
   
   // Add loading states so buttons can disable while saving
-  const [isSaving, setIsSaving] = useState(false);
+  //const [isSaving, setIsSaving] = useState(false);
+  // NEED FIX
+  const [isSaving, _] = useState(false);
 
   if (!isOpen) return null;
 

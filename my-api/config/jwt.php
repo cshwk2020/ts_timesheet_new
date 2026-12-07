@@ -26,7 +26,8 @@ return [
     */
 
     'secret' => env('JWT_SECRET'),
-
+    'jwt_default_ttl_hours' => env('JWT_DEFAULT_TTL_HOURS', 12),
+        
     /*
     |--------------------------------------------------------------------------
     | JWT Authentication Keys

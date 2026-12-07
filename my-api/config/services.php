@@ -14,6 +14,8 @@ return [
     |
     */
 
+    'jwt_secret' => env('JWT_SECRET'),
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

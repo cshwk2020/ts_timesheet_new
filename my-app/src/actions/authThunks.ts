@@ -13,7 +13,7 @@ export const initializeAuthAsync = () => (dispatch: any) => {
       const user: User = JSON.parse(userStr);
       dispatch({ type: 'AUTH_INITIALIZED', payload: { user, token } });
     } catch (e) {
-      console.log(`DEBUG...initializeAuthAsync...localStorage.removeItem`);
+     
       // Corrupt storage fallback
       localStorage.removeItem('auth_token');
       localStorage.removeItem('user_info');

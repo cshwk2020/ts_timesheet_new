@@ -1,4 +1,4 @@
-import { SHOW_DIALOG, HIDE_DIALOG, type DialogState } from '../types';
+import { SHOW_DIALOG, HIDE_DIALOG } from '../types';
 
  
 
