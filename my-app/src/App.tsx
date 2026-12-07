@@ -1,3 +1,5 @@
+// TEST CICD sync
+
 import { useEffect, lazy, Suspense, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { AuthGate } from './components/AuthGate';
