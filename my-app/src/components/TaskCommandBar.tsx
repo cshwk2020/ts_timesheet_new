@@ -10,7 +10,7 @@ import { StarRating } from './StarRating';
 import { setError } from '../actions/errorActions';
 import { showDialog } from '../actions/dialogActions';
 import { LockedDate } from './LockedDate';
-import { Check, Circle, Trash2 } from 'lucide-react';
+import { Check, Circle, CircleCheck, Trash2 } from 'lucide-react';
 import type { Task } from '../types';
 import '../common.css';
 import './LockedDate.css';
@@ -286,9 +286,9 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
                         className="hidden-checkbox"
                       />
                       <div className="custom-checkbox">
-                        {isDone ? <Check size={14} /> : <Circle size={14} />}
+                        {isDone ? <CircleCheck size={14} /> : <Circle size={14} />}
                       </div>
-                      <span className="checkbox-text">{isDone ? 'Completed' : 'Planned'}</span>
+                      <span className="checkbox-text">Completed</span>
                     </label>
                   </div>
 

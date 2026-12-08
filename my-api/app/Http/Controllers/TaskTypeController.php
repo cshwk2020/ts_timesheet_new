@@ -10,8 +10,8 @@ class TaskTypeController extends Controller
     public function index(Request $request)
     {
         $userId = $request->header('X-User-Id');
+        
         //return response()->json(TaskType::where('user_id', $userId)->get());
-
         return response()->json(
                     \App\Models\TaskType::withTrashed()
                         ->where('user_id', $userId)
