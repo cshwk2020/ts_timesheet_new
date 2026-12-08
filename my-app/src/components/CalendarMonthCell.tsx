@@ -11,104 +11,113 @@ interface Props {
   onTaskClick: (task: Task) => void;
 }
 
-export const CalendarMonthCell: React.FC<Props> = ({ 
-  date, isCurrentMonth, dayTasks, onCellClick, onTaskClick 
+export const CalendarMonthCell: React.FC<Props> = ({
+  date,
+  isCurrentMonth,
+  dayTasks,
+  onCellClick,
+  onTaskClick,
 }) => {
   const [hoveredHour, setHoveredHour] = useState<number | null>(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [_, setIsDragging] = useState(false);
+  const [hoverPercent, setHoverPercent] = useState<number>(0);
+  const [mousePos, setMousePos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState<boolean>(false);
 
-  // 👇 1. Calculate hour based on HORIZONTAL (X) position
-  const handleTimeBarInteraction = (e: React.MouseEvent<HTMLDivElement>, isClick: boolean = false) => {
-    if (!isCurrentMonth) return;
-
+  const calcHourFromEvent = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const width = rect.width;
-
-    // Map X from 0 -> width to 0 -> 23 hours
-    const ratio = Math.max(0, Math.min(1, x / width));
+    const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+    const ratio = rect.width > 0 ? x / rect.width : 0;
     let hour = Math.floor(ratio * 24);
-    if (hour === 24) hour = 23;
-
-    setMousePos({ x: e.clientX, y: e.clientY });
-    setHoveredHour(hour);
-
-    if (isClick) {
-      onCellClick(date, hour);
-    }
+    if (hour >= 24) hour = 23;
+    return { hour, percent: ratio * 100 };
   };
 
-  const timeHint = hoveredHour !== null && isCurrentMonth
-    ? `${String(hoveredHour).padStart(2, '0')}:00 - ${String((hoveredHour + 1) % 24).padStart(2, '0')}:00`
-    : null;
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isCurrentMonth) return;
+    const { hour, percent } = calcHourFromEvent(e);
+    setHoveredHour(hour);
+    setHoverPercent(percent);
+    setMousePos({ x: e.clientX, y: e.clientY });
+  };
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isCurrentMonth) return;
+    setIsDragging(true);
+    const { hour, percent } = calcHourFromEvent(e);
+    setHoveredHour(hour);
+    setHoverPercent(percent);
+  };
+
+  const handleMouseUp = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isCurrentMonth) return;
+    const { hour } = calcHourFromEvent(e);
+    setIsDragging(false);
+    onCellClick(date, hour);
+  };
+
+  const handleMouseLeave = () => {
+    setHoveredHour(null);
+    setIsDragging(false);
+  };
+
+  const timeRangeLabel =
+    hoveredHour !== null && isCurrentMonth
+      ? `${String(hoveredHour).padStart(2, '0')}:00 - ${String(
+          (hoveredHour + 1) % 24
+        ).padStart(2, '0')}:00`
+      : null;
 
   return (
     <div className={`month-cell ${!isCurrentMonth ? 'disabled' : ''}`}>
-      
-      {/* 👇 2. The Horizontal Time Bar (Top 20% of cell) */}
-      <div 
-        className="month-time-bar"
-        onMouseMove={(e) => handleTimeBarInteraction(e, false)}
-        onMouseLeave={() => setHoveredHour(null)}
-        onClick={(e) => handleTimeBarInteraction(e, true)}
-        onMouseDown={() => setIsDragging(true)}
-        onMouseUp={() => setIsDragging(false)}
-      >
-        {/* Visual indicator of the drag zone */}
-        <div className="drag-hint">+ Add</div>
+      {/* Top Row: Scrubbable Horizontal Time Bar + Right-Aligned Day Number */}
+      <div className="month-cell-top">
+        <div
+          className={`month-time-bar ${isDragging ? 'is-dragging' : ''}`}
+          onMouseMove={handleMouseMove}
+          onMouseDown={handleMouseDown}
+          onMouseUp={handleMouseUp}
+          onMouseLeave={handleMouseLeave}
+        >
+          {hoveredHour !== null && isCurrentMonth && (
+            <div
+              className="month-time-bar-indicator"
+              style={{ left: `${hoverPercent}%` }}
+            />
+          )}
+          <span className="drag-hint">+ Add</span>
+        </div>
+
+        <div className="month-date-number">
+          <span>{date.getDate()}</span>
+          {date.getDate() === 1 && (
+            <span className="month-name-label">
+              {date.toLocaleDateString(undefined, { month: 'short' })}
+            </span>
+          )}
+        </div>
       </div>
 
-      {/* Date Number */}
-     
-      <div className="month-date-number">
-         <span>{date.getDate()}</span>
-        {date.getDate() === 1 && (
-          <span className="month-name-label">
-            {date.toLocaleDateString(undefined, { month: 'short' })}
-          </span>
-        )}
-      </div>
-      
-      {/* 👇 3. Task Area (Bottom 80% of cell) */}
-      {/* 
-      <div className="month-cell-tasks">
-        {dayTasks.slice(0, 4).map((t) => (
-          <CalendarCell 
-            key={t.id} 
-            task={t} 
-            cellDate={date} 
-            hour={new Date(t.from_datetime).getHours()} 
-            onTaskClick={onTaskClick} 
-          />
-        ))}
-        {dayTasks.length > 4 && (
-          <div className="more-tasks">+ {dayTasks.length - 4} more</div>
-        )}
-      </div>
-      */}
-
+      {/* Task List reusing CalendarCell */}
       <div className="month-cell-tasks">
         {dayTasks.map((t) => (
-          <CalendarCell 
+          <CalendarCell
             key={t.id}
             task={t}
             cellDate={date}
-            hour={new Date(t.from_datetime).getHours()} 
-            onTaskClick={onTaskClick} 
+            hour={new Date(t.from_datetime).getHours()}
+            onTaskClick={onTaskClick}
           />
         ))}
       </div>
 
-
-      {/* The Floating Tooltip */}
-      {timeHint && (
-        <div 
+      {/* Floating Time-Range Pill using var(--accent) */}
+      {timeRangeLabel && (
+        <div
           className="month-time-hint"
           style={{ left: mousePos.x, top: mousePos.y - 12 }}
         >
           <Plus size={12} strokeWidth={3} className="hint-icon" />
-          <span>{timeHint}</span>
+          <span>{timeRangeLabel}</span>
         </div>
       )}
     </div>

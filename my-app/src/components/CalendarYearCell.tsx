@@ -1,5 +1,5 @@
 import React from 'react';
-import { Star } from 'lucide-react';
+import { Calendar, Clock, Star } from 'lucide-react';
 import './CalendarYearCell.css';
 
 export interface WeekStatItem {
@@ -27,7 +27,7 @@ export const renderMicroStars = (rating: number) => {
   if (!rating) return null;
 
   return (
-    <div className="yvc-micro-stars" title={`${rating} / 5`}>
+    <span className="yvc-micro-stars" title={`${rating} / 5`}>
       {[1, 2, 3, 4, 5].map((star) => {
         const fill = Math.max(0, Math.min(1, rating - star + 1));
 
@@ -37,18 +37,18 @@ export const renderMicroStars = (rating: number) => {
 
         if (fill > 0) {
           return (
-            <div key={star} className="yvc-star-half-wrapper">
+            <span key={star} className="yvc-star-half-wrapper">
               <Star size={10} className="yvc-star-empty" />
-              <div className="yvc-star-half-overlay" style={{ width: `${fill * 100}%` }}>
+              <span className="yvc-star-half-overlay" style={{ width: `${fill * 100}%` }}>
                 <Star size={10} fill="currentColor" className="yvc-star-full" />
-              </div>
-            </div>
+              </span>
+            </span>
           );
         }
 
         return <Star key={star} size={10} className="yvc-star-empty" />;
       })}
-    </div>
+    </span>
   );
 };
 
@@ -60,10 +60,19 @@ export const CalendarYearCell: React.FC<CalendarYearCellProps> = ({ month, curre
       </div>
 
       <div className="yvc-summary">
-        <div className="yvc-summary-item">⏱ {month.total_hours} hrs total</div>
-        <div className="yvc-summary-item">📅 {month.avg_hours_per_day} hrs / day</div>
-        <div className="yvc-summary-difficulty">
-          <span>⭐ {month.avg_difficulty}</span>
+        <div className="yvc-summary-row">
+          <Clock size={13} className="yvc-row-icon" />
+          <span className="yvc-summary-value">{month.total_hours} hrs total</span>
+        </div>
+
+        <div className="yvc-summary-row">
+          <Calendar size={13} className="yvc-row-icon" />
+          <span className="yvc-summary-value">{month.avg_hours_per_day} hrs / day</span>
+        </div>
+
+        <div className="yvc-summary-row yvc-summary-difficulty">
+          <Star size={13} fill="currentColor" className="yvc-row-icon yvc-star-full" />
+          <span className="yvc-summary-rating">{month.avg_difficulty}</span>
           {renderMicroStars(month.avg_difficulty)}
         </div>
       </div>
@@ -75,9 +84,9 @@ export const CalendarYearCell: React.FC<CalendarYearCellProps> = ({ month, curre
               W{week.week_number} <span className="yvc-week-days">({week.days_active}d)</span>
             </span>
             <span className="yvc-week-hours">{week.total_hours}h</span>
-            <div className="yvc-week-stars">
+            <span className="yvc-week-stars">
               {renderMicroStars(week.avg_difficulty)}
-            </div>
+            </span>
           </div>
         ))}
 

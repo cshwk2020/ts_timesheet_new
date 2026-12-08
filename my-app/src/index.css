@@ -1,125 +1,194 @@
+/* ==========================================================================
+   Design Tokens & Base Layer — Snow White / Plastic Day Mode
+   ========================================================================== */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  /* 1. Surfaces (Snow White / Plastic Feel) */
+  --surface-app: #f7f9fc;
+  --surface-card: #ffffff;
+  --surface-inset: #eef2f7;
+  --surface-hover: #f1f5f9;
+  --surface-disabled: #f8fafc;
+  --surface-backdrop: rgba(15, 23, 42, 0.28);
+  --surface-backdrop-heavy: rgba(15, 23, 42, 0.42);
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  /* 2. Text & Borders */
+  --ink-primary: #1e293b;
+  --ink-heading: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #94a3b8;
+  --ink-inverse: #ffffff;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --line-subtle: #e2e8f0;
+  --line-strong: #cbd5e1;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  /* 3. Swappable Accent & Semantic Tokens */
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-bg: rgba(15, 118, 110, 0.09);
+  --accent-bg-strong: rgba(15, 118, 110, 0.16);
+  --accent-border: rgba(15, 118, 110, 0.28);
+
+  --status-success: #10b981;
+  --status-danger: #ef4444;
+  --status-danger-bg: rgba(239, 68, 68, 0.12);
+  --status-star: #f59e0b;
+  --status-star-empty: #cbd5e1;
+
+  /* 4. Casual Rounded Typography */
+  --font-sans: "Nunito", "Quicksand", "SF Pro Rounded", ui-rounded, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --fs-2xs: 0.6rem;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.85rem;
+  --fs-md: 0.95rem;
+  --fs-lg: 1rem;
+  --fs-xl: 1.25rem;
+  --fs-2xl: 1.5rem;
+  --fs-icon-lg: 2.5rem;
+  --leading-casual: 1.55;
+  --leading-tight: 1.2;
+
+  /* 5. Spacing, Radii & Layout Metrics */
+  --space-1: 4px;
+  --space-2: 6px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-pill: 999px;
+
+  --header-height: 56px;
+  --nav-height: 56px;
+  --scroll-offset: 150px;
+  --calendar-max-width: 1000px;
+  --login-max-width: 380px;
+  --modal-max-width: 450px;
+  --dialog-max-width: 400px;
+  --month-gutter-width: 60px;
+  --month-min-col-width: 110px;
+  --month-mobile-min-width: 700px;
+  --month-cell-min-height: 120px;
+  --year-cell-min-width: 220px;
+  --day-row-min-height: 48px;
+
+  /* 6. Subtle Tactile Shadows & Bottom-Edge Lift */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm:
+    0 2px 6px rgba(15, 23, 42, 0.05),
+    0 -2px 0 var(--line-subtle) inset;
+  --shadow-md:
+    0 6px 16px rgba(15, 23, 42, 0.08),
+    0 -2px 0 var(--line-strong) inset;
+  --shadow-floating:
+    0 8px 18px rgba(15, 23, 42, 0.06),
+    0 22px 44px rgba(15, 23, 42, 0.11),
+    0 -3px 0 var(--line-strong) inset;
+  --shadow-drawer:
+    0 -8px 28px rgba(15, 23, 42, 0.12),
+    0 -2px 0 rgba(255, 255, 255, 0.85) inset;
+  --shadow-inset-track: inset 0 1px 3px rgba(15, 23, 42, 0.08);
+  --shadow-bevel-edge:
+    inset 1px 0 0 rgba(255, 255, 255, 0.7),
+    inset -2px 0 0 rgba(15, 23, 42, 0.06);
+
+  /* 7. Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-drawer: 260ms;
+  --dur-spin: 850ms;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+/* Optional Dark Mode Hook (Apply .theme-dark on html or body when ready) */
+.theme-dark {
+  --surface-app: #0f172a;
+  --surface-card: #1e293b;
+  --surface-inset: #162032;
+  --surface-hover: #273549;
+  --surface-disabled: #131c2e;
+  --surface-backdrop: rgba(2, 6, 23, 0.55);
+  --surface-backdrop-heavy: rgba(2, 6, 23, 0.72);
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+  --ink-primary: #e2e8f0;
+  --ink-heading: #f8fafc;
+  --ink-secondary: #94a3b8;
+  --ink-muted: #64748b;
+
+  --line-subtle: #334155;
+  --line-strong: #475569;
+
+  --shadow-sm:
+    0 2px 8px rgba(0, 0, 0, 0.28),
+    0 -2px 0 rgba(2, 6, 23, 0.65) inset;
+  --shadow-md:
+    0 8px 20px rgba(0, 0, 0, 0.38),
+    0 -2px 0 rgba(2, 6, 23, 0.75) inset;
+  --shadow-floating:
+    0 16px 36px rgba(0, 0, 0, 0.42),
+    0 -3px 0 rgba(2, 6, 23, 0.75) inset;
+  --shadow-drawer:
+    0 -10px 32px rgba(0, 0, 0, 0.45);
+  --shadow-inset-track: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+  --shadow-bevel-edge:
+    inset 1px 0 0 rgba(255, 255, 255, 0.04),
+    inset -2px 0 0 rgba(2, 6, 23, 0.5);
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+/* Base Rules */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
 }
 
 body {
   margin: 0;
+  background-color: var(--surface-app);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: var(--leading-casual);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-
-
-/* index.css or your component CSS */
-input,
-textarea,
-select {
-  font-size: 16px;   /* prevents focus auto-zoom */
+#root {
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
 }
 
-
-
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
 p {
   margin: 0;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+/* Keeps mobile browsers from zooming in on form controls */
+input,
+textarea,
+select {
+  font-size: 16px;
 }
 
 code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--surface-inset);
+  color: var(--ink-heading);
 }
-
-

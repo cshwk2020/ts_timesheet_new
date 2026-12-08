@@ -14,6 +14,11 @@ const CalendarMain = lazy(() => import('./components/CalendarMain'));
 
 type ConsentState = 'accepted' | 'declined' | 'undecided';
 const CONSENT_KEY = 'timesheet_consent_v2';
+const COOKIE_OPTIONS: Cookies.CookieAttributes = {
+  expires: 365,
+  path: '/',
+  sameSite: 'Lax',
+};
 
 function readConsent(): ConsentState {
   const val = Cookies.get(CONSENT_KEY);
@@ -41,17 +46,17 @@ function App() {
   }, [dispatch, consent]);
 
   const handleAccept = () => {
-    Cookies.set(CONSENT_KEY, 'accepted', { expires: 365, path: '/' });
+    Cookies.set(CONSENT_KEY, 'accepted', COOKIE_OPTIONS);
     setConsent('accepted');
   };
 
   const handleDecline = () => {
-    Cookies.set(CONSENT_KEY, 'declined', { expires: 365, path: '/' });
+    Cookies.set(CONSENT_KEY, 'declined', COOKIE_OPTIONS);
     setConsent('declined');
   };
 
   const handleReset = () => {
-    Cookies.remove(CONSENT_KEY, { path: '/' });
+    Cookies.remove(CONSENT_KEY, { path: '/', sameSite: 'Lax' });
     setConsent('undecided');
   };
 
@@ -74,7 +79,7 @@ function App() {
 
       {consent === 'undecided' && (
         <CookieConsent
-          debug={true}
+          debug={false}
           location="bottom"
           buttonText="Sounds good, Accept"
           declineButtonText="Decline"

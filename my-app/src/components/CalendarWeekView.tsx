@@ -5,6 +5,7 @@ import { CalendarWeekCell } from './CalendarWeekCell';
 import type { Task } from '../types';
 import './CalendarNavHeader.css';
 import './CalendarWeekView.css';
+import { CalendarCell } from './CalendarCell';
 
 interface Props {
   onCellClick: (date: Date, hour: number) => void;
@@ -88,7 +89,7 @@ const CalendarWeekView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
                   >
                     <div className="wv-cell-tasks">
                       {cellTasks.map((t) => (
-                        <CalendarWeekCell
+                        <CalendarCell
                           key={t.id}
                           task={t}
                           cellDate={cellDate}

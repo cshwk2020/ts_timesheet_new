@@ -21,6 +21,11 @@ export const apiDeleteTask = (id: string) => apiClient(`/tasks/${id}`, { method:
 export const apiFetchTaskTypes = () => apiClient('/task-types');
 export const apiCreateTaskType = (data: Partial<TaskType>) => apiClient('/task-types', { method: 'POST', body: JSON.stringify(data) });
 
+export const apiRestoreTaskType = (id: string) => apiClient(`/task-types/${id}/restore`, { method: 'PATCH' });
+export const apiDeleteTaskType = (id: string) => apiClient(`/task-types/${id}`, { method: 'DELETE' });
+
+
+
 
 /*
 // Fetch everything for the calendar (replaces your previous initial state load)

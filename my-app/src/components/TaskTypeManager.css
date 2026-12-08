@@ -1,143 +1,268 @@
-
+/* ==========================================================================
+   Task Type Manager Modal
+   ========================================================================== */
 .modal-backdrop {
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0, 0, 0, 0.4);
+  inset: 0;
+  background: var(--surface-backdrop-heavy);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: var(--space-5);
   z-index: 1000;
+  animation: modalFadeIn var(--dur-base) var(--ease-out);
 }
 
 .type-manager-modal {
-  background: var(--bg);
+  background: var(--surface-card);
   width: 100%;
-  max-width: 450px;
-  border-radius: 12px;
-  box-shadow: var(--shadow);
-  border: 1px solid var(--border);
+  max-width: var(--modal-max-width);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-floating);
+  border: 1px solid var(--line-subtle);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  animation: modalPopIn var(--dur-drawer) var(--ease-pop);
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px;
-  border-bottom: 1px solid var(--border);
+  padding: var(--space-5);
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--line-subtle);
 }
 
 .modal-header h2 {
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: var(--leading-tight);
   margin: 0;
-  color: var(--text-h);
+  color: var(--ink-heading);
 }
 
 .type-list {
-  padding: 16px;
+  padding: var(--space-5);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-3);
   max-height: 300px;
   overflow-y: auto;
+  background: var(--surface-app);
 }
 
 .type-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--code-bg);
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line-subtle);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-xs), 0 -1px 0 var(--line-subtle) inset;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.type-row:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-hover);
 }
 
 .color-indicator {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-subtle);
   flex-shrink: 0;
 }
 
-.view-mode, .edit-mode {
+.view-mode,
+.edit-mode {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-3);
   flex: 1;
 }
 
 .view-mode span {
-  font-weight: 500;
-  color: var(--text-h);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink-heading);
 }
 
 .edit-trigger {
+  appearance: none;
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-3);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
   color: var(--accent);
   cursor: pointer;
-  font-size: 0.85rem;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.edit-trigger:hover {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
 }
 
 .edit-mode input {
   flex: 1;
-  padding: 4px 8px;
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--accent);
-  border-radius: 4px;
-  background: var(--bg);
-  color: var(--text-h);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  color: var(--ink-heading);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  box-shadow: 0 0 0 3px var(--accent-bg);
 }
 
-.save-btn, .cancel-btn {
+.save-btn,
+.cancel-btn {
+  appearance: none;
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  padding: 4px;
-  color: var(--text);
+  padding: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
-.save-btn { color: #10b981; } /* Green */
-.cancel-btn { color: #ef4444; } /* Red */
+.save-btn {
+  color: var(--status-success);
+}
+
+.save-btn:hover {
+  background: var(--surface-hover);
+}
+
+.cancel-btn {
+  color: var(--status-danger);
+}
+
+.cancel-btn:hover {
+  background: var(--status-danger-bg);
+}
 
 .add-type-form {
   display: flex;
-  gap: 8px;
-  padding: 16px;
-  border-top: 1px solid var(--border);
-  background: var(--code-bg);
-  border-radius: 0 0 12px 12px;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--line-subtle);
+  background: var(--surface-inset);
 }
 
 .add-type-form input[type="color"] {
   padding: 0;
-  border: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
   cursor: pointer;
-  background: transparent;
+  background: var(--surface-card);
+  box-shadow: var(--shadow-xs);
 }
 
 .add-type-form input[type="text"] {
   flex: 1;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--text-h);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  color: var(--ink-heading);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  box-shadow: var(--shadow-inset-track);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.add-type-form input[type="text"]:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
 }
 
 .add-btn {
-  display: flex;
+  appearance: none;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   background: var(--accent);
-  color: white;
+  color: var(--ink-inverse);
   border: none;
-  padding: 0 16px;
-  border-radius: 6px;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--fs-sm);
   font-weight: 600;
   cursor: pointer;
+  box-shadow: var(--shadow-xs), 0 -2px 0 rgba(0, 0, 0, 0.16) inset;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.add-btn:hover {
+  background: var(--accent-hover);
+}
+
+.add-btn:active {
+  transform: translateY(1px);
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+
+
+.mini-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(0, 0, 0, 0.1);
+  border-top-color: var(--accent, #3461ff);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+
+.is-type-manager-modal-disabled {
+  opacity: 0.6;
+  pointer-events: none; /* 👈 This disables ALL clicks, inputs, and buttons inside instantly */
 }

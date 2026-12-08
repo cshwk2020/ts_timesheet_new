@@ -27,9 +27,12 @@ Route::middleware('jwt.auth')->group(function () {
     Route::get('/task-types', [TaskTypeController::class, 'index']);             // listAllTaskTypes
     Route::post('/task-types', [TaskTypeController::class, 'store']);
     Route::put('/task-types/{id}', [TaskTypeController::class, 'update']);
+    // hide
     Route::delete('/task-types/{id}', [TaskTypeController::class, 'destroy']);
+    // show
+    Route::patch('/task-types/{id}/restore', [TaskTypeController::class, 'restore']);
 
-
+    // stats section
     Route::get('/stats/year', [StatsController::class, 'yearStats']);
 });
 

@@ -2,14 +2,12 @@ import React, { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { type RootState } from '../reducers';
 import { toggleTaskTypeManager } from '../actions/calendarActions';
-//
-import { addTaskTypeAsync, updateTaskTypeAsync } from '../actions/taskThunks'; 
-import { X, Check, Plus } from 'lucide-react';
+import { addTaskTypeAsync, toggleTaskTypeVisibilityAsync, updateTaskTypeAsync } from '../actions/taskThunks'; 
+import { X, Check, Plus, AlertCircle, RefreshCw } from 'lucide-react'; // 👈 Added AlertCircle, RefreshCw
 import './TaskTypeManager.css';
 import { setError } from '../actions/errorActions';
 import { ErrorMessages } from '../constants/errorMessages';
 import { getErrorMessage } from '../utils/errorHandler';
-
 
 export const TaskTypeManager: React.FC = () => {
   const dispatch = useDispatch();
@@ -21,10 +19,13 @@ export const TaskTypeManager: React.FC = () => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   
-  // Add loading states so buttons can disable while saving
-  //const [isSaving, setIsSaving] = useState(false);
-  // NEED FIX
-  const [isSaving, _] = useState(false);
+  // 👈 Row-specific loading and error states
+  const [savingRowId, setSavingRowId] = useState<string | null>(null);
+  const [errorRowId, setErrorRowId] = useState<string | null>(null);
+
+  // General form saving state (for Add/Edit)
+  const [isSaving, setIsSaving] = useState(false);
+
 
   if (!isOpen) return null;
 
@@ -32,56 +33,71 @@ export const TaskTypeManager: React.FC = () => {
     e.preventDefault();
     if (!newTypeName.trim() || isSaving) return;
     
-    //setIsSaving(true);
-
+    setIsSaving(true);
     try {
       dispatch({ type: 'CLEAR_ERROR' });
-
-      // 👈 Dispatch the async thunk (Laravel + Redux)
       await dispatch(addTaskTypeAsync(newTypeName.trim(), newTypeColor) as any);
-      setNewTypeName(''); // Only clear on success
+      setNewTypeName(''); 
     } catch (error) {
-      //alert("Failed to add task type. Please try again.");
-      /*
-      dispatch(
-          setError('Failed to add task type, Network disconnected or server error.')
-      );
-      */
       dispatch(setError(getErrorMessage(error, ErrorMessages.TASK_TYPE_SAVE)));
-            
-
     } finally {
-      //setIsSaving(false);
+      setIsSaving(false);
     }
   };
 
   const handleSaveEdit = async (type: any) => {
     if (!editName.trim() || isSaving) return;
 
-    //setIsSaving(true);
+    setIsSaving(true);
     try {
-      
       dispatch({ type: 'CLEAR_ERROR' });
-
       await dispatch(updateTaskTypeAsync({ ...type, name: editName.trim() }) as any);
-      setEditingId(null); // Only close edit mode on success
-
+      setEditingId(null); 
     } catch (error) {
-      //alert("Failed to update task type. Please try again.");
       dispatch(setError(getErrorMessage(error, ErrorMessages.TASK_TYPE_SAVE)));
-      
     } finally {
-      //setIsSaving(false);
+      setIsSaving(false);
     }
   };
 
+  const handleToggleVisibility = async (type: any) => {
+    // Only block if THIS specific row is already saving
+    if (isSaving) return; 
+    setIsSaving(true);
+
+    if (savingRowId === type.id) return;
+
+    setSavingRowId(type.id); // 👈 Set loading for THIS row only
+    setErrorRowId(null);     // Clear previous error for this row
+
+    try {
+      dispatch({ type: 'CLEAR_ERROR' });
+      
+      // Optimistic UI update would go here (or rely on the thunk to be fast)
+      const shouldBeVisible = !!type.deleted_at; 
+      await dispatch(toggleTaskTypeVisibilityAsync(type, shouldBeVisible) as any);
+      
+    } catch (error) {
+      setErrorRowId(type.id); // 👈 Mark THIS row as errored
+      dispatch(setError(getErrorMessage(error, ErrorMessages.TASK_TYPE_SAVE)));
+    } finally {
+      setSavingRowId(null);   // 👈 Stop loading for this row
+      setIsSaving(false);
+    }
+  };
+
+
+
+  
+
+
   return (
-    <div className="modal-backdrop" onClick={() => dispatch(toggleTaskTypeManager(false))}>
-      <div className="modal-content type-manager-modal" onClick={(e) => e.stopPropagation()}>
-        
+    <div className="modal-backdrop" onClick={() => (!isSaving) && dispatch(toggleTaskTypeManager(false))}>
+      <div className={`modal-content type-manager-modal ${isSaving ? 'is-type-manager-modal-disabled' : ''} `}   onClick={(e) => e.stopPropagation()}>
+ 
         <div className="modal-header">
           <h2>Manage Task Types</h2>
-          <button className="close-btn" onClick={() => dispatch(toggleTaskTypeManager(false))}>
+          <button className="close-btn" onClick={() => (!isSaving) &&  dispatch(toggleTaskTypeManager(false))}>
             <X size={20} />
           </button>
         </div>
@@ -94,7 +110,8 @@ export const TaskTypeManager: React.FC = () => {
           )}
           
           {taskTypes.map((type) => (
-            <div key={type.id} className="type-row">
+            <div key={type.id} className={`type-row ${type.deleted_at ? 'is-hidden' : ''}`}>
+              
               <div className="color-indicator" style={{ backgroundColor: type.color || '#ccc' }} />
               
               {editingId === type.id ? (
@@ -123,15 +140,55 @@ export const TaskTypeManager: React.FC = () => {
                   </button>
                 </div>
               ) : (
-                <div className="view-mode">
-                  <span>{type.name}</span>
-                  <button 
-                    className="edit-trigger"
-                    disabled={isSaving}
-                    onClick={() => { setEditingId(type.id); setEditName(type.name); }}
-                  >
-                    Edit
-                  </button>
+                <div className="view-mode" style={{ display: 'flex', alignItems: 'center', width: '100%', justifyContent: 'space-between' }}>
+                  <span>{type.name} {type.deleted_at && <span style={{ color: '#888', fontSize: '0.8rem' }}>(Hidden)</span>}</span>
+                  
+                  {/* Right-aligned container */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    
+                    <button 
+                      className="edit-trigger"
+                      disabled={savingRowId === type.id}
+                      onClick={() => { setEditingId(type.id); setEditName(type.name); }}
+                    >
+                      Edit
+                    </button>
+
+                    {/* 👈 Row-specific UI slot */}
+                    <div style={{ minWidth: '20px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+                      {savingRowId === type.id ? (
+                        // 1. Saving: Show Spinner
+                        <div className="mini-spinner" /> 
+                      ) : errorRowId === type.id ? (
+                        // 2. Error: Show Red Cross + Retry Icon (Shifts layout)
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#ef4444' }}>
+                          <AlertCircle size={16} />
+                          <button 
+                            onClick={() => handleToggleVisibility(type)}
+                            style={{ 
+                              background: 'none', border: 'none', color: '#ef4444', 
+                              cursor: 'pointer', padding: 0, display: 'flex' 
+                            }}
+                            title="Click to retry"
+                          >
+                            <RefreshCw size={14} />
+                          </button>
+                        </div>
+                      ) : (
+                        // 3. Normal: Show Checkbox
+                        <input 
+                          type="checkbox" 
+                          checked={!type.deleted_at} 
+                          onChange={() => handleToggleVisibility(type)} 
+                          disabled={savingRowId === type.id}
+                          title={type.deleted_at ? "Show Type" : "Hide Type"}
+                          className="visibility-checkbox"
+                          style={{ cursor: 'pointer', width: '16px', height: '16px' }}
+                        />
+                      )}
+                    </div>
+
+                  </div>
                 </div>
               )}
             </div>

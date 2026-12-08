@@ -1,49 +1,51 @@
-/* =========================================
-   BLOCKING OVERLAY
-   ========================================= */
+/* ==========================================================================
+   Blocking Overlay (Saving / Loading Modal)
+   ========================================================================== */
 .blocking-overlay-backdrop {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   z-index: 9999;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(0, 0, 0, 0.4);
+  padding: var(--space-5);
+  background-color: var(--surface-backdrop-heavy);
   backdrop-filter: blur(2px);
-  /* Prevents all clicks on the UI behind it */
-  pointer-events: auto; 
+  pointer-events: auto;
 }
 
 .blocking-overlay-content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: var(--bg);
-  padding: 24px 32px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  gap: var(--space-4);
+  min-width: 180px;
+  background: var(--surface-card);
+  color: var(--ink-heading);
+  padding: var(--space-6) var(--space-8);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--line-subtle);
+  box-shadow: var(--shadow-floating);
 }
 
 .blocking-spinner {
   width: 32px;
   height: 32px;
-  border: 3px solid var(--border);
+  border: 3px solid var(--line-subtle);
   border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
+  border-radius: var(--radius-pill);
+  animation: blockingSpin var(--dur-spin) linear infinite;
 }
 
 .blocking-text {
-  margin-top: 16px;
-  font-weight: 500;
-  color: var(--text);
-  font-size: 0.95rem;
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink-heading);
+  font-size: var(--fs-md);
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
+@keyframes blockingSpin {
+  to {
+    transform: rotate(360deg);
+  }
 }

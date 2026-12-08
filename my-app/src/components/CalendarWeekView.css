@@ -1,15 +1,18 @@
+/* ==========================================================================
+   Calendar Week View — Snow White / Plastic Design Tokens
+   ========================================================================== */
 .wv-container {
   display: flex;
   flex-direction: column;
   width: 100%;
   height: 100%;
-  background: var(--bg, #ffffff);
-  color: var(--text, #1f2937);
+  background: var(--surface-card);
+  color: var(--ink-primary);
 }
 
 .wv-scroll {
   width: 100%;
-  max-height: calc(100vh - 150px);
+  max-height: calc(100vh - var(--scroll-offset));
   overflow: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -19,7 +22,7 @@
   flex-direction: column;
   width: max-content;
   min-width: 100%;
-  border-top: 1px solid var(--border, #e5e7eb);
+  border-top: 1px solid var(--line-subtle);
 }
 
 /* 1 sticky time column + 7 day columns (Sun -> Sat) with a minimum cell width */
@@ -27,8 +30,8 @@
   display: grid;
   grid-template-columns: 112px repeat(7, minmax(130px, 1fr));
   width: 100%;
-  border-bottom: 1px solid var(--border, #e5e7eb);
-  min-height: 52px;
+  border-bottom: 1px solid var(--line-subtle);
+  min-height: var(--day-row-min-height);
 }
 
 /* Sticky Top Weekday Row (Sun to Sat) */
@@ -37,8 +40,8 @@
   top: 0;
   z-index: 20;
   min-height: auto;
-  background: var(--bg, #ffffff);
-  border-bottom: 1px solid var(--border, #e5e7eb);
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--line-subtle);
 }
 
 /* Sticky Top-Left Corner (sits above both sticky header row and sticky hour column) */
@@ -47,8 +50,8 @@
   top: 0;
   left: 0;
   z-index: 30;
-  background: #faf9ff;
-  border-right: 1px solid var(--border, #e5e7eb);
+  background: var(--surface-hover);
+  border-right: 1px solid var(--line-subtle);
 }
 
 .wv-day-header {
@@ -56,11 +59,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 10px 6px;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-2);
   min-width: 130px;
-  background: var(--bg, #ffffff);
-  border-right: 1px solid var(--border, #e5e7eb);
+  background: var(--surface-card);
+  border-right: 1px solid var(--line-subtle);
 }
 
 .wv-day-header:last-child {
@@ -68,24 +71,24 @@
 }
 
 .wv-day-name {
-  font-size: 0.72rem;
+  font-size: var(--fs-2xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #6b7280;
+  color: var(--ink-secondary);
   white-space: nowrap;
 }
 
 .wv-day-num {
-  font-size: 1.05rem;
+  font-size: var(--fs-lg);
   font-weight: 600;
-  line-height: 1.2;
-  color: var(--text-h, #111827);
+  line-height: var(--leading-tight);
+  color: var(--ink-heading);
   white-space: nowrap;
 }
 
 .wv-day-header.is-today .wv-day-num {
-  color: var(--accent, #6d5dfc);
+  color: var(--accent);
 }
 
 /* Sticky Left First Column (24 Hour Rows) */
@@ -96,14 +99,14 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: 8px 6px;
-  font-size: 0.75rem;
+  padding: var(--space-3) var(--space-2);
+  font-size: var(--fs-xs);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: var(--accent, #7c69ef);
-  background: #faf9ff;
-  border-right: 1px solid var(--border, #e5e7eb);
+  color: var(--accent);
+  background: var(--surface-hover);
+  border-right: 1px solid var(--line-subtle);
 }
 
 /* Day Hour Cells */
@@ -112,14 +115,12 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-   
   min-width: 130px;
-  padding: 4px;
-  background: var(--bg, #ffffff);
-  border-right: 1px solid var(--border, #e5e7eb);
+  padding: var(--space-1);
+  background: var(--surface-card);
+  border-right: 1px solid var(--line-subtle);
   cursor: pointer;
-  transition: background-color 0.15s ease;
-     
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 .wv-cell:last-child {
@@ -127,38 +128,39 @@
 }
 
 .wv-cell:hover {
-  background: #f8f7ff;
+  background: var(--surface-hover);
 }
 
 .wv-cell-tasks {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--space-1);
   min-width: 0;
   width: 100%;
-    
 }
 
 .wv-cell .task-line {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   min-width: 0;
   max-width: 100%;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 0.75rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-xs);
+  font-size: var(--fs-xs);
   line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  background: #f5f3ff;
-  border: 1px solid #e9e5ff;
-  
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
 }
 
 .wv-cell .task-line:hover {
-  border-color: var(--accent, #7c69ef);
+  border-color: var(--accent);
 }
 
 .wv-add-hint {
@@ -166,16 +168,17 @@
   align-items: center;
   justify-content: center;
   min-height: 16px;
-  font-size: 0.9rem;
-  color: #9ca3af;
+  font-size: var(--fs-sm);
+  color: var(--ink-muted);
   opacity: 0;
-  transition: opacity 0.15s ease, color 0.15s ease;
-  
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 }
 
 .wv-cell:hover .wv-add-hint {
   opacity: 1;
-  color: var(--accent, #7c69ef);
+  color: var(--accent);
 }
 
 @media (max-width: 768px) {
@@ -189,10 +192,7 @@
   }
 
   .wv-time-col {
-    font-size: 0.65rem;
-    padding: 8px 4px;
-   
+    font-size: var(--fs-2xs);
+    padding: var(--space-3) var(--space-1);
   }
-
-   
 }

@@ -52,8 +52,19 @@ class TaskTypeController extends Controller
         // Optional: check if tasks are using this type before deleting, 
         // but cascade constraints in migration handle it.
         $type->delete();
+        
+        return response()->json(['message' => 'Task type hidden']);
+    }
 
-        return response()->json(['message' => 'Task type deleted']);
+    // 3. Add the restore method
+    public function restore(Request $request, $id)
+    {
+        $userId = $request->header('X-User-Id');
+        // Find the soft-deleted type
+        $type = \App\Models\TaskType::withTrashed()->where('id', $id)->where('user_id', $userId)->firstOrFail();
+        $type->restore(); // Restores it (sets deleted_at to null)
+
+        return response()->json($type);
     }
 }
 

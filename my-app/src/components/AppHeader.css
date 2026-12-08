@@ -1,63 +1,111 @@
-
+/* ==========================================================================
+   AppHeader & Top Navigation
+   ========================================================================== */
 .app-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
-  height: 56px;
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
+  padding: 0 var(--space-5);
+  height: var(--header-height);
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--line-subtle);
+  box-shadow: var(--shadow-xs);
   position: sticky;
   top: 0;
   z-index: 100;
- 
 }
 
 .header-left {
-  position: relative; 
+  position: relative;
 }
 
-.header-left, .header-right {
+.header-left,
+.header-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-4);
   flex: 1;
+}
+
+.header-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .header-right {
   justify-content: flex-end;
 }
 
-.nav-dropdown {
-  position: absolute;
-  top: 48px; /* Push it just below the header */
-  left: 0;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: var(--shadow);
-  min-width: 200px;
-  display: flex;
-  flex-direction: column;
-  padding: 6px;
-  z-index: 200;
-  animation: fadeInDown 0.2s ease-out;
+.app-title {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  margin: 0;
+  color: var(--ink-heading);
+  white-space: nowrap;
 }
 
-.nav-item {
+.icon-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ink-primary);
+  cursor: pointer;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+}
+
+.icon-btn:hover {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+/* Top-Left Popup Menu */
+.nav-dropdown {
+  position: absolute;
+  top: calc(var(--header-height) - var(--space-2));
+  left: 0;
+  background: var(--surface-card);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  min-width: 210px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2);
+  gap: var(--space-1);
+  z-index: 200;
+  animation: navDropdownIn var(--dur-base) var(--ease-out);
+}
+
+.nav-item,
+.dropdown-logout {
+  appearance: none;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
   background: transparent;
   border: none;
-  border-radius: 6px;
-  color: var(--text);
-  font-size: 0.9rem;
+  border-radius: var(--radius-sm);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: var(--fs-sm);
   font-weight: 500;
   cursor: pointer;
   text-align: left;
-  transition: background 0.2s, color 0.2s;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
 }
 
 .nav-item:hover {
@@ -65,58 +113,68 @@
   color: var(--accent);
 }
 
-
-
-.app-title {
-  font-size: 1rem;
-  font-weight: 700;
-  margin: 0;
-  color: var(--text-h);
+.dropdown-logout {
+  color: var(--status-danger);
+  border-top: 1px solid var(--line-subtle);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  margin-top: var(--space-1);
+  padding-top: var(--space-3);
 }
 
-.icon-btn {
-  background: transparent;
-  border: none;
-  color: var(--text);
-  cursor: pointer;
-  padding: 8px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.dropdown-logout:hover {
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
 }
 
-.icon-btn:hover {
-  background: var(--accent-bg);
-  color: var(--accent);
-}
-
-/* Toggle (moved from CalendarMain.css) */
+/* View Switcher Segmented Control */
+.header-view-toggles,
 .switch-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background: var(--code-bg);
-  padding: 4px;
-  border-radius: 10px;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+  gap: var(--space-1);
+  background: var(--surface-inset);
+  padding: var(--space-1);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-inset-track);
 }
 
 .switch-toggle-btn {
+  appearance: none;
   border: none;
   background: transparent;
-  padding: 6px 16px;
-  border-radius: 8px;
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-md);
   cursor: pointer;
-  font-size: 0.85rem;
+  font-family: inherit;
+  font-size: var(--fs-sm);
   font-weight: 500;
-  color: var(--text);
-  transition: all 0.2s ease;
+  color: var(--ink-secondary);
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.switch-toggle-btn:hover {
+  color: var(--ink-heading);
+  background: var(--surface-hover);
 }
 
 .switch-toggle-btn.active {
-  background: var(--bg);
+  background: var(--surface-card);
   color: var(--accent);
   font-weight: 600;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-xs), 0 -1px 0 var(--line-subtle) inset;
+}
+
+@keyframes navDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

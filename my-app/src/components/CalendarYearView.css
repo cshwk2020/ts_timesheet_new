@@ -1,10 +1,13 @@
+/* ==========================================================================
+   Calendar Year View — 4x3 Responsive Card Grid
+   ========================================================================== */
 .yv-wrapper {
   width: 100%;
   height: 100%;
-  padding: 16px;
+  padding: var(--space-5);
   box-sizing: border-box;
-  background: var(--bg, #ffffff);
-  color: var(--text, #1f2937);
+  background: var(--surface-app);
+  color: var(--ink-primary);
   overflow: auto;
 }
 
@@ -15,8 +18,8 @@
   width: 100%;
   height: 100%;
   min-height: 240px;
-  font-size: 0.9rem;
-  color: #6b7280;
+  font-size: var(--fs-md);
+  color: var(--ink-secondary);
 }
 
 /* Wide desktop: 4 columns x 3 rows (Jan..Dec left-to-right) */
@@ -24,16 +27,16 @@
   display: grid;
   width: 100%;
   min-width: max-content;
-  grid-template-columns: repeat(4, minmax(220px, 1fr));
+  grid-template-columns: repeat(4, minmax(var(--year-cell-min-width), 1fr));
   grid-auto-flow: row;
-  gap: 16px;
+  gap: var(--space-5);
   box-sizing: border-box;
 }
 
 /* Medium screens: 3 columns x 4 rows */
 @media (max-width: 1200px) {
   .yv-grid {
-    grid-template-columns: repeat(3, minmax(220px, 1fr));
+    grid-template-columns: repeat(3, minmax(var(--year-cell-min-width), 1fr));
     grid-auto-flow: row;
   }
 }
@@ -41,7 +44,7 @@
 /* Tablet / smaller screens: 2 columns x 6 rows */
 @media (max-width: 900px) {
   .yv-grid {
-    grid-template-columns: repeat(2, minmax(220px, 1fr));
+    grid-template-columns: repeat(2, minmax(var(--year-cell-min-width), 1fr));
     grid-auto-flow: row;
   }
 }
@@ -49,15 +52,15 @@
 /* Very narrow / mobile screens: preserve min-width and scroll horizontally if needed */
 @media (max-width: 600px) {
   .yv-wrapper {
-    padding: 12px;
+    padding: var(--space-4);
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
 
   .yv-grid {
-    min-width: 220px;
-    grid-template-columns: minmax(220px, 1fr);
+    min-width: var(--year-cell-min-width);
+    grid-template-columns: minmax(var(--year-cell-min-width), 1fr);
     grid-auto-flow: row;
-    gap: 12px;
+    gap: var(--space-4);
   }
 }
