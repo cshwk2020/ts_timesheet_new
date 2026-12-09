@@ -11,13 +11,12 @@ class TaskTypeController extends Controller
     {
         $userId = $request->header('X-User-Id');
         
-        //return response()->json(TaskType::where('user_id', $userId)->get());
+        // Returns all types, including hidden (soft-deleted) ones
         return response()->json(
-                    \App\Models\TaskType::withTrashed()
-                        ->where('user_id', $userId)
-                        ->get()
-                );
-
+            TaskType::withTrashed()
+                ->where('user_id', $userId)
+                ->get()
+        );
     }
 
     public function store(Request $request)
@@ -40,7 +39,12 @@ class TaskTypeController extends Controller
     public function update(Request $request, $id)
     {
         $userId = $request->header('X-User-Id');
-        $type = TaskType::where('id', $id)->where('user_id', $userId)->firstOrFail();
+        
+        // 👈 FIX: Added withTrashed() so you can edit a hidden Task Type
+        $type = TaskType::withTrashed()
+            ->where('id', $id)
+            ->where('user_id', $userId)
+            ->firstOrFail();
 
         $validated = $request->validate([
             'name' => 'sometimes|string',
@@ -56,22 +60,23 @@ class TaskTypeController extends Controller
         $userId = $request->header('X-User-Id');
         $type = TaskType::where('id', $id)->where('user_id', $userId)->firstOrFail();
         
-        // Optional: check if tasks are using this type before deleting, 
-        // but cascade constraints in migration handle it.
-        $type->delete();
+        $type->delete(); // Soft deletes
 
         return response()->json(['message' => 'Task type hidden']);
     }
 
-    // 3. Add the restore method
     public function restore(Request $request, $id)
     {
         $userId = $request->header('X-User-Id');
-        // Find the soft-deleted type
-        $type = \App\Models\TaskType::withTrashed()->where('id', $id)->where('user_id', $userId)->firstOrFail();
-        $type->restore(); // Restores it (sets deleted_at to null)
+        
+        // Find the soft-deleted type to restore it
+        $type = TaskType::withTrashed()
+            ->where('id', $id)
+            ->where('user_id', $userId)
+            ->firstOrFail();
+            
+        $type->restore(); // Sets deleted_at to null
 
         return response()->json($type);
     }
 }
-

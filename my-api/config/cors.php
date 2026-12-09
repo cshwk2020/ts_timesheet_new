@@ -1,5 +1,8 @@
 <?php
 
+$configuredOrigins = explode(',', (string) env('CORS_ALLOWED_ORIGINS', ''));
+$cleanedOrigins = array_values(array_filter(array_map('trim', $configuredOrigins)));
+
 return [
 
     /*
@@ -19,7 +22,13 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['*'],
+    'allowed_origins' => !empty($cleanedOrigins)
+        ? $cleanedOrigins
+        : [
+            'https://calendar.infinityfree.io',
+            'http://127.0.0.1:5001',
+            'http://localhost:5001',
+        ],
 
     'allowed_origins_patterns' => [],
 

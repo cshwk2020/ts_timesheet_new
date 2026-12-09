@@ -50,7 +50,7 @@ export const AppHeader = () => {
         <button className="icon-btn" onClick={() => setIsMenuOpen(!isMenuOpen)}>
           {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
-        <h1 className="app-title">my-app</h1>
+        <h1 className="app-title">My Timesheet</h1>
 
         {/* 👇 The Dropdown Menu */}
         {isMenuOpen && (

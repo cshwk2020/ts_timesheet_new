@@ -10,7 +10,8 @@ use App\Http\Controllers\StatsController;
 
 
 // Public route
-Route::post('/auth/login', [AuthController::class, 'login']);
+Route::post('/auth/login', [AuthController::class, 'login'])
+    ->middleware('throttle:5,1');
 
 //
 Route::middleware('jwt.auth')->group(function () {

@@ -9,29 +9,36 @@ class SecurityHeaders
 {
     public function handle(Request $request, Closure $next)
     {
-        $response = $next($request);
+        $isHttps = $request->isSecure()
+            || strtolower((string) $request->header('X-Forwarded-Proto')) === 'https';
 
-        // Force HTTPS (production only)
-        if (app()->environment('production') && !$request->isSecure()) {
-            return redirect()->secure($request->getRequestUri(), 301);
+        // 👈 MOVED TO THE TOP: Redirect BEFORE controller logic runs
+        if (app()->environment('production') && !$isHttps) {
+            $httpsUrl = 'https://' . $request->getHttpHost() . $request->getRequestUri();
+            return redirect()->to($httpsUrl, 301);
         }
 
+        $response = $next($request);
+
         // HSTS (only in production and over HTTPS)
-        if (app()->environment('production') && $request->isSecure()) {
+        if (app()->environment('production') && $isHttps) {
             $response->headers->set(
                 'Strict-Transport-Security',
                 'max-age=31536000; includeSubDomains'
             );
         }
 
-        // CSP — emit on every response
+        // Baseline browser hardening headers
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response->headers->set('X-Frame-Options', 'DENY');
+        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+        // CSP
         $response->headers->set(
             'Content-Security-Policy',
-            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         );
 
         return $response;
     }
 }
-
-

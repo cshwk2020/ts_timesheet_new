@@ -1,0 +1,48 @@
+.consent-blocked-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background-color: var(--bg-subtle, #f9fafb);
+  padding: 20px;
+}
+
+.consent-blocked-card {
+  background: var(--bg-surface, white);
+  padding: 40px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  max-width: 500px;
+  text-align: center;
+  border: 1px solid var(--border-default, #e5e7eb);
+}
+
+.consent-blocked-card h1 {
+  font-size: 1.5rem;
+  color: var(--text-main, #111827);
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+.consent-blocked-card p {
+  color: var(--text-muted, #4b5563);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.consent-retry-btn {
+  background: var(--color-primary, #3461ff);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 16px;
+  transition: opacity 0.2s;
+}
+
+.consent-retry-btn:hover {
+  opacity: 0.9;
+}

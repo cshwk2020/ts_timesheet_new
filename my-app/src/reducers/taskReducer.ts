@@ -45,6 +45,7 @@ const taskReducer = (
         tasks: state.tasks.map((t) => 
           t.id === action.payload.id ? action.payload : t
         ),
+        
       };
 
     case DELETE_TASK:
