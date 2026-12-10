@@ -29,7 +29,7 @@ jobs:
       # REACT DEPLOYMENT
       # ==========================================
       - name: Setup Node.js
-        if: steps.changes.outputs.app == 'true'
+        if: steps.changes.outputs.app == 'true' || github.event_name == 'workflow_dispatch'
         uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -37,14 +37,14 @@ jobs:
           cache-dependency-path: my-app/package-lock.json
 
       - name: Build React App
-        if: steps.changes.outputs.app == 'true'
+        if: steps.changes.outputs.app == 'true' || github.event_name == 'workflow_dispatch'
         working-directory: my-app
         run: |
           npm ci
           npm run build
 
       - name: Deploy React App
-        if: steps.changes.outputs.app == 'true'
+        if: steps.changes.outputs.app == 'true' || github.event_name == 'workflow_dispatch'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -52,24 +52,26 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./my-app/dist/
           server-dir: /htdocs/
+          state-name: .ftp-deploy-app.json
           log-level: minimal
 
       # ==========================================
       # LARAVEL DEPLOYMENT
       # ==========================================
       - name: Prepare Laravel files for upload
-        if: steps.changes.outputs.api == 'true'
+        if: steps.changes.outputs.api == 'true' || github.event_name == 'workflow_dispatch'
         run: |
+          rm -rf deploy-api
           mkdir -p deploy-api
           cp -r my-api/app deploy-api/
           cp -r my-api/routes deploy-api/
           cp -r my-api/config deploy-api/
           cp -r my-api/database deploy-api/
-          # ❌ DO NOT COPY index.php or .htaccess here! 
+          # ❌ DO NOT COPY index.php or .htaccess here!
           # They already exist in /htdocs/ and must not be overwritten.
 
       - name: Deploy Laravel API
-        if: steps.changes.outputs.api == 'true'
+        if: steps.changes.outputs.api == 'true' || github.event_name == 'workflow_dispatch'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -77,9 +79,8 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./deploy-api/
           server-dir: /htdocs/
+          state-name: .ftp-deploy-api.json
           log-level: minimal
-          # 👈 force-sync tells the action to ignore the old missing 'my-api' folder state
-          force-sync: true 
           exclude: |
             **/.git*
             **/.git/**
