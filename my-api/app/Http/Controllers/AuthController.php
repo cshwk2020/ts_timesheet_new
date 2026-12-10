@@ -34,7 +34,7 @@ class AuthController extends Controller
         // Purge expired sessions to limit retention of IP / user-agent records
         CurrentUserSession::where('expire_datetime', '<=', now())->delete();
 
-        // TTL Resolution(clamped to 1-24 hours)
+        // TTL Resolution (clamped to 1-24 hours)
         //$defaultTtl = (int) config('services.jwt_default_ttl_hours', 12);
         $defaultTtl = (int) config('services.jwt.ttl', 12);
 
