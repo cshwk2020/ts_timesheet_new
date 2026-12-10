@@ -26,7 +26,7 @@ jobs:
               - 'my-api/**'
 
       # ==========================================
-      # REACT DEPLOYMENT (Runs only if my-app changed)
+      # REACT DEPLOYMENT
       # ==========================================
       - name: Setup Node.js
         if: steps.changes.outputs.app == 'true'
@@ -55,7 +55,7 @@ jobs:
           log-level: minimal
 
       # ==========================================
-      # LARAVEL DEPLOYMENT (Runs only if my-api changed)
+      # LARAVEL DEPLOYMENT
       # ==========================================
       - name: Prepare Laravel files for upload
         if: steps.changes.outputs.api == 'true'
@@ -65,8 +65,8 @@ jobs:
           cp -r my-api/routes deploy-api/
           cp -r my-api/config deploy-api/
           cp -r my-api/database deploy-api/
-          cp my-api/index.php deploy-api/ || true
-          cp my-api/.htaccess deploy-api/ || true
+          # ❌ DO NOT COPY index.php or .htaccess here! 
+          # They already exist in /htdocs/ and must not be overwritten.
 
       - name: Deploy Laravel API
         if: steps.changes.outputs.api == 'true'
@@ -75,9 +75,11 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./deploy-api/ # 👈 Deploy the prepared folder (only the essentials)
+          local-dir: ./deploy-api/
           server-dir: /htdocs/
           log-level: minimal
+          # 👈 force-sync tells the action to ignore the old missing 'my-api' folder state
+          force-sync: true 
           exclude: |
             **/.git*
             **/.git/**
