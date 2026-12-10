@@ -10,7 +10,7 @@ import { StarRating } from './StarRating';
 import { setError } from '../actions/errorActions';
 import { showDialog } from '../actions/dialogActions';
 import { LockedDate } from './LockedDate';
-import { Check, Circle, CircleCheck, Trash2 } from 'lucide-react';
+import { Circle, CircleCheck, Trash2 } from 'lucide-react';
 import type { Task } from '../types';
 import '../common.css';
 import './LockedDate.css';

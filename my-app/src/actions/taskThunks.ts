@@ -2,7 +2,7 @@
 import { apiUpdateTask, apiDeleteTask, apiToggleTask, apiCreateTask, apiFetchTasks, apiFetchTaskTypes } from '../api/tasks';
 import type { TaskType, Task } from '../types';
 import { apiClient } from '../api/client';
- import { HIDE_GLOBAL_OVERLAY, SHOW_GLOBAL_OVERLAY, UPDATE_TASK_TYPE } from '../types';
+ import { HIDE_GLOBAL_OVERLAY, SHOW_GLOBAL_OVERLAY } from '../types';
 import { UiMessages } from '../constants/uiMessages';
 import { setTasks } from './taskActions';
 import { setIsFetching } from './calendarActions';

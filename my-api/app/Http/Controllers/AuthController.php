@@ -81,7 +81,7 @@ class AuthController extends Controller
             $session->delete();
             return response()->json(['message' => 'Logged out successfully']);
         }
-
+ 
         $secret = config('services.jwt.secret');
         if (!is_string($secret) || strlen($secret) < 32) {
             return response()->json(['error' => 'Server auth configuration error'], 500);

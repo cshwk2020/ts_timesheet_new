@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { type RootState } from '../reducers';
-import { CalendarWeekCell } from './CalendarWeekCell';
 import type { Task } from '../types';
 import './CalendarNavHeader.css';
 import './CalendarWeekView.css';

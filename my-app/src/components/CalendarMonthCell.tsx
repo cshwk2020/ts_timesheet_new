@@ -63,8 +63,9 @@ export const CalendarMonthCell: React.FC<Props> = ({
 
   // 👈 MOBILE: Smart Default Hour Logic
   // 👈 Add this new handler
-  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+  const handleTouchStart = (_: React.TouchEvent<HTMLDivElement>) => {
     if (!isCurrentMonth) return;
+    
     setIsDragging(true);
     console.log(`DEBUG...handleTouchStart...`);
   };
