@@ -15,15 +15,37 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Sync modified files via FTP
+      # 👈 1. Build the React App
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build React App
+        run: |
+          cd my-app
+          npm install
+          npm run build
+
+      # 👈 2. Deploy React Frontend (Only dist contents -> /htdocs/)
+      - name: Deploy React App
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          # Adjust local-dir and server-dir to match your repo layout and InfinityFree path
-          local-dir: ./
-          server-dir: /htdocs/
+          local-dir: ./my-app/dist/ # 👈 Only upload the build output
+          server-dir: /htdocs/      # 👈 Goes directly into htdocs
+
+      # 👈 3. Deploy Laravel API (Only my-api contents -> /htdocs/)
+      - name: Deploy Laravel API
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./my-api/      # 👈 Only upload my-api contents
+          server-dir: /htdocs/      # 👈 Goes directly into htdocs
           exclude: |
             **/.git*
             **/.git/**
@@ -33,7 +55,5 @@ jobs:
             **/.env*
             **/tests/**
             **/*.sqlite
-
-
-
-
+            **/storage/logs/**
+            **/bootstrap/cache/*.php
