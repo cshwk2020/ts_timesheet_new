@@ -37,9 +37,6 @@ jobs:
               my-app/dist/*)
                 APP_CHANGED=true
                 ;;
-              my-app/*)
-                APP_CHANGED=true
-                ;;
               my-api/app/*|my-api/routes/*|my-api/config/*|my-api/bootstrap/*)
                 case "$file" in
                   my-api/bootstrap/cache/*)
