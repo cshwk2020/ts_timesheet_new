@@ -15,56 +15,21 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: Collect changed files once for my-app and my-api
-        id: diff_once
-        run: |
-          rm -rf deploy-api
-          mkdir -p deploy-api
-
-          APP_CHANGED=false
-          API_HAS_FILES=false
-
-          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
-            DIFF_RANGE="${{ github.event.before }} ${{ github.sha }}"
-          else
-            DIFF_RANGE="HEAD~1 HEAD"
-          fi
-
-          while IFS= read -r file; do
-            [ -z "$file" ] && continue
-
-            case "$file" in
-              my-app/dist/*)
-                APP_CHANGED=true
-                ;;
-              my-api/app/*|my-api/routes/*|my-api/config/*|my-api/bootstrap/*)
-                case "$file" in
-                  my-api/bootstrap/cache/*)
-                    continue
-                    ;;
-                esac
-                if [ -f "$file" ]; then
-                  rel="${file#my-api/}"
-                  mkdir -p "deploy-api/$(dirname "$rel")"
-                  cp "$file" "deploy-api/$rel"
-                  API_HAS_FILES=true
-                fi
-                ;;
-            esac
-          done < <(git diff --name-only --diff-filter=ACMR $DIFF_RANGE)
-
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            APP_CHANGED=true
-          fi
-
-          echo "app_changed=$APP_CHANGED" >> "$GITHUB_OUTPUT"
-          echo "api_has_files=$API_HAS_FILES" >> "$GITHUB_OUTPUT"
+      - name: Detect changed folders
+        id: changes
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            app:
+              - 'my-app/**'
+            api:
+              - 'my-api/**'
 
       # ==========================================
       # REACT DEPLOYMENT
       # ==========================================
       - name: Setup Node.js
-        if: steps.diff_once.outputs.app_changed == 'true'
+        if: steps.changes.outputs.app == 'true' || github.event_name == 'workflow_dispatch'
         uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -72,14 +37,14 @@ jobs:
           cache-dependency-path: my-app/package-lock.json
 
       - name: Build React App
-        if: steps.diff_once.outputs.app_changed == 'true'
+        if: steps.changes.outputs.app == 'true' || github.event_name == 'workflow_dispatch'
         working-directory: my-app
         run: |
           npm ci
           npm run build
 
       - name: Deploy React App
-        if: steps.diff_once.outputs.app_changed == 'true'
+        if: steps.changes.outputs.app == 'true' || github.event_name == 'workflow_dispatch'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -89,15 +54,24 @@ jobs:
           server-dir: /htdocs/
           state-name: .ftp-deploy-app.json
           log-level: minimal
-          exclude: |
-            **/vendor/**
-            **/.env*
 
       # ==========================================
       # LARAVEL DEPLOYMENT
       # ==========================================
+      - name: Prepare Laravel files for upload
+        if: steps.changes.outputs.api == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          rm -rf deploy-api
+          mkdir -p deploy-api
+          cp -r my-api/app deploy-api/
+          cp -r my-api/routes deploy-api/
+          cp -r my-api/config deploy-api/
+          cp -r my-api/database deploy-api/
+          # ❌ DO NOT COPY index.php or .htaccess here!
+          # They already exist in /htdocs/ and must not be overwritten.
+
       - name: Deploy Laravel API
-        if: steps.diff_once.outputs.api_has_files == 'true'
+        if: steps.changes.outputs.api == 'true' || github.event_name == 'workflow_dispatch'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -113,7 +87,6 @@ jobs:
             **/.github/**
             **/node_modules/**
             **/vendor/**
-            **/database/**
             **/.env*
             **/tests/**
             **/*.sqlite
