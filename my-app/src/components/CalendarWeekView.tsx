@@ -5,7 +5,7 @@ import type { Task } from '../types';
 import './CalendarNavHeader.css';
 import './CalendarWeekView.css';
 import { CalendarCell } from './CalendarCell';
-
+ 
 interface Props {
   onCellClick: (date: Date, hour: number) => void;
   onTaskClick: (task: Task) => void;
