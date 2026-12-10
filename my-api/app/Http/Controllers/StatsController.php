@@ -8,7 +8,7 @@ use App\Models\Task;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-
+ 
 class StatsController extends Controller
 {
     public function index()

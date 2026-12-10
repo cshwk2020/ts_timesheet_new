@@ -6,7 +6,7 @@ use App\Models\Task;
 use App\Models\TaskType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-
+ 
 class TaskController extends Controller
 {
     // listAllTasks

@@ -1,5 +1,5 @@
 <?php
-
+ 
 $configuredOrigins = explode(',', (string) env('CORS_ALLOWED_ORIGINS', ''));
 $cleanedOrigins = array_values(array_filter(array_map('trim', $configuredOrigins)));
 
