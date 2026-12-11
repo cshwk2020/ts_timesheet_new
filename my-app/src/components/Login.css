@@ -8,9 +8,12 @@
   min-height: 100vh;
   background-color: var(--bg);
   color: var(--text);
+  padding: 24px;
+  box-sizing: border-box;
 }
 
 .login-form {
+  position: relative; /* Anchor for .floating-pen-btn */
   width: 100%;
   max-width: 360px;
   padding: 32px;
@@ -21,6 +24,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+
 }
 
 .login-title {
@@ -37,23 +41,23 @@
   gap: 6px;
 }
 
-.login-field label {
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-
 .login-input {
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--bg);
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg-subtle);
   color: var(--text);
   font-size: 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
 }
 
 .login-input:focus {
   outline: none;
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+  background: var(--bg-surface);
 }
 
 .login-error {
@@ -83,3 +87,58 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* =========================================
+   FLOATING PEN ICON (Bottom-Right of Card)
+   ========================================= */
+.floating-pen-btn {
+  position: absolute;
+  bottom: -76px;
+  right: -44px;
+  width: 72px;
+  height: 72px;
+  background: transparent;
+  /*color: var(--accent, #1b4d3e);*/
+  color: #9ca3af; /* Metallic silver */
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
+
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+  
+  
+}
+
+.floating-pen-btn svg {
+  /* 
+    scale(1, 1.5) makes it longer on the Y axis.
+    rotate(-45deg) turns it to point SW.
+  */
+  transform: scale(3, 3) rotate(185deg) translate(6px, 12px); 
+}
+
+/*
+.floating-pen-btn:hover {
+  background-color: var(--accent-bg, rgba(27, 77, 62, 0.08));
+  transform: scale(2.58) translate(10px, -10px);
+}
+
+.floating-pen-btn:active {
+  transform: scale(0.96);
+}
+
+@media (max-width: 480px) {
+  .floating-pen-btn {
+    bottom: -72px;
+    right: -8px;
+  }
+}
+
+*/
+
+ 
