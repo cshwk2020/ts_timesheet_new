@@ -122,6 +122,16 @@ const taskReducer = (
         ),
       };
 
+
+    case 'DELETE_TASK_TYPE':
+      return {
+        ...state,
+        taskTypes: state.taskTypes.filter((t) => t.id !== action.payload),
+      };
+
+
+
+
      case TOGGLE_TASK_STATUS:
 
         return {

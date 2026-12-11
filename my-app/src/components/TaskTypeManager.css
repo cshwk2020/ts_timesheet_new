@@ -16,14 +16,15 @@
 
 .type-manager-modal {
   background: var(--surface-card);
-  width: 100%;
-  max-width: var(--modal-max-width);
+  width: 90%;
+  max-width: 500px;
   border-radius: var(--radius-2xl);
   box-shadow: var(--shadow-floating);
   border: 1px solid var(--line-subtle);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  max-height: 92vh;
   animation: modalPopIn var(--dur-drawer) var(--ease-pop);
 }
 
@@ -34,6 +35,7 @@
   padding: var(--space-5);
   background: var(--surface-card);
   border-bottom: 1px solid var(--line-subtle);
+  flex-shrink: 0;
 }
 
 .modal-header h2 {
@@ -44,12 +46,14 @@
   color: var(--ink-heading);
 }
 
+/* The list flexes to take remaining space and scrolls without crowding out the form */
 .type-list {
-  padding: var(--space-5);
+  flex: 1 1 auto;
+  min-height: 90px;
+  padding: var(--space-4) var(--space-5);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  max-height: 300px;
   overflow-y: auto;
   background: var(--surface-app);
 }
@@ -145,108 +149,31 @@
     transform var(--dur-fast) var(--ease-out);
 }
 
-.save-btn {
-  color: var(--status-success);
-}
+.save-btn { color: var(--status-success); }
+.save-btn:hover { background: var(--surface-hover); }
+.cancel-btn { color: var(--status-danger); }
+.cancel-btn:hover { background: var(--status-danger-bg); }
 
-.save-btn:hover {
-  background: var(--surface-hover);
-}
-
-.cancel-btn {
-  color: var(--status-danger);
-}
-
-.cancel-btn:hover {
-  background: var(--status-danger-bg);
-}
-
-.add-type-form {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  border-top: 1px solid var(--line-subtle);
-  background: var(--surface-inset);
-}
-
-.add-type-form input[type="color"] {
-  padding: 0;
-  border: 1px solid var(--line-strong);
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-md);
-  cursor: pointer;
+/* Ensure the form container doesn't shrink and anchors the bottom */
+.task-type-form-container {
+  flex-shrink: 0;
   background: var(--surface-card);
-  box-shadow: var(--shadow-xs);
 }
 
-.add-type-form input[type="text"] {
-  flex: 1;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--line-subtle);
-  border-radius: var(--radius-md);
-  background: var(--surface-card);
-  color: var(--ink-heading);
-  font-family: inherit;
-  font-size: var(--fs-sm);
-  box-shadow: var(--shadow-inset-track);
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out);
-}
-
-.add-type-form input[type="text"]:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-bg);
-}
-
-.add-btn {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  background: var(--accent);
-  color: var(--ink-inverse);
-  border: none;
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-md);
-  font-family: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: var(--shadow-xs), 0 -2px 0 rgba(0, 0, 0, 0.16) inset;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out);
-}
-
-.add-btn:hover {
-  background: var(--accent-hover);
-}
-
-.add-btn:active {
-  transform: translateY(1px);
-}
-
+/* Animations */
 @keyframes modalFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
 @keyframes modalPopIn {
-  from {
-    opacity: 0;
-    transform: scale(0.95) translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
 
 .mini-spinner {
   width: 16px;
@@ -257,12 +184,75 @@
   animation: spin 0.8s linear infinite;
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-
 .is-type-manager-modal-disabled {
   opacity: 0.6;
-  pointer-events: none; /* 👈 This disables ALL clicks, inputs, and buttons inside instantly */
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Animated Form Container
+   ========================================================================== */
+.form-container-animated {
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease-in-out, opacity 0.25s ease-in-out, border-color 0.3s ease-in-out;
+  max-height: 0;
+  opacity: 0;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 1px solid transparent;
+  background: var(--surface-card);
+}
+
+.form-container-animated.is-open {
+  max-height: 75vh;
+  opacity: 1;
+  overflow-y: auto;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 1px solid var(--line-subtle);
+}
+
+/* Inner wrapper to handle padding so the max-height animation doesn't clip content */
+.form-container-animated > div {
+  padding: var(--space-4) var(--space-5);
+  padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+}
+
+.header-icon-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  padding: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.header-icon-btn:hover {
+  background: var(--accent-bg);
+}
+
+.add-new-btn {
+  width: 100%;
+  padding: var(--space-3);
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.add-new-btn:hover {
+  opacity: 0.9;
 }

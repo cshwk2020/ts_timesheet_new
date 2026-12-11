@@ -89,6 +89,7 @@ export const UPDATE_TASK = 'UPDATE_TASK';
 export const DELETE_TASK = 'DELETE_TASK';
 export const ADD_TASK_TYPE = 'ADD_TASK_TYPE';
 export const UPDATE_TASK_TYPE = 'UPDATE_TASK_TYPE';
+export const DELETE_TASK_TYPE = 'DELETE_TASK_TYPE';
 export const TOGGLE_TASK_STATUS = 'TOGGLE_TASK_STATUS';
  
 // src/types/index.ts
@@ -219,9 +220,14 @@ interface UpdateTaskTypeAction {
   payload: TaskType;
 }
 
+export interface DeleteTaskTypeAction {
+  type: typeof DELETE_TASK_TYPE;
+  payload: string; // The ID of the task type to remove
+}
+
 //
 export type TaskAction =  | SetTaskTypesAction | AddTaskAction | UpdateTaskAction | DeleteTaskAction 
-                          | AddTaskTypeAction | UpdateTaskTypeAction 
+                          | AddTaskTypeAction | UpdateTaskTypeAction | DeleteTaskTypeAction
                           | SetTasksAction | ToggleTaskStatusAction
                           | OptimisticToggleAction   
                           | SyncSuccessAction | SyncErrorAction | ClearSyncStatusAction;

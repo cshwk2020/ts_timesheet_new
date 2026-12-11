@@ -4,10 +4,11 @@ import type { TaskType, Task } from '../types';
 import { apiClient } from '../api/client';
  
 import { UiMessages } from '../constants/uiMessages';
-import { setTasks } from './taskActions';
+import { setTasks, deleteTaskType } from './taskActions';
 import { setIsFetching } from './calendarActions';
 import { apiDeleteTaskType, apiRestoreTaskType } from '../api/tasks';
 import { hideGlobalOverlay, showGlobalOverlay } from './uiActions';
+ 
 
 /*
 export const fetchTasksForRangeAsync = (start: number, end: number) => async (dispatch: any) => {
@@ -290,7 +291,6 @@ export const updateTaskTypeAsync = (taskType: TaskType) => async (dispatch: any)
 };
  
 
-
 ////////////////////////
 
 export const toggleTaskTypeVisibilityAsync = (taskType: TaskType, isVisible: boolean) => async (dispatch: any) => {
@@ -305,11 +305,29 @@ export const toggleTaskTypeVisibilityAsync = (taskType: TaskType, isVisible: boo
       });
     } else {
       // 👈 If we want to hide it, call DELETE (Soft delete)
-      await apiDeleteTaskType(taskType.id);
+      const res =await apiDeleteTaskType(taskType.id);
+      
+      //
+      if (res.action === 'hard_deleted') {
+        // 👈 If Laravel permanently deleted it, remove it from Redux completely
+        //dispatch({ type: 'DELETE_TASK_TYPE', payload: taskType.id }); 
+        dispatch(deleteTaskType(taskType.id)); 
+        
+      } else {
+        // 👈 If Laravel only soft-deleted it, update the object with the deleted_at date
+        dispatch({ 
+          type: 'UPDATE_TASK_TYPE', 
+          payload: { ...taskType, deleted_at: new Date().toISOString() } 
+        });
+      }
+      
+      /*
       dispatch({ 
         type: 'UPDATE_TASK_TYPE', 
         payload: { ...taskType, deleted_at: new Date().toISOString() } 
       });
+      */
+     
     }
   } catch (error) {
     console.error("Failed to toggle task type visibility", error);

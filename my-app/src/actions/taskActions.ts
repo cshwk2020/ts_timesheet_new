@@ -1,4 +1,4 @@
-import { ADD_TASK_TYPE, UPDATE_TASK_TYPE, ADD_TASK, DELETE_TASK, SET_TASK_TYPES, UPDATE_TASK, TOGGLE_TASK_STATUS, type Task, type TaskType, SET_TASKS } from '../types';
+import { ADD_TASK_TYPE, UPDATE_TASK_TYPE, DELETE_TASK_TYPE, ADD_TASK, DELETE_TASK, SET_TASK_TYPES, UPDATE_TASK, TOGGLE_TASK_STATUS, type Task, type TaskType, SET_TASKS } from '../types';
 import { OPTIMISTIC_TOGGLE, SYNC_SUCCESS, SYNC_ERROR, CLEAR_SYNC_STATUS } from '../types';
 import type { SyncStatus } from '../types';
 import { generateId } from '../utils/dateUtils';
@@ -110,6 +110,11 @@ export const addTaskType = (name: string, color: string) => {
 export const updateTaskType = (type: TaskType) => {
   return { type: UPDATE_TASK_TYPE, payload: type };
 };
+
+export const deleteTaskType = (id: string) => ({
+  type: DELETE_TASK_TYPE,
+  payload: id,
+});
 
 export const toggleTaskStatus = (id: string) => ({
   type: TOGGLE_TASK_STATUS,
