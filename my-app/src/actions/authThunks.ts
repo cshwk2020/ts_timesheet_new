@@ -1,7 +1,7 @@
 import { apiClient, ApiError } from '../api/client';
 import type { User } from '../types';
-import { HIDE_GLOBAL_OVERLAY, SHOW_GLOBAL_OVERLAY } from '../types';
 import { UiMessages } from '../constants/uiMessages';
+import { hideGlobalOverlay, showGlobalOverlay } from './uiActions';
 
 // 1. Initialize Auth (Check localStorage on page load/refresh)
 export const initializeAuthAsync = () => (dispatch: any) => {
@@ -29,7 +29,7 @@ export const loginAsync = (username: string, password: string) => async (dispatc
   dispatch({ type: 'AUTH_START' });
   
   try {
-    dispatch({ type: SHOW_GLOBAL_OVERLAY , payload: UiMessages.LOGGING_IN});
+    dispatch(showGlobalOverlay('logout', UiMessages.LOGGING_IN));
     const res = await apiClient('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ username, password }),
@@ -46,7 +46,7 @@ export const loginAsync = (username: string, password: string) => async (dispatc
     dispatch({ type: 'AUTH_FAILURE', payload: msg });
   }
   finally {
-    dispatch({ type: HIDE_GLOBAL_OVERLAY });
+    dispatch(hideGlobalOverlay());
   }
 };
 
@@ -57,7 +57,8 @@ export const loginAsync = (username: string, password: string) => async (dispatc
 // 3. Logout
 export const logoutAsync = () => async (dispatch: any) => {
   try {
-     dispatch({ type: SHOW_GLOBAL_OVERLAY , payload: UiMessages.LOGGING_OUT});
+     dispatch(showGlobalOverlay('logout', UiMessages.LOGGING_OUT));
+
     await apiClient('/auth/logout', { method: 'POST' });
   } catch (error) {
     // Ignore network errors, we still want to log out locally
@@ -69,6 +70,6 @@ export const logoutAsync = () => async (dispatch: any) => {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('user_info');
     dispatch({ type: 'AUTH_LOGOUT' });
-    dispatch({ type: HIDE_GLOBAL_OVERLAY });
+    dispatch(hideGlobalOverlay());
   }
 };

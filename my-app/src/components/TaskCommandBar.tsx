@@ -6,17 +6,21 @@ import { getErrorMessage } from '../utils/errorHandler';
 
 import { checkTaskOverlap, formatLocalDateTime } from '../utils/dateUtils';
 import { StarRating } from './StarRating';
+import { createTaskAsync, updateTaskAsync, deleteTaskAsync } from '../actions/taskThunks';
 
 import { setError } from '../actions/errorActions';
 import { showDialog } from '../actions/dialogActions';
 import { LockedDate } from './LockedDate';
 import { Circle, CircleCheck, Trash2 } from 'lucide-react';
-import type { Task } from '../types';
+import { type Task } from '../types';
 import '../common.css';
 import './LockedDate.css';
 import './TaskCommandBar.css';
-import { createTaskAsync, updateTaskAsync, deleteTaskAsync } from '../actions/taskThunks';
+import './GlobalBlockingOverlay.css';
+import { UiMessages } from '../constants/uiMessages';
+import { hideGlobalOverlay, showGlobalOverlay } from '../actions/uiActions';
 
+ 
 interface TaskCommandBarProps {
   isOpen: boolean;
   onClose: () => void;
@@ -43,6 +47,8 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
   const [endTimeStr, setEndTimeStr] = useState('');
   const [difficulty, setDifficulty] = useState<number>(0);
 
+  const { loadingContext } = useSelector((state: RootState) => state.ui);
+  const isSaving = loadingContext === 'task-save';
 
 
   // 👈 1. Filter the task types for the dropdown
@@ -170,6 +176,10 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
   
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    //
+    if (isSaving) return;
+
     if (!details.trim() || !typeId) return;
 
     // Check for overlaps
@@ -199,18 +209,24 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
     };
 
     try {
+
       dispatch({ type: 'CLEAR_ERROR' });
+      dispatch( showGlobalOverlay('task-save', UiMessages.SAVING));
+
 
       if (editingTask) {
         await dispatch(updateTaskAsync(taskPayload as Task) as any);
       } else {
         await dispatch(createTaskAsync(taskPayload as Task) as any);
       }
-      
-      onClose(); 
+      //
+      onClose();
 
     } catch (error) {
       dispatch(setError(getErrorMessage(error, ErrorMessages.TASK_SAVE)));
+
+    } finally {
+      dispatch( hideGlobalOverlay());
     }
   };
 
@@ -300,9 +316,21 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
                   </div>
                 </div>
                 
-                <button type="submit" className="submit-btn" disabled={!details.trim() || !typeId}>
-                  {editingTask ? 'Update' : 'Save'}
+                <button type="submit" className="submit-btn" disabled={!details.trim() || !typeId || isSaving }>
+                  {isSaving ? (
+                    <span className="btn-loading">
+                      <div className="mini-spinner" /> Saving...
+                    </span>
+                  ) : (
+                    editingTask ? 'Update' : 'Save'
+                  )}
+                
+                
                 </button>
+
+                 
+
+
               </div>
             </div>
 

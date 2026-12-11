@@ -2,12 +2,12 @@
 import { apiUpdateTask, apiDeleteTask, apiToggleTask, apiCreateTask, apiFetchTasks, apiFetchTaskTypes } from '../api/tasks';
 import type { TaskType, Task } from '../types';
 import { apiClient } from '../api/client';
- import { HIDE_GLOBAL_OVERLAY, SHOW_GLOBAL_OVERLAY } from '../types';
+ 
 import { UiMessages } from '../constants/uiMessages';
 import { setTasks } from './taskActions';
 import { setIsFetching } from './calendarActions';
 import { apiDeleteTaskType, apiRestoreTaskType } from '../api/tasks';
-
+import { hideGlobalOverlay, showGlobalOverlay } from './uiActions';
 
 /*
 export const fetchTasksForRangeAsync = (start: number, end: number) => async (dispatch: any) => {
@@ -88,7 +88,7 @@ export const updateTaskAsync = (task: Task) => async (dispatch: any) =>  {
 
   try {
     
-    dispatch({ type: SHOW_GLOBAL_OVERLAY , payload: UiMessages.SAVING});
+    dispatch( showGlobalOverlay('task-save', UiMessages.SAVING));
 
     // 1. Call Laravel
     const savedTask = await apiUpdateTask(task.id, task);
@@ -101,8 +101,7 @@ export const updateTaskAsync = (task: Task) => async (dispatch: any) =>  {
     throw error;
   }
   finally {
-
-     dispatch({ type: HIDE_GLOBAL_OVERLAY });
+     dispatch(hideGlobalOverlay());
   }
 };
 
@@ -197,7 +196,7 @@ export const toggleTaskAsync = (taskId: string) => async (dispatch: any) => {
   
   try {
 
-    dispatch({ type: SHOW_GLOBAL_OVERLAY , payload: UiMessages.DELETING});
+    dispatch( showGlobalOverlay('task-delete', UiMessages.DELETING));
 
     await apiDeleteTask(taskId);
     dispatch({ type: 'DELETE_TASK', payload: taskId });
@@ -208,8 +207,7 @@ export const toggleTaskAsync = (taskId: string) => async (dispatch: any) => {
 
   } 
   finally {
-
-     dispatch({ type: HIDE_GLOBAL_OVERLAY });
+      dispatch(hideGlobalOverlay());
   }
 };
 
@@ -219,7 +217,7 @@ export const createTaskAsync = (newTaskData: Partial<Task>) => async (dispatch: 
   
   try {
 
-    dispatch({ type: SHOW_GLOBAL_OVERLAY , payload: UiMessages.SAVING});
+    dispatch( showGlobalOverlay('task-save', UiMessages.SAVING));
 
     const newTask = await apiCreateTask(newTaskData);
     // Add to state using the DB-generated ID
@@ -232,7 +230,7 @@ export const createTaskAsync = (newTaskData: Partial<Task>) => async (dispatch: 
     // Re-throw so the form can catch it and show a spinner error
   }
   finally {
-     dispatch({ type: HIDE_GLOBAL_OVERLAY });
+     dispatch((hideGlobalOverlay()));
   }
 };
 
@@ -247,8 +245,7 @@ export const createTaskAsync = (newTaskData: Partial<Task>) => async (dispatch: 
 export const addTaskTypeAsync = (name: string, color: string) => async (dispatch: any) => {
   
   try {
-
-    dispatch({ type: SHOW_GLOBAL_OVERLAY , payload: UiMessages.SAVING});
+    dispatch( showGlobalOverlay('task-save', UiMessages.SAVING));
 
     const newType = await apiClient('/task-types', {
       method: 'POST',
@@ -263,7 +260,7 @@ export const addTaskTypeAsync = (name: string, color: string) => async (dispatch
     throw error;
   }
   finally {
-     dispatch({ type: HIDE_GLOBAL_OVERLAY });
+     dispatch(hideGlobalOverlay());
   }
   
 };
@@ -273,7 +270,7 @@ export const updateTaskTypeAsync = (taskType: TaskType) => async (dispatch: any)
 
   try {
 
-    dispatch({ type: SHOW_GLOBAL_OVERLAY , payload: UiMessages.SAVING});
+    dispatch( showGlobalOverlay('task-save', UiMessages.SAVING));
 
     const updatedType = await apiClient(`/task-types/${taskType.id}`, {
       method: 'PUT',
@@ -288,7 +285,7 @@ export const updateTaskTypeAsync = (taskType: TaskType) => async (dispatch: any)
     throw error;
   }
   finally {
-     dispatch({ type: HIDE_GLOBAL_OVERLAY });
+     dispatch(hideGlobalOverlay());
   }
 };
  
@@ -320,5 +317,6 @@ export const toggleTaskTypeVisibilityAsync = (taskType: TaskType, isVisible: boo
   }
 };
 
+ 
  
 

@@ -1,0 +1,52 @@
+.global-blocking-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  /* By default, block all clicks */
+  pointer-events: all; 
+}
+
+/* Full Block (Logout) */
+.global-blocking-overlay.full {
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Subtle Dim (Task Save/Delete) */
+.global-blocking-overlay.dim {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.blocking-spinner {
+  background: white;
+  padding: 24px 32px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Mini spinner for the button */
+.btn-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.mini-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

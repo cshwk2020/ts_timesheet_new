@@ -124,13 +124,23 @@ export const TaskTypeManager: React.FC = () => {
                     disabled={isSaving}
                     onKeyDown={(e) => e.key === 'Enter' && handleSaveEdit(type)}
                   />
+
                   <button 
                     className="save-btn" 
                     onClick={() => handleSaveEdit(type)}
                     disabled={isSaving}
                   >
-                    <Check size={16} />
+
+                    {isSaving ? (
+                      <span className="btn-loading">
+                        <div className="mini-spinner" />
+                      </span>
+                    ) : (
+                      <Check size={16} />
+                    )}    
                   </button>
+                  
+                  
                   <button 
                     className="cancel-btn" 
                     onClick={() => setEditingId(null)}

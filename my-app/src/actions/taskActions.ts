@@ -111,8 +111,8 @@ export const updateTaskType = (type: TaskType) => {
   return { type: UPDATE_TASK_TYPE, payload: type };
 };
 
-
 export const toggleTaskStatus = (id: string) => ({
   type: TOGGLE_TASK_STATUS,
   payload: id,
 });
+

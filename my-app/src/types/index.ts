@@ -1,11 +1,11 @@
 // src/types/index.ts
 
- 
- 
+
+
 export const SET_YEAR_STATS = 'SET_YEAR_STATS';
 export const SET_STATS_LOADING = 'SET_STATS_LOADING';
 
- export interface SetYearStatsAction {
+export interface SetYearStatsAction {
   type: typeof SET_YEAR_STATS;
   payload: any[]; // You can replace 'any' with the MonthStat[] interface
 }
@@ -14,8 +14,6 @@ export interface SetStatsLoadingAction {
   type: typeof SET_STATS_LOADING;
   payload: boolean;
 }
-
-
 
 
 // --- AUTH TYPES ---
@@ -41,11 +39,9 @@ export type AuthAction =
   | { type: 'AUTH_INITIALIZED'; payload: { user: User; token: string } | null };
 
 
-
 export type CalendarAllMode = 'day' | 'week' | 'month' | 'year';
 
 // Action Types
-//
 export interface CalendarState {
   currentDate: string;  
   viewMode: CalendarAllMode;  
@@ -237,14 +233,19 @@ export type TaskAction =  | SetTaskTypesAction | AddTaskAction | UpdateTaskActio
 export interface UIState {
   isLoading: boolean;
   message: string;
+  loadingContext: 'none' | 'logout' | 'task-save' | 'task-delete' | 'app-load';
 }
 
 export const SHOW_GLOBAL_OVERLAY = 'SHOW_GLOBAL_OVERLAY';
 export const HIDE_GLOBAL_OVERLAY = 'HIDE_GLOBAL_OVERLAY';
  
+ 
 export interface ShowGlobalOverlayAction {
   type: typeof SHOW_GLOBAL_OVERLAY;
-  payload: string;
+  payload: {
+    context: 'logout' | 'task-save' | 'task-delete' | 'app-load';
+    message?: string;
+  };
 }
 
 export interface HideGlobalOverlayAction {
