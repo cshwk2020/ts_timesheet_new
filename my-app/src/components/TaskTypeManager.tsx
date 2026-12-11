@@ -26,14 +26,15 @@ export const TaskTypeManager: React.FC = () => {
   const [editingType, setEditingType] = useState<TaskType | null>(null);
   const [savingRowId, setSavingRowId] = useState<string | null>(null);
   const [errorRowId, setErrorRowId] = useState<string | null>(null);
+  
+  // 👈 Moved state to the top
+  const [recentlyUpdatedId, setRecentlyUpdatedId] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen && taskTypes.length === 0) {
       setMode('add');
     }
   }, [isOpen, taskTypes.length]);
-
-  if (!isOpen) return null;
 
   const handleOpenAdd = () => { setEditingType(null); setMode('add'); };
   const handleOpenEdit = (type: TaskType) => { setEditingType(type); setMode('edit'); };
@@ -43,7 +44,11 @@ export const TaskTypeManager: React.FC = () => {
     try {
       dispatch({ type: 'CLEAR_ERROR' });
       dispatch(showGlobalOverlay('task-save', UiMessages.SAVING));
-      await dispatch(addTaskTypeAsync(name, color) as any);
+      const createdType = await dispatch(addTaskTypeAsync(name, color) as any);
+      
+      setRecentlyUpdatedId(createdType.id);
+      setTimeout(() => setRecentlyUpdatedId(null), 2000);
+      
       handleCancel();
     } catch (error) {
       dispatch(setError(getErrorMessage(error, ErrorMessages.TASK_TYPE_SAVE)));
@@ -58,7 +63,11 @@ export const TaskTypeManager: React.FC = () => {
       const existingType = taskTypes.find(t => t.id === id);
       if (!existingType) return;
       
-      await dispatch(updateTaskTypeAsync({ ...existingType, name, color }) as any);
+      const updatedType = await dispatch(updateTaskTypeAsync({ ...existingType, name, color }) as any);
+      
+      setRecentlyUpdatedId(updatedType.id);
+      setTimeout(() => setRecentlyUpdatedId(null), 2000);
+
       handleCancel();
     } catch (error) {
       dispatch(setError(getErrorMessage(error, ErrorMessages.TASK_TYPE_SAVE)));
@@ -73,7 +82,11 @@ export const TaskTypeManager: React.FC = () => {
     try {
       dispatch({ type: 'CLEAR_ERROR' });
       const shouldBeVisible = !!type.deleted_at; 
-      await dispatch(toggleTaskTypeVisibilityAsync(type, shouldBeVisible) as any);
+      const updatedType = await dispatch(toggleTaskTypeVisibilityAsync(type, shouldBeVisible) as any);
+    
+      setRecentlyUpdatedId(updatedType.id);
+      setTimeout(() => setRecentlyUpdatedId(null), 2000);
+    
     } catch (error) {
       setErrorRowId(type.id); 
       dispatch(setError(getErrorMessage(error, ErrorMessages.TASK_TYPE_SAVE)));
@@ -82,6 +95,9 @@ export const TaskTypeManager: React.FC = () => {
     }
   };
 
+  // 👈 Moved early return to AFTER all hooks and functions are declared
+  if (!isOpen) return null;
+
   return (
     <div className="modal-backdrop" onClick={() => (!isLoading) && dispatch(toggleTaskTypeManager(false))}>
       <div className={`modal-content type-manager-modal ${isLoading ? 'is-type-manager-modal-disabled' : ''}`} onClick={(e) => e.stopPropagation()}>
@@ -89,7 +105,6 @@ export const TaskTypeManager: React.FC = () => {
        <div className="modal-header">
           <h2>Manage Task Types</h2>
           
-          {/* 👈 New wrapper for right-aligned buttons */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             {mode === 'list' && (
               <button 
@@ -108,10 +123,12 @@ export const TaskTypeManager: React.FC = () => {
           </div>
         </div>
 
-        {/* 👈 The list is now flex: 1 so it takes available space, and overflow-y handles scroll */}
         <div className="type-list" style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
           {taskTypes.map((type) => (
-            <div key={type.id} className={`type-row ${type.deleted_at ? 'is-hidden' : ''}`}>
+            <div 
+              key={type.id} 
+              className={`type-row ${type.deleted_at ? 'is-hidden' : ''} ${recentlyUpdatedId === type.id ? 'flash-highlight' : ''}`}
+            >
               <div className="color-indicator" style={{ backgroundColor: type.color || '#ccc' }} />
               <div className="view-mode" style={{ display: 'flex', alignItems: 'center', width: '100%', justifyContent: 'space-between' }}>
                 <span>{type.name} {type.deleted_at && <span style={{ color: '#888', fontSize: '0.8rem' }}>(Hidden)</span>}</span>
@@ -139,7 +156,6 @@ export const TaskTypeManager: React.FC = () => {
           ))}
         </div>
 
-        {/* 👈 Animated form container */}
         <div className={`form-container-animated ${mode !== 'list' ? 'is-open' : ''}`}>
           <div style={{ paddingTop: '16px' }}>
             {mode === 'list' && (

@@ -256,3 +256,29 @@
 .add-new-btn:hover {
   opacity: 0.9;
 }
+
+
+/* animate affected record */
+@keyframes flashUpdate {
+  0% { 
+    background-color: var(--accent-bg); 
+    border-color: var(--accent); 
+    /* 👈 Make the border 3px thick */
+    border-width: 3px; 
+    /* 👈 Add a slight scale to make it pop */
+    transform: scale(1.01);
+  }
+  100% { 
+    background-color: var(--surface-card); 
+    border-color: var(--line-subtle); 
+    /* 👈 Return to normal border width */
+    border-width: 1px; 
+    /* 👈 Return to normal scale */
+    transform: scale(1);
+  }
+}
+
+.type-row.flash-highlight {
+  /* 👈 Ensure the transition is smooth */
+  animation: flashUpdate 1.5s ease-out forwards;
+}

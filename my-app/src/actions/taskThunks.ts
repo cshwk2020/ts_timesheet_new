@@ -248,13 +248,18 @@ export const addTaskTypeAsync = (name: string, color: string) => async (dispatch
   try {
     dispatch( showGlobalOverlay('task-save', UiMessages.SAVING));
 
-    const newType = await apiClient('/task-types', {
+    const res = await apiClient('/task-types', {
       method: 'POST',
       body: JSON.stringify({ name, color }),
     });
     
     // Dispatch the exact server payload to update the local store
-    dispatch({ type: 'ADD_TASK_TYPE', payload: newType });
+    //dispatch({ type: 'ADD_TASK_TYPE', payload: newType });
+    dispatch({ type: 'SET_TASK_TYPES', payload: res.task_types });
+    
+    // 👈 Return the new item so the component can animate it
+    return res.created_type;
+
   } 
   catch (error) {
     //console.error("Failed to add task type", error);
@@ -273,12 +278,16 @@ export const updateTaskTypeAsync = (taskType: TaskType) => async (dispatch: any)
 
     dispatch( showGlobalOverlay('task-save', UiMessages.SAVING));
 
-    const updatedType = await apiClient(`/task-types/${taskType.id}`, {
+    const res = await apiClient(`/task-types/${taskType.id}`, {
       method: 'PUT',
       body: JSON.stringify({ name: taskType.name, color: taskType.color }),
     });
     
-    dispatch({ type: 'UPDATE_TASK_TYPE', payload: updatedType });
+    //dispatch({ type: 'UPDATE_TASK_TYPE', payload: updatedType });
+    dispatch({ type: 'SET_TASK_TYPES', payload: res.task_types });
+    
+    // 👈 Return the specific item so the component can animate it
+    return res.updated_type; 
 
   } 
   catch (error) {
@@ -296,44 +305,27 @@ export const updateTaskTypeAsync = (taskType: TaskType) => async (dispatch: any)
 export const toggleTaskTypeVisibilityAsync = (taskType: TaskType, isVisible: boolean) => async (dispatch: any) => {
   
   try {
-    if (isVisible) {
-      // 👈 If we want to show it, call RESTORE
-      await apiRestoreTaskType(taskType.id);
-      dispatch({ 
-        type: 'UPDATE_TASK_TYPE', 
-        payload: { ...taskType, deleted_at: null } 
-      });
-    } else {
-      // 👈 If we want to hide it, call DELETE (Soft delete)
-      const res =await apiDeleteTaskType(taskType.id);
-      
-      //
-      if (res.action === 'hard_deleted') {
-        // 👈 If Laravel permanently deleted it, remove it from Redux completely
-        //dispatch({ type: 'DELETE_TASK_TYPE', payload: taskType.id }); 
-        dispatch(deleteTaskType(taskType.id)); 
-        
+      let res;
+      if (isVisible) {
+        res = await apiRestoreTaskType(taskType.id);
       } else {
-        // 👈 If Laravel only soft-deleted it, update the object with the deleted_at date
-        dispatch({ 
-          type: 'UPDATE_TASK_TYPE', 
-          payload: { ...taskType, deleted_at: new Date().toISOString() } 
-        });
+        res = await apiDeleteTaskType(taskType.id);
       }
+
+      // Update the whole list in Redux
+      dispatch({ type: 'SET_TASK_TYPES', payload: res.task_types });
       
-      /*
-      dispatch({ 
-        type: 'UPDATE_TASK_TYPE', 
-        payload: { ...taskType, deleted_at: new Date().toISOString() } 
-      });
-      */
-     
+      // 👈 Return the specific item so the component can animate it
+      // (If Laravel doesn't return 'updated_type', you can find it in the new list)
+      const updatedItem = res.task_types.find((t: TaskType) => t.id === taskType.id);
+      return updatedItem; 
+
+    } catch (error) {
+      throw error;
     }
-  } catch (error) {
-    console.error("Failed to toggle task type visibility", error);
-    throw error; // Throw so the component knows it failed
-  }
-};
+  };
+
+
 
  
  
