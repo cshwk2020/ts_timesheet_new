@@ -1,10 +1,10 @@
-
+ 
 import { apiUpdateTask, apiDeleteTask, apiToggleTask, apiCreateTask, apiFetchTasks, apiFetchTaskTypes } from '../api/tasks';
 import type { TaskType, Task } from '../types';
 import { apiClient } from '../api/client';
  
 import { UiMessages } from '../constants/uiMessages';
-import { setTasks, deleteTaskType } from './taskActions';
+import { setTasks } from './taskActions';
 import { setIsFetching } from './calendarActions';
 import { apiDeleteTaskType, apiRestoreTaskType } from '../api/tasks';
 import { hideGlobalOverlay, showGlobalOverlay } from './uiActions';

@@ -1,7 +1,5 @@
 // src/types/index.ts
 
-
-
 export const SET_YEAR_STATS = 'SET_YEAR_STATS';
 export const SET_STATS_LOADING = 'SET_STATS_LOADING';
 

@@ -1,13 +1,7 @@
 import React, { useState } from 'react';
-import Cookies from 'js-cookie';
 import './CookieBanner.css';
 
 const CONSENT_KEY = 'timesheet_consent_v2';
-const COOKIE_OPTIONS: Cookies.CookieAttributes = {
-  expires: 365,
-  path: '/',
-  sameSite: 'Lax',
-};
 
 interface Props {
   onConsentChange: (state: 'accepted' | 'declined' | 'undecided') => void;
@@ -15,26 +9,27 @@ interface Props {
 
 export const CookieBanner: React.FC<Props> = ({ onConsentChange }) => {
   const [consent, setConsent] = useState<'accepted' | 'declined' | 'undecided'>(() => {
-    const val = Cookies.get(CONSENT_KEY);
+    // 👈 Use localStorage instead of Cookies
+    const val = localStorage.getItem(CONSENT_KEY);
     if (val === 'accepted') return 'accepted';
     if (val === 'declined') return 'declined';
     return 'undecided';
   });
 
   const handleAccept = () => {
-    Cookies.set(CONSENT_KEY, 'accepted', COOKIE_OPTIONS);
+    localStorage.setItem(CONSENT_KEY, 'accepted');
     setConsent('accepted');
     onConsentChange('accepted');
   };
 
   const handleDecline = () => {
-    Cookies.set(CONSENT_KEY, 'declined', COOKIE_OPTIONS);
+    localStorage.setItem(CONSENT_KEY, 'declined');
     setConsent('declined');
     onConsentChange('declined');
   };
 
   const handleReset = () => {
-    Cookies.remove(CONSENT_KEY, { path: '/', sameSite: 'Lax' });
+    localStorage.removeItem(CONSENT_KEY);
     setConsent('undecided');
     onConsentChange('undecided');
   };

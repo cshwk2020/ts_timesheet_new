@@ -1,4 +1,4 @@
-
+ 
 export const PRESET_COLORS = [
 
   '#ef4444', // Red

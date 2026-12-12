@@ -1,78 +1,76 @@
 .calendar-header-nav {
   display: flex;
   align-items: center;
+  justify-content: space-between; /* 👈 Pushes LHS and RHS apart */
   border-bottom: 1px solid var(--border);
   background: var(--bg);
   position: sticky;
   top: 56px; 
   z-index: 9;
-  padding: 0;
-  height: 56px; /* Fixed height for consistency */
+  padding: 0 24px;
+  height: 56px;
 }
 
-/* 👇 1. Arrow Buttons: Take up all remaining space */
-.nav-btn-left,
-.nav-btn-right {
-  flex: 1; /* 👈 This is crucial! They act as spacers. */
-  height: 100%;
-  background: transparent;
-  border: none;
-  color: var(--text);
-  cursor: pointer;
-  font-size: 1.5rem;
+/* =========================================
+   LEFT SIDE (Arrows + Date)
+   ========================================= */
+.nav-left-group {
   display: flex;
   align-items: center;
-  transition: background 0.2s, color 0.2s;
+  gap: 12px;
 }
 
-.nav-btn-left {
-  justify-content: flex-start;
-  padding-left: 24px;
-}
 
-.nav-btn-right {
-  justify-content: flex-end;
-  padding-right: 24px;
-}
-
-.nav-btn-left:hover,
-.nav-btn-right:hover {
-  background: var(--accent-bg);
-  color: var(--accent);
-}
-
-/* 👇 2. The Date Container: Only as wide as the pill */
-.nav-date-display {
+/* 👈 Updated Nav Button Styling */
+.nav-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px; /* 👈 Pill shape */
+  
+  /* 👈 Force the wide aspect ratio (Height 32px, Width 80px) */
+  height: 32px;
+  width: 60px; 
+  
   display: flex;
   align-items: center;
   justify-content: center;
-  
-  /* 👇 NO flex: 1. Let it shrink-wrap its content */
-  flex: 0 0 auto; 
-  position: relative;
-  height: 100%;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 1.5rem;
+  line-height: 1; /* Prevents the arrow from jumping vertically */
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
 
+.nav-btn:hover {
+
+  background: var(--accent-border);
+  border-color: var(--accent-border);
+  color: var(--accent);
  
 }
 
-/* 👇 3. The Clickable Pill */
+.nav-date-display {
+  position: relative;
+}
+
 .date-jump-pill {
   display: inline-flex;
   align-items: center;
+  height: 32px;
+  
   gap: 8px;
   background: transparent;
   border: 1px solid transparent;
-  padding: 6px 16px;
+  padding: 6px 12px;
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
-
- 
+  
 }
 
-/* 👇 4. Hover state ONLY on the pill */
-.nav-date-display:hover {
+.date-jump-pill:hover {
   background: var(--accent-bg);
   border-color: var(--accent-border);
 }
@@ -80,7 +78,7 @@
 .header-plain-text {
   font-weight: 600;
   color: var(--text-h);
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 
 .jump-icon {
@@ -94,7 +92,6 @@
   opacity: 1;
 }
 
-/* 👇 5. The Hidden Input */
 .hidden-date-input {
   position: absolute;
   top: 0;
@@ -104,17 +101,42 @@
   height: 0;
   opacity: 0;
   pointer-events: none; 
-   
-  border: 10px solid red;
 }
 
+/* =========================================
+   RIGHT SIDE (Today Button)
+   ========================================= */
+.nav-right-group {
+  display: flex;
+  align-items: center;
+}
 
+.today-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 16px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
 
+.today-btn:hover {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* =========================================
+   SPINNER
+   ========================================= */
 .nav-spinner {
   width: 16px;
   height: 16px;
   border: 2px solid rgba(0, 0, 0, 0.1);
-  border-top-color: var(--accent, #3461ff); /* Use your theme color */
+  border-top-color: var(--accent, #3461ff);
   border-radius: 50%;
   animation: nav-spin 0.8s linear infinite;
 }

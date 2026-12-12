@@ -5,9 +5,7 @@ import './App.css';
 import { initializeAuthAsync } from './actions/authThunks';
 import { GlobalBlockingOverlay } from './components/GlobalBlockingOverlay';
 import { CookieBanner } from './components/CookieBanner';
-import Cookies from 'js-cookie';
 import { ConsentBlocked } from './components/ConsentBlocked';
-
 
 const CalendarMain = lazy(() => import('./components/CalendarMain'));
 
@@ -16,10 +14,12 @@ const CONSENT_KEY = 'timesheet_consent_v2';
 function App() {
   const dispatch = useDispatch();
   
-  // App tracks consent to block the calendar if declined
+  // 👈 Use localStorage for the initial check
   const [consent, setConsent] = useState<'accepted' | 'declined' | 'undecided'>(() => {
-    const val = Cookies.get(CONSENT_KEY);
-    return (val as any) || 'undecided';
+    const val = localStorage.getItem(CONSENT_KEY);
+    if (val === 'accepted') return 'accepted';
+    if (val === 'declined') return 'declined';
+    return 'undecided';
   });
 
   useEffect(() => {
@@ -35,12 +35,12 @@ function App() {
     return () => window.removeEventListener('auth_expired', handleExpired);
   }, [dispatch, consent]);
 
-  // 👈 If declined, show the blocked screen immediately
   if (consent === 'declined') {
     return (
       <ConsentBlocked 
         onRetry={() => {
-          Cookies.remove(CONSENT_KEY, { path: '/', sameSite: 'Lax' });
+          // 👈 Remove from localStorage
+          localStorage.removeItem(CONSENT_KEY);
           setConsent('undecided');
         }} 
       />
@@ -59,7 +59,6 @@ function App() {
         </div>
       </AuthGate>
 
-      {/* 👈 Pass the state setter to the component */}
       <CookieBanner onConsentChange={setConsent} />
     </>
   );

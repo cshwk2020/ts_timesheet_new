@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { type RootState } from '../reducers';
 import { setCurrentDate } from '../actions/calendarActions';
 import { fetchTasksForRangeAsync } from '../actions/taskThunks'; 
-import { fetchYearStatsAsync } from '../actions/statsThunks'; // 👈 Import the stats thunk
+import { fetchYearStatsAsync } from '../actions/statsThunks';
 import { getDateRange } from '../utils/dateUtils'; 
 import { Calendar } from 'lucide-react';
 import './CalendarNavigator.css';
@@ -18,16 +18,12 @@ export const CalendarNavigator: React.FC = () => {
   const dateInputRef = useRef<HTMLInputElement>(null);
 
   const updateDateAndFetch = (newDate: Date) => {
-    // 1. Always update the current date in Redux
     dispatch(setCurrentDate(newDate));
     
-    // 2. Fetch the right data based on the view
     if (viewMode === 'year') {
-      // 👈 YEAR VIEW: Fetch stats for the new year
       const newYear = newDate.getFullYear();
       dispatch(fetchYearStatsAsync(newYear) as any);
     } else {
-      // 👈 DAY/WEEK/MONTH VIEW: Fetch tasks for the range
       const range = getDateRange(newDate.toISOString(), viewMode);
       dispatch(fetchTasksForRangeAsync(range.start, range.end) as any);
     }
@@ -51,11 +47,27 @@ export const CalendarNavigator: React.FC = () => {
       d.setDate(Math.min(originalDay, lastDayOfNewMonth));
     }
     else if (viewMode === 'year') {
-      // 👈 YEAR VIEW: Just add/subtract 1 year
       d.setFullYear(d.getFullYear() + multiplier);
     }
     
     updateDateAndFetch(d);
+  };
+
+  // 👈 Added "Today" logic to snap to the start of the current period
+  const handleToday = () => {
+    const today = new Date();
+    let targetDate = new Date(today);
+
+    if (viewMode === 'week') {
+      targetDate.setDate(today.getDate() - today.getDay()); // Sunday of current week
+    } else if (viewMode === 'month') {
+      targetDate.setDate(1); // 1st of current month
+    } else if (viewMode === 'year') {
+      targetDate.setMonth(0, 1); // Jan 1st of current year
+    }
+    // For 'day', it stays as today
+
+    updateDateAndFetch(targetDate);
   };
 
   const handleDateJump = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -76,7 +88,6 @@ export const CalendarNavigator: React.FC = () => {
   } else if (viewMode === 'month') {
     displayText = currentDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
   } else if (viewMode === 'year') {
-    // 👈 YEAR VIEW: Just show the year
     displayText = currentDate.getFullYear().toString();
   }
 
@@ -92,25 +103,34 @@ export const CalendarNavigator: React.FC = () => {
 
   return (
     <div className="calendar-header-nav">
-      <button className="nav-btn-left" onClick={() => handleNavigate('prev')}>‹</button>
-      
-      <div className="nav-date-display">
-        <button className="date-jump-pill" onClick={openDatePicker} title="Jump to date">
-          <span className="header-plain-text">{displayText}</span>
-          {isFetching ? <div className="nav-spinner" /> : <Calendar size={16} className="jump-icon" />}
-        </button>
+      {/* 👈 LHS: Arrows + Date */}
+      <div className="nav-left-group">
+        <button className="nav-btn" onClick={() => handleNavigate('prev')}>‹</button>
+        
+        <div className="nav-date-display">
+          <button className="date-jump-pill" onClick={openDatePicker} title="Jump to date">
+            <span className="header-plain-text">{displayText}</span>
+            {isFetching ? <div className="nav-spinner" /> : <Calendar size={16} className="jump-icon" />}
+          </button>
 
-        <input 
-          ref={dateInputRef}
-          // Hide the date picker if in year view? Or keep it to jump years.
-          type={viewMode === 'year' ? "number" : "date"}
-          value={viewMode === 'year' ? currentDate.getFullYear() : currentDate.toISOString().split('T')[0]}
-          onChange={handleDateJump}
-          className="hidden-date-input"
-        />
+          <input 
+            ref={dateInputRef}
+            type={viewMode === 'year' ? "number" : "date"}
+            value={viewMode === 'year' ? currentDate.getFullYear() : currentDate.toISOString().split('T')[0]}
+            onChange={handleDateJump}
+            className="hidden-date-input"
+          />
+        </div>
+
+        <button className="nav-btn" onClick={() => handleNavigate('next')}>›</button>
       </div>
 
-      <button className="nav-btn-right" onClick={() => handleNavigate('next')}>›</button>
+      {/* 👈 RHS: Today Button */}
+      <div className="nav-right-group">
+        <button className="today-btn" onClick={handleToday}>
+          Today
+        </button>
+      </div>
     </div>
   );
 };

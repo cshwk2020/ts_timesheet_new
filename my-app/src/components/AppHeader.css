@@ -68,6 +68,11 @@
   color: var(--accent);
 }
 
+.icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* Top-Left Popup Menu */
 .nav-dropdown {
   position: absolute;
@@ -176,5 +181,16 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* 👈 Added Spin Animation for Refresh Icon */
+.spin-animation {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  100% {
+    transform: rotate(360deg);
   }
 }
