@@ -81,4 +81,3 @@ const CalendarDayView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
 };
 
 export default CalendarDayView;
-
