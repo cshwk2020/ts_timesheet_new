@@ -29,7 +29,7 @@ export const loginAsync = (username: string, password: string) => async (dispatc
   dispatch({ type: 'AUTH_START' });
   
   try {
-    dispatch(showGlobalOverlay('logout', UiMessages.LOGGING_IN));
+    dispatch(showGlobalOverlay('login', UiMessages.LOGGING_IN));
     const res = await apiClient('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ username, password }),

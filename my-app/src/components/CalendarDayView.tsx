@@ -8,39 +8,34 @@ import type { Task } from '../types';
 
 interface Props {
   onCellClick: (date: Date, hour: number) => void;
-  onTaskClick: (task: Task) => void; 
+  onTaskClick: (task: Task) => void;
 }
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
 const CalendarDayView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
-
   const allTasks = useSelector((state: RootState) => state.tasks.tasks);
-const currentDate = new Date(useSelector((state: RootState) => state.calendar.currentDate));
+  const currentDate = new Date(useSelector((state: RootState) => state.calendar.currentDate));
 
-// Filter locally for this specific day
-const todaysTasks = allTasks.filter(task => {
-  const taskDate = new Date(task.from_timestamp);
-  return taskDate.toDateString() === currentDate.toDateString();
-});
+  // Filter locally for this specific day
+  const todaysTasks = allTasks.filter((task) => {
+    const taskDate = new Date(task.from_timestamp);
+    return taskDate.toDateString() === currentDate.toDateString();
+  });
 
   const getTasksForHour = (date: Date, hour: number) => {
     const cellStart = new Date(date);
     cellStart.setHours(hour, 0, 0, 0);
     const cellEnd = new Date(date);
-    cellEnd.setHours(hour + 1, 0, 0, 0); 
+    cellEnd.setHours(hour + 1, 0, 0, 0);
 
     return todaysTasks.filter((t) => {
       return t.from_timestamp < cellEnd.getTime() && t.to_timestamp > cellStart.getTime();
     });
   };
 
-
-
-
-return (
+  return (
     <div className="day-view">
- 
       <div className="day-view-hours">
         {HOURS.map((hour) => {
           const cellTasks = getTasksForHour(currentDate, hour);
@@ -48,42 +43,35 @@ return (
           cellDate.setHours(hour, 0, 0, 0);
 
           return (
-            <div key={hour} className="hour-row"> {/* 👈 Removed onClick from here */}
-              
-              {/* Hour label does nothing on click */}
-             <div className="hour-label">
-              {String(hour).padStart(2, '0')}:00 - {String((hour + 1) % 24).padStart(2, '0')}:00
-            </div>
-              
-              {/* The old task area */}
-              <div className="hour-display" style={{ display: 'flex', flexDirection: 'column', gap: '4px', minHeight: '100%' }}>
-                
-                 {cellTasks.map((t) => (
-                    <CalendarCell 
-                      key={t.id} 
-                      task={t} 
-                      cellDate={cellDate} 
-                      hour={hour} 
-                      onTaskClick={onTaskClick} 
-                    />
-                  ))}
+            <div key={hour} className="hour-row">
+              {/* Time slot column */}
+              <div className="hour-label">
+                {String(hour).padStart(2, '0')}:00 - {String((hour + 1) % 24).padStart(2, '0')}:00
+              </div>
 
-                 {/* 👇 The "Add" target is a growing empty space underneath the tasks */}
-                 <div 
-                    className="empty-cell-target" 
-                    onClick={() => onCellClick(cellDate, hour)}
-                    style={{ flex: 1, cursor: 'pointer', minHeight: '24px' }}
-                  >
-                    {cellTasks.length === 0 ? (
+              {/* Hour cell slot */}
+              <div className="hour-display">
+                {cellTasks.map((t) => (
+                  <CalendarCell
+                    key={t.id}
+                    task={t}
+                    cellDate={cellDate}
+                    hour={hour}
+                    onTaskClick={onTaskClick}
+                  />
+                ))}
+
+                <div
+                  className="empty-cell-target"
+                  onClick={() => onCellClick(cellDate, hour)}
+                >
+                  {cellTasks.length === 0 ? (
                     <span className="empty-placeholder">Click to add task…</span>
                   ) : (
-                    // If there are tasks, show a subtle "+" to indicate you can add more
                     <span className="empty-placeholder-add">+</span>
                   )}
-               
-                  </div>
-
                 </div>
+              </div>
             </div>
           );
         })}

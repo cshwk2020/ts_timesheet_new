@@ -4,6 +4,7 @@ import { type RootState } from '../reducers';
 import { CalendarMonthCell } from './CalendarMonthCell';
 import type { Task } from '../types';
 import './CalendarMonthView.css';
+import './CalendarMonthCell.css';
 import './CalendarNavHeader.css';
 
 interface Props {

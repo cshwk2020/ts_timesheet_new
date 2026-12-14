@@ -1,8 +1,8 @@
 
-import { SHOW_GLOBAL_OVERLAY, HIDE_GLOBAL_OVERLAY } from '../types';
+import { SHOW_GLOBAL_OVERLAY, HIDE_GLOBAL_OVERLAY, type LoadingContext } from '../types';
 
 export const showGlobalOverlay = (
-  context: 'logout' | 'task-save' | 'task-delete' | 'app-load',
+  context: LoadingContext,
   message?: string
 ) => ({
   type: SHOW_GLOBAL_OVERLAY,

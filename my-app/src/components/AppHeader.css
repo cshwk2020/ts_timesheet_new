@@ -184,7 +184,7 @@
   }
 }
 
-/* 👈 Added Spin Animation for Refresh Icon */
+/* Spin Animation for Refresh Icon */
 .spin-animation {
   animation: spin 1s linear infinite;
 }

@@ -17,14 +17,15 @@
   font-weight: 600;
   color: var(--accent);
   cursor: pointer;
-  border: 1px solid var(--accent-border);
+  border: var(--border-width-default) solid var(--accent-border);
   user-select: none;
   transition: background 0.2s;
   height: 100%;
+ 
 }
 
 .locked-date-display:hover {
-  background: var(--accent-border);
+  border-width: var(--border-width-highlight);
 }
 
 .calendar-icon, .lock-icon {

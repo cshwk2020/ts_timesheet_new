@@ -1,55 +1,63 @@
 /* ==========================================================================
-   Design Tokens & Base Layer — Snow White / Plastic Day Mode
+   Design Tokens & Base Layer — Pure White + Dark Espresso Brown
    ========================================================================== */
 :root {
-  /* 1. Surfaces (Snow White / Plastic Feel) */
-  --surface-app: #f7f9fc;
+  /* 1. Surfaces (Pure White) */
+  --surface-app: #ffffff;
   --surface-card: #ffffff;
-  --surface-inset: #eef2f7;
-  --surface-hover: #f1f5f9;
-  --surface-disabled: #f8fafc;
-  --surface-backdrop: rgba(15, 23, 42, 0.28);
-  --surface-backdrop-heavy: rgba(15, 23, 42, 0.42);
+  --surface-inset: #ffffff;
+  --surface-hover: #f9f6f2;
+  --surface-disabled: #ffffff;
+  --surface-backdrop: rgba(36, 19, 9, 0.25);
+  --surface-backdrop-heavy: rgba(36, 19, 9, 0.42);
 
-  /* 2. Text & Borders */
-  --ink-primary: #1e293b;
-  --ink-heading: #0f172a;
-  --ink-secondary: #475569;
-  --ink-muted: #94a3b8;
+  /* 2. Text & Borders (Dark Espresso Brown) */
+  --ink-primary: #2e180c;
+  --ink-heading: #1f0f06;
+  --ink-secondary: #4a2815;
+  --ink-muted: #6e4228;
   --ink-inverse: #ffffff;
 
-  --line-subtle: #e2e8f0;
-  --line-strong: #cbd5e1;
+  --line-subtle: #4a2815;
+  --line-strong: #2e180c;
 
   /* 3. Swappable Accent & Semantic Tokens */
-  --accent: #0f766e;
-  --accent-hover: #115e59;
-  --accent-bg: rgba(15, 118, 110, 0.09);
-  --accent-bg-strong: rgba(15, 118, 110, 0.16);
-  --accent-border: rgba(15, 118, 110, 0.28);
+  --accent: #3b1e0e;
+  --accent-hover: #241107;
+  --accent-bg: rgba(59, 30, 14, 0.08);
+  --accent-bg-strong: rgba(59, 30, 14, 0.15);
+  --accent-border: #2e180c;
 
-  --status-success: #10b981;
-  --status-danger: #ef4444;
-  --status-danger-bg: rgba(239, 68, 68, 0.12);
-  --status-star: #f59e0b;
-  --status-star-empty: #cbd5e1;
+  --status-success: #2f6f3e;
+  --status-danger: #9e2a1c;
+  --status-danger-bg: rgba(158, 42, 28, 0.10);
+  --status-star: #7c4718;
+  --status-star-empty: #b89f8c;
 
-  /* 4. Casual Rounded Typography */
+  /* 4. No Glow (Pure White Canvas) */
+  --glow-primary: transparent;
+  --glow-secondary: transparent;
+  --glow-pos-1: 15% 10%;
+  --glow-pos-2: 88% 20%;
+  --glow-size-1: 0px 0px;
+  --glow-size-2: 0px 0px;
+
+  /* 5. Casual Rounded Typography */
   --font-sans: "Nunito", "Quicksand", "SF Pro Rounded", ui-rounded, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --fs-2xs: 0.6rem;
-  --fs-xs: 0.75rem;
-  --fs-sm: 0.85rem;
-  --fs-md: 0.95rem;
-  --fs-lg: 1rem;
-  --fs-xl: 1.25rem;
-  --fs-2xl: 1.5rem;
+  --fs-2xs: 0.65rem;
+  --fs-xs: 0.78rem;
+  --fs-sm: 0.9rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.08rem;
+  --fs-xl: 1.3rem;
+  --fs-2xl: 1.55rem;
   --fs-icon-lg: 2.5rem;
   --leading-casual: 1.55;
   --leading-tight: 1.2;
 
-  /* 5. Spacing, Radii & Layout Metrics */
+  /* 6. Spacing, Radii & Layout Metrics */
   --space-1: 4px;
   --space-2: 6px;
   --space-3: 8px;
@@ -80,68 +88,38 @@
   --year-cell-min-width: 220px;
   --day-row-min-height: 48px;
 
-  /* 6. Subtle Tactile Shadows & Bottom-Edge Lift */
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  /* 7. Dark Brown Borders & Shadows on White */
+  --shadow-xs: 0 1px 2px rgba(36, 19, 9, 0.08);
   --shadow-sm:
-    0 2px 6px rgba(15, 23, 42, 0.05),
+    0 2px 6px rgba(36, 19, 9, 0.08),
     0 -2px 0 var(--line-subtle) inset;
   --shadow-md:
-    0 6px 16px rgba(15, 23, 42, 0.08),
+    0 5px 14px rgba(36, 19, 9, 0.10),
     0 -2px 0 var(--line-strong) inset;
   --shadow-floating:
-    0 8px 18px rgba(15, 23, 42, 0.06),
-    0 22px 44px rgba(15, 23, 42, 0.11),
+    0 10px 24px rgba(36, 19, 9, 0.14),
     0 -3px 0 var(--line-strong) inset;
   --shadow-drawer:
-    0 -8px 28px rgba(15, 23, 42, 0.12),
-    0 -2px 0 rgba(255, 255, 255, 0.85) inset;
-  --shadow-inset-track: inset 0 1px 3px rgba(15, 23, 42, 0.08);
+    0 -8px 24px rgba(36, 19, 9, 0.14),
+    0 -2px 0 var(--line-subtle) inset;
+  --shadow-inset-track: inset 0 1px 3px rgba(36, 19, 9, 0.12);
   --shadow-bevel-edge:
-    inset 1px 0 0 rgba(255, 255, 255, 0.7),
-    inset -2px 0 0 rgba(15, 23, 42, 0.06);
+    inset 1px 0 0 rgba(255, 255, 255, 0.9),
+    inset -2px 0 0 var(--line-subtle);
 
-  /* 7. Motion */
+  /* 8. Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-pop: cubic-bezier(0.175, 0.885, 0.32, 1.275);
   --dur-fast: 150ms;
   --dur-base: 200ms;
   --dur-drawer: 260ms;
   --dur-spin: 850ms;
-}
 
-/* Optional Dark Mode Hook (Apply .theme-dark on html or body when ready) */
-.theme-dark {
-  --surface-app: #0f172a;
-  --surface-card: #1e293b;
-  --surface-inset: #162032;
-  --surface-hover: #273549;
-  --surface-disabled: #131c2e;
-  --surface-backdrop: rgba(2, 6, 23, 0.55);
-  --surface-backdrop-heavy: rgba(2, 6, 23, 0.72);
-
-  --ink-primary: #e2e8f0;
-  --ink-heading: #f8fafc;
-  --ink-secondary: #94a3b8;
-  --ink-muted: #64748b;
-
-  --line-subtle: #334155;
-  --line-strong: #475569;
-
-  --shadow-sm:
-    0 2px 8px rgba(0, 0, 0, 0.28),
-    0 -2px 0 rgba(2, 6, 23, 0.65) inset;
-  --shadow-md:
-    0 8px 20px rgba(0, 0, 0, 0.38),
-    0 -2px 0 rgba(2, 6, 23, 0.75) inset;
-  --shadow-floating:
-    0 16px 36px rgba(0, 0, 0, 0.42),
-    0 -3px 0 rgba(2, 6, 23, 0.75) inset;
-  --shadow-drawer:
-    0 -10px 32px rgba(0, 0, 0, 0.45);
-  --shadow-inset-track: inset 0 1px 3px rgba(0, 0, 0, 0.45);
-  --shadow-bevel-edge:
-    inset 1px 0 0 rgba(255, 255, 255, 0.04),
-    inset -2px 0 0 rgba(2, 6, 23, 0.5);
+  /* 9. border */
+  --border-width-default: 1px;
+  --border-width-highlight: 1.5px;
+  --checkbox-border-width-default: 2px;
+  --checkboc-border-width-highlight: 4px;
 }
 
 /* Base Rules */
@@ -157,7 +135,7 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--surface-app);
+  background-color: #ffffff;
   color: var(--ink-primary);
   font-family: var(--font-sans);
   font-size: var(--fs-md);
@@ -191,4 +169,5 @@ code {
   border-radius: var(--radius-xs);
   background: var(--surface-inset);
   color: var(--ink-heading);
+  border: 1px solid var(--line-subtle);
 }

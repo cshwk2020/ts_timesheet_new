@@ -124,7 +124,7 @@ export const CalendarMonthCell: React.FC<Props> = ({
           {/* 👈 The new dynamic hint structure */}
           <span className={`drag-hint ${hoveredHour !== null ? 'is-hidden' : ''}`}>
             <span className="hint-plus">+</span>
-            <span className="hint-text">Add</span>
+         
           </span>
 
         </div>

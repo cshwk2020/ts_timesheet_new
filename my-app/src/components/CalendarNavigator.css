@@ -44,9 +44,9 @@
 
 .nav-btn:hover {
 
-  background: var(--accent-border);
-  border-color: var(--accent-border);
-  color: var(--accent);
+ 
+  background: var(--accent-bg);
+ 
  
 }
 
@@ -72,7 +72,7 @@
 
 .date-jump-pill:hover {
   background: var(--accent-bg);
-  border-color: var(--accent-border);
+ 
 }
 
 .header-plain-text {

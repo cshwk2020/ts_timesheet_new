@@ -2,143 +2,227 @@
    LOGIN SCREEN
    ========================================= */
 .login-wrapper {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background-color: var(--bg);
-  color: var(--text);
-  padding: 24px;
+  background-color: var(--bg, #ffffff);
+  color: var(--text, #2b1d12);
+  padding: 32px 24px;
   box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.login-stage {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .login-form {
-  position: relative; /* Anchor for .floating-pen-btn */
+  position: relative;
+  z-index: 2;
   width: 100%;
-  max-width: 360px;
-  padding: 32px;
-  background: var(--code-bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  padding: 40px 36px 36px;
+  background: var(--code-bg, #ffffff);
+  border: 1px solid rgba(74, 44, 24, 0.08);
+  border-radius: 16px;
+  box-shadow:
+    0 20px 45px -12px rgba(45, 27, 14, 0.14),
+    0 4px 14px -2px rgba(45, 27, 14, 0.06);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
+  box-sizing: border-box;
+}
 
+/* =========================================
+   BRAND HEADER
+   ========================================= */
+.login-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.login-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.login-brand-icon {
+  color: #4a2c18;
+  flex-shrink: 0;
 }
 
 .login-title {
-  font-size: 1.5rem;
-  font-weight: bold;
-  text-align: center;
-  margin: 0 0 8px 0;
-  color: var(--accent);
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  margin: 0;
+  color: #3b2110;
+  line-height: 1.1;
 }
 
+.login-subtitle {
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+  color: #7c6f64;
+  font-weight: 400;
+}
+
+/* =========================================
+   FIELDS & INPUTS
+   ========================================= */
 .login-field {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
+.login-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #3b2110;
+}
+
+.login-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.login-input-icon {
+  position: absolute;
+  left: 13px;
+  color: #9c8c7e;
+  pointer-events: none;
+}
+
 .login-input {
   width: 100%;
-  padding: 12px 16px;
-  border: 1px solid var(--accent);
+  padding: 11px 14px 11px 38px;
+  border: 1px solid #d6ccc2;
   border-radius: 8px;
-  background: var(--bg-subtle);
-  color: var(--text);
-  font-size: 1rem;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  background: #f8f5f1;
+  color: #2b1d12;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
   box-sizing: border-box;
+}
+
+.login-input::placeholder {
+  color: #a89b8e;
 }
 
 .login-input:focus {
   outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-bg);
-  background: var(--bg-surface);
+  border-color: #4a2c18;
+  box-shadow: 0 0 0 3px rgba(74, 44, 24, 0.12);
+  background: #ffffff;
 }
 
 .login-error {
-  color: #ef4444;
-  font-size: 0.85rem;
+  color: #dc2626;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.84rem;
   text-align: center;
 }
 
+/* =========================================
+   SUBMIT BUTTON
+   ========================================= */
 .login-button {
-  padding: 10px;
-  background: var(--accent);
-  color: white;
+  padding: 12px 16px;
+  background: #432613;
+  color: #ffffff;
   border: none;
-  border-radius: 4px;
-  font-size: 1rem;
+  border-radius: 8px;
+  font-size: 0.98rem;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.2s;
-  margin-top: 8px;
+  transition: background-color 0.2s ease, transform 0.1s ease, opacity 0.2s ease;
+  margin-top: 6px;
 }
 
-.login-button:hover {
-  opacity: 0.9;
+.login-button:hover:not(:disabled) {
+  background: #2f1a0c;
+}
+
+.login-button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .login-button:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
 /* =========================================
-   FLOATING PEN ICON (Bottom-Right of Card)
+   DECORATIVE ADD-ON IMAGES
    ========================================= */
-.floating-pen-btn {
+.addon-img {
   position: absolute;
-  bottom: -76px;
-  right: -44px;
-  width: 72px;
-  height: 72px;
-  background: transparent;
-  /*color: var(--accent, #1b4d3e);*/
-  color: #9ca3af; /* Metallic silver */
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
-
-  border: none;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 0;
-  transition: transform 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
-  
-  
+  pointer-events: none;
+  user-select: none;
+  mix-blend-mode: multiply;
 }
 
-.floating-pen-btn svg {
-  /* 
-    scale(1, 1.5) makes it longer on the Y axis.
-    rotate(-45deg) turns it to point SW.
-  */
-  transform: scale(3, 3) rotate(185deg) translate(6px, 12px); 
+.addon-sprig {
+  z-index: 1;
+  top: 26px;
+  left: -68px;
+  width: 96px;
+  opacity: 0.42;
+  transform: rotate(-18deg);
 }
 
-/*
-.floating-pen-btn:hover {
-  background-color: var(--accent-bg, rgba(27, 77, 62, 0.08));
-  transform: scale(2.58) translate(10px, -10px);
+.addon-cup {
+  z-index: 3;
+  top: -46px;
+  right: -52px;
+  width: 132px;
+  filter: drop-shadow(0 10px 18px rgba(45, 27, 14, 0.16));
 }
 
-.floating-pen-btn:active {
-  transform: scale(0.96);
+.addon-beans {
+  z-index: 3;
+  bottom: -30px;
+  left: -46px;
+  width: 96px;
+  filter: drop-shadow(0 6px 10px rgba(45, 27, 14, 0.14));
 }
 
-@media (max-width: 480px) {
-  .floating-pen-btn {
-    bottom: -72px;
-    right: -8px;
+@media (max-width: 520px) {
+  .login-form {
+    padding: 32px 24px 28px;
+  }
+
+  .addon-cup {
+    width: 98px;
+    top: -36px;
+    right: -18px;
+  }
+
+  .addon-beans {
+    width: 74px;
+    bottom: -24px;
+    left: -14px;
+  }
+
+  .addon-sprig {
+    width: 72px;
+    left: -32px;
   }
 }
-
-*/
-
- 

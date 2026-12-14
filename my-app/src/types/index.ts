@@ -234,10 +234,12 @@ export type TaskAction =  | SetTaskTypesAction | AddTaskAction | UpdateTaskActio
 
 // Loading Overlay
 
+export type LoadingContext = 'none' | 'login' | 'logout' | 'task-save' | 'task-delete' | 'app-load'
+
 export interface UIState {
   isLoading: boolean;
   message: string;
-  loadingContext: 'none' | 'logout' | 'task-save' | 'task-delete' | 'app-load';
+  loadingContext: LoadingContext;
 }
 
 export const SHOW_GLOBAL_OVERLAY = 'SHOW_GLOBAL_OVERLAY';
@@ -247,7 +249,7 @@ export const HIDE_GLOBAL_OVERLAY = 'HIDE_GLOBAL_OVERLAY';
 export interface ShowGlobalOverlayAction {
   type: typeof SHOW_GLOBAL_OVERLAY;
   payload: {
-    context: 'logout' | 'task-save' | 'task-delete' | 'app-load';
+    context: LoadingContext;
     message?: string;
   };
 }

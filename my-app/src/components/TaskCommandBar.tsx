@@ -20,7 +20,6 @@ import './GlobalBlockingOverlay.css';
 import { UiMessages } from '../constants/uiMessages';
 import { hideGlobalOverlay, showGlobalOverlay } from '../actions/uiActions';
 
- 
 interface TaskCommandBarProps {
   isOpen: boolean;
   onClose: () => void;
@@ -30,7 +29,11 @@ interface TaskCommandBarProps {
 }
 
 export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
-  isOpen, onClose, selectedHour, selectedDate, editingTask
+  isOpen,
+  onClose,
+  selectedHour,
+  selectedDate,
+  editingTask,
 }) => {
   const dispatch = useDispatch();
   const allTaskTypes = useSelector((state: RootState) => state.tasks.taskTypes);
@@ -50,44 +53,20 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
   const { loadingContext } = useSelector((state: RootState) => state.ui);
   const isSaving = loadingContext === 'task-save';
 
-
-  // 👈 1. Filter the task types for the dropdown
-  /*
   const availableTaskTypes = allTaskTypes.filter((t) => {
-    // Show if it's active (not soft-deleted)
     if (!t.deleted_at) return true;
-    // Show if we are editing a task and this is its current type
-    if (editingTask && editingTask.task_type_id === t.id) return true;
-    // Otherwise, hide it
-    return false;
-  });
-  */
-
-    // 👈 Find this block in TaskCommandBar.tsx and replace it
-  const availableTaskTypes = allTaskTypes.filter((t) => {
-    // 1. Show if it's active
-    if (!t.deleted_at) return true;
-    
-    // 2. Show if it matches the currently selected type in the dropdown
     if (t.id === typeId) return true;
-
-    // 3. Show if it's the task's original type in edit mode
     if (editingTask && editingTask.task_type_id === t.id) return true;
-    
-    // 4. Otherwise hide
     return false;
   });
 
+  const toTimeStr = (d: Date) =>
+    `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
-  const toTimeStr = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-
-  // Unified useEffect for initialization
   useEffect(() => {
     if (!isOpen) return;
 
-    // Setup dates and fields based on Add vs Edit mode
     if (editingTask) {
-      // EDIT MODE
       const start = new Date(editingTask.from_timestamp);
       const end = new Date(editingTask.to_timestamp);
       setStartDateTime(start);
@@ -98,10 +77,7 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
       setTypeId(editingTask.task_type_id);
       setIsDone(editingTask.status === 'done');
       setDifficulty(editingTask.difficulty_level || 0);
-
     } else {
-      // ADD MODE
-      // Ensure we pick a valid, active type if available
       if (availableTaskTypes.length > 0 && !typeId) {
         setTypeId(availableTaskTypes[0].id);
       }
@@ -110,11 +86,11 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
         selectedDate.getFullYear(),
         selectedDate.getMonth(),
         selectedDate.getDate(),
-        selectedHour, 
-        0, 
+        selectedHour,
+        0,
         0
       );
-      
+
       const end = new Date(start);
       end.setHours(end.getHours() + 1);
 
@@ -123,17 +99,16 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
       setStartTimeStr(toTimeStr(start));
       setEndTimeStr(toTimeStr(end));
       setDetails('');
-      
+
       const isPast = start.getTime() < new Date().getTime();
       setIsDone(isPast);
       setDifficulty(0);
     }
 
-    // Focus the textarea after the slide-up animation
     setTimeout(() => inputRef.current?.focus(), 350);
-    
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, editingTask, selectedDate, selectedHour]); 
+  }, [isOpen, editingTask, selectedDate, selectedHour]);
 
   const handleStartTimeChange = (timeStr: string) => {
     setStartTimeStr(timeStr);
@@ -164,34 +139,47 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
         async () => {
           try {
             await dispatch(deleteTaskAsync(editingTask.id) as any);
-            onClose();   
-          } 
-          catch (error) {
-            dispatch(setError(getErrorMessage(error, ErrorMessages.TASK_DELETE))); 
+            onClose();
+          } catch (error) {
+            dispatch(setError(getErrorMessage(error, ErrorMessages.TASK_DELETE)));
           }
         }
       )
     );
   };
-  
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    //
     if (isSaving) return;
-
     if (!details.trim() || !typeId) return;
 
-    // Check for overlaps
     const { hasOverlap, conflictingTask } = checkTaskOverlap(
-      startDateTime, endDateTime, allTasks, editingTask?.id 
+      startDateTime,
+      endDateTime,
+      allTasks,
+      editingTask?.id
     );
 
     if (hasOverlap) {
-      const conflictStart = conflictingTask ? new Date(conflictingTask.from_datetime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
-      const conflictEnd = conflictingTask ? new Date(conflictingTask.to_datetime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
-      dispatch(setError(`Time conflict! You already have a task from ${conflictStart} to ${conflictEnd}.`));
-      return; 
+      const conflictStart = conflictingTask
+        ? new Date(conflictingTask.from_datetime).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          })
+        : '';
+      const conflictEnd = conflictingTask
+        ? new Date(conflictingTask.to_datetime).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          })
+        : '';
+      dispatch(
+        setError(
+          `Time conflict! You already have a task from ${conflictStart} to ${conflictEnd}.`
+        )
+      );
+      return;
     }
 
     const finalStatus = isDone ? 'done' : 'planned';
@@ -209,35 +197,34 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
     };
 
     try {
-
       dispatch({ type: 'CLEAR_ERROR' });
-      dispatch( showGlobalOverlay('task-save', UiMessages.SAVING));
-
+      dispatch(showGlobalOverlay('task-save', UiMessages.SAVING));
 
       if (editingTask) {
         await dispatch(updateTaskAsync(taskPayload as Task) as any);
       } else {
         await dispatch(createTaskAsync(taskPayload as Task) as any);
       }
-      //
-      onClose();
 
+      onClose();
     } catch (error) {
       dispatch(setError(getErrorMessage(error, ErrorMessages.TASK_SAVE)));
-
     } finally {
-      dispatch( hideGlobalOverlay());
+      dispatch(hideGlobalOverlay());
     }
   };
 
   return (
     <>
       <div className="task-command-bar-wrapper">
-        <div className={`command-bar-backdrop ${isOpen ? 'open' : ''}`} onClick={onClose} />
+        <div
+          className={`command-bar-backdrop ${isOpen ? 'open' : ''}`}
+          onClick={onClose}
+        />
 
         <div className={`command-bar-wrapper ${isOpen ? 'open' : ''}`}>
-          <form 
-            className="command-bar-content" 
+          <form
+            className="command-bar-content"
             onSubmit={handleSubmit}
             onClick={(e) => e.stopPropagation()}
           >
@@ -245,60 +232,69 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
             <div className="command-left-col">
               <div className="time-section">
                 <div className="time-group">
-                  <label>Start</label>
+                  <label htmlFor="task-start-time">Start</label>
                   <div className="time-inputs">
-                    <input type="time" value={startTimeStr} onChange={(e) => handleStartTimeChange(e.target.value)} required />
-                    <LockedDate date={startDateTime} onChange={(newDate) => setStartDateTime(newDate)} />
+                    <input
+                      id="task-start-time"
+                      type="time"
+                      value={startTimeStr}
+                      onChange={(e) => handleStartTimeChange(e.target.value)}
+                      required
+                    />
+                    <LockedDate
+                      date={startDateTime}
+                      onChange={(newDate) => setStartDateTime(newDate)}
+                    />
                   </div>
                 </div>
 
                 <span className="time-arrow">➔</span>
 
                 <div className="time-group">
-                  <label>End</label>
+                  <label htmlFor="task-end-time">End</label>
                   <div className="time-inputs">
-                    <input type="time" value={endTimeStr} onChange={(e) => handleEndTimeChange(e.target.value)} required />
-                    <LockedDate date={endDateTime} onChange={(newDate) => setEndDateTime(newDate)} />
+                    <input
+                      id="task-end-time"
+                      type="time"
+                      value={endTimeStr}
+                      onChange={(e) => handleEndTimeChange(e.target.value)}
+                      required
+                    />
+                    <LockedDate
+                      date={endDateTime}
+                      onChange={(newDate) => setEndDateTime(newDate)}
+                    />
                   </div>
                 </div>
               </div>
 
               <div className="task-section">
-                {/* 👈 2. Render the filtered list  
-                <select className="type-select" value={typeId} onChange={(e) => setTypeId(e.target.value)}>
+                <select
+                  className="type-select"
+                  value={typeId}
+                  onChange={(e) => setTypeId(e.target.value)}
+                >
                   {availableTaskTypes.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.name} {t.deleted_at ? '(Archived)' : ''}
                     </option>
                   ))}
-                </select>
-                */}
 
-
-                <select className="type-select" value={typeId} onChange={(e) => setTypeId(e.target.value)}>
-                  {availableTaskTypes.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name} {t.deleted_at ? '(Archived)' : ''}
-                    </option>
-                  ))}
-                  
-                  {/* 👈 Fallback: If the current typeId isn't in the list, show it anyway */}
-                  {typeId && !availableTaskTypes.find(t => t.id === typeId) && (
+                  {typeId && !availableTaskTypes.find((t) => t.id === typeId) && (
                     <option value={typeId}>
-                      {allTaskTypes.find(t => t.id === typeId)?.name || 'Unknown Type'} (Archived)
+                      {allTaskTypes.find((t) => t.id === typeId)?.name || 'Unknown Type'}{' '}
+                      (Archived)
                     </option>
                   )}
                 </select>
 
-
-
                 <div className="util-row-wrapper">
                   <div>
                     <label className="status-checkbox-label">
-                      <input 
-                        type="checkbox" 
-                        checked={isDone} 
-                        onChange={(e) => setIsDone(e.target.checked)} 
+                      <input
+                        type="checkbox"
+                        checked={isDone}
+                        onChange={(e) => setIsDone(e.target.checked)}
                         className="hidden-checkbox"
                       />
                       <div className="custom-checkbox">
@@ -309,38 +305,38 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
                   </div>
 
                   <div>
-                    <StarRating 
-                      value={difficulty} 
-                      onChange={(val:number) => setDifficulty(val)} 
+                    <StarRating
+                      value={difficulty}
+                      onChange={(val: number) => setDifficulty(val)}
                     />
                   </div>
                 </div>
-                
-                <button type="submit" className="submit-btn" disabled={!details.trim() || !typeId || isSaving }>
+
+                <button
+                  type="submit"
+                  className="submit-btn"
+                  disabled={!details.trim() || !typeId || isSaving}
+                >
                   {isSaving ? (
                     <span className="btn-loading">
                       <div className="mini-spinner" /> Saving...
                     </span>
+                  ) : editingTask ? (
+                    'Update'
                   ) : (
-                    editingTask ? 'Update' : 'Save'
+                    'Save'
                   )}
-                
-                
                 </button>
-
-                 
-
-
               </div>
             </div>
 
             {/* RIGHT COLUMN */}
             <div className="command-right-col">
               {editingTask && (
-                <div className='util-row_item-rightmost'>
-                  <button 
-                    type="button" 
-                    className="delete-icon-btn" 
+                <div className="util-row_item-rightmost">
+                  <button
+                    type="button"
+                    className="delete-icon-btn"
                     onClick={handleDeleteClick}
                     title="Delete Task"
                   >
@@ -349,12 +345,12 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
                 </div>
               )}
 
-              <textarea 
+              <textarea
                 ref={inputRef}
-                className="task-textarea" 
-                placeholder="Enter task details..." 
-                value={details} 
-                onChange={(e) => setDetails(e.target.value)} 
+                className="task-textarea"
+                placeholder="Enter task details..."
+                value={details}
+                onChange={(e) => setDetails(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
                     e.preventDefault();
@@ -369,4 +365,3 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
     </>
   );
 };
-
