@@ -118,8 +118,8 @@
   /* 9. border */
   --border-width-default: 1px;
   --border-width-highlight: 1.5px;
-  --checkbox-border-width-default: 2px;
-  --checkboc-border-width-highlight: 4px;
+  --border-width-popup: 1px;
+  --min-width-header: 320px;
 }
 
 /* Base Rules */

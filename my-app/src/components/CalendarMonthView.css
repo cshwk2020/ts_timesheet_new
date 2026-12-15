@@ -5,6 +5,8 @@
   display: flex;
   flex-direction: column;
   width: 100%;
+  max-width: 100%;
+  min-width: max-content;
   height: 100%;
   text-align: left;
   background: var(--surface-card);
@@ -13,16 +15,19 @@
 
 .month-scroll-wrapper {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
   overflow: auto;
-  max-height: calc(100vh - var(--scroll-offset));
+  max-height: calc(100vh - var(--scroll-offset, 0px));
   -webkit-overflow-scrolling: touch;
 }
 
 .month-grid {
   display: flex;
   flex-direction: column;
-  min-width: max-content;
-  width: 100%;
+  min-width: max(100%, calc(7 * var(--month-min-col-width, 96px)));
+  width: max-content;
   background: var(--surface-card);
   border-top: 1px solid var(--line-subtle);
   border-left: 1px solid var(--line-subtle);
@@ -33,6 +38,7 @@
    ========================================= */
 .month-header-row {
   display: flex;
+  min-width: 100%;
   position: sticky;
   top: 0;
   z-index: 20;
@@ -41,8 +47,8 @@
 }
 
 .month-corner-cell {
-  width: var(--month-gutter-width);
-  min-width: var(--month-gutter-width);
+  width: var(--month-gutter-width, 48px);
+  min-width: var(--month-gutter-width, 48px);
   flex-shrink: 0;
   background: var(--surface-card);
   border-right: 1px solid var(--line-subtle);
@@ -52,8 +58,8 @@
 }
 
 .month-day-header {
-  flex: 1;
-  min-width: var(--month-min-col-width);
+  flex: 1 0 var(--month-min-col-width, 96px);
+  min-width: var(--month-min-col-width, 96px);
   padding: var(--space-3) var(--space-4);
   text-align: right;
   font-family: inherit;
@@ -64,6 +70,7 @@
   color: var(--ink-secondary);
   background: var(--surface-card);
   border-right: 1px solid var(--line-subtle);
+  box-sizing: border-box;
 }
 
 /* =========================================
@@ -71,12 +78,13 @@
    ========================================= */
 .month-week-row {
   display: flex;
+  min-width: 100%;
   border-bottom: 1px solid var(--line-subtle);
 }
 
 .month-left-spacer {
-  width: var(--month-gutter-width);
-  min-width: var(--month-gutter-width);
+  width: var(--month-gutter-width, 48px);
+  min-width: var(--month-gutter-width, 48px);
   flex-shrink: 0;
   background: var(--surface-card);
   border-right: 1px solid var(--line-subtle);
@@ -84,5 +92,3 @@
   left: 0;
   z-index: 10;
 }
-
- 

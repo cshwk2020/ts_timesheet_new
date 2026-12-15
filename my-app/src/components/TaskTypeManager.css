@@ -18,6 +18,8 @@
   background: var(--surface-card);
   width: 90%;
   max-width: 500px;
+  min-width: 480px;
+  min-height: 480px;
   border-radius: var(--radius-2xl);
   box-shadow: var(--shadow-floating);
   border: 1px solid var(--line-subtle);
@@ -26,6 +28,23 @@
   overflow: hidden;
   max-height: 92vh;
   animation: modalPopIn var(--dur-drawer) var(--ease-pop);
+}
+
+@media (max-width: 480px) {
+
+  .modal-backdrop {
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+ 
+}
+
+@media (max-height: 960px) {
+
+  .modal-backdrop {
+    align-items: flex-start;
+    overflow-y: auto;
+  }
 }
 
 .modal-header {

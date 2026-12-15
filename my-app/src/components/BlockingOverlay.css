@@ -13,6 +13,7 @@
   backdrop-filter: blur(4px);
   pointer-events: auto;
   animation: blockingBackdropFade 0.2s ease-out forwards;
+
 }
 
 .blocking-overlay-content {
@@ -24,9 +25,9 @@
   background: var(--surface-card, #ffffff);
   color: var(--ink-heading, #3b2110);
   padding: var(--space-6, 24px) var(--space-8, 32px);
-  border-radius: var(--radius-2xl, 16px);
-  border: 1px solid var(--line-subtle, rgba(74, 44, 24, 0.1));
-  box-shadow: var(--shadow-floating, 0 18px 40px -10px rgba(45, 27, 14, 0.18));
+  border-radius: var(--radius-2xl, 26px);
+  border: var(--border-width-popup) solid var(--line-subtle, rgba(74, 44, 24, 0.1));
+  /*box-shadow: var(--shadow-floating, 0 18px 40px -10px rgba(45, 27, 14, 0.18));*/
 }
 
 .coffee-steam-stage {

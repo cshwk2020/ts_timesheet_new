@@ -3,14 +3,37 @@
    ========================================================================== */
 .calendar-header-nav {
   display: flex;
+  justify-content: space-between;
   align-items: center;
+
+  border-top: 1px solid var(--line-subtle);
   border-bottom: 1px solid var(--line-subtle);
+ 
   background: var(--surface-card);
   position: sticky;
   top: var(--header-height);
   z-index: 9;
   padding: 0;
-  height: var(--nav-height);
+  min-height: var(--nav-height);
+
+  margin-bottom: var(--space-6);
+}
+
+@media (max-width: 400px) {
+  .calendar-header-nav {
+    max-width: 100%;
+    min-width: var(--min-width-header);
+   
+    
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-around;
+  }
+  .calendar-header-nav > * {
+    width: 100%; 
+    margin-bottom: var(--space-3) ;
+    
+  }
 }
 
 .nav-btn-left,
@@ -29,6 +52,8 @@
     background-color var(--dur-base) var(--ease-out),
     color var(--dur-base) var(--ease-out);
 }
+
+
 
 .nav-btn-left {
   justify-content: flex-start;
@@ -107,17 +132,15 @@
   pointer-events: none;
 }
 
-.nav-spinner {
-  width: var(--space-5);
-  height: var(--space-5);
-  border: 2px solid var(--line-subtle);
-  border-top-color: var(--accent);
-  border-radius: var(--radius-pill);
-  animation: navSpin var(--dur-spin) linear infinite;
+/* Replace your .nav-spinner CSS with this */
+.nav-spinner-icon {
+  color: var(--accent);
+  animation: navSpin 0.8s linear infinite;
+  /* Ensure smooth rotation around the center */
+  transform-origin: center; 
 }
 
 @keyframes navSpin {
-  to {
-    transform: rotate(360deg);
-  }
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }

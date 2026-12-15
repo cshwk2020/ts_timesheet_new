@@ -1,16 +1,3 @@
-.calendar-header-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between; /* 👈 Pushes LHS and RHS apart */
-  border-bottom: 1px solid var(--border);
-  background: var(--bg);
-  position: sticky;
-  top: 56px; 
-  z-index: 9;
-  padding: 0 24px;
-  height: 56px;
-}
-
 /* =========================================
    LEFT SIDE (Arrows + Date)
    ========================================= */
@@ -20,87 +7,25 @@
   gap: 12px;
 }
 
-
-/* 👈 Updated Nav Button Styling */
 .nav-btn {
   appearance: none;
   background: transparent;
   border: 1px solid var(--border);
-  border-radius: 8px; /* 👈 Pill shape */
-  
-  /* 👈 Force the wide aspect ratio (Height 32px, Width 80px) */
+  border-radius: 8px;
   height: 32px;
-  width: 60px; 
-  
+  width: 60px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   color: var(--text);
   font-size: 1.5rem;
-  line-height: 1; /* Prevents the arrow from jumping vertically */
+  line-height: 1;
   transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
 
 .nav-btn:hover {
-
- 
   background: var(--accent-bg);
- 
- 
-}
-
-.nav-date-display {
-  position: relative;
-}
-
-.date-jump-pill {
-  display: inline-flex;
-  align-items: center;
-  height: 32px;
-  
-  gap: 8px;
-  background: transparent;
-  border: 1px solid transparent;
-  padding: 6px 12px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-  
-}
-
-.date-jump-pill:hover {
-  background: var(--accent-bg);
- 
-}
-
-.header-plain-text {
-  font-weight: 600;
-  color: var(--text-h);
-  font-size: 1rem;
-}
-
-.jump-icon {
-  color: var(--text);
-  opacity: 0.6;
-  transition: all 0.2s ease;
-}
-
-.date-jump-pill:hover .jump-icon {
-  color: var(--accent);
-  opacity: 1;
-}
-
-.hidden-date-input {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  opacity: 0;
-  pointer-events: none; 
 }
 
 /* =========================================
@@ -109,6 +34,8 @@
 .nav-right-group {
   display: flex;
   align-items: center;
+  justify-content: center;
+ 
 }
 
 .today-btn {
@@ -116,9 +43,10 @@
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 6px 16px;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--text);
+ 
+  color: var(--ink-heading);
+  font-size: var(--fs-md);
+
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
@@ -127,20 +55,4 @@
   background: var(--accent-bg);
   border-color: var(--accent);
   color: var(--accent);
-}
-
-/* =========================================
-   SPINNER
-   ========================================= */
-.nav-spinner {
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba(0, 0, 0, 0.1);
-  border-top-color: var(--accent, #3461ff);
-  border-radius: 50%;
-  animation: nav-spin 0.8s linear infinite;
-}
-
-@keyframes nav-spin {
-  to { transform: rotate(360deg); }
 }

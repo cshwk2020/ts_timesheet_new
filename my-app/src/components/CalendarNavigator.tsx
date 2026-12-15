@@ -5,7 +5,7 @@ import { setCurrentDate } from '../actions/calendarActions';
 import { fetchTasksForRangeAsync } from '../actions/taskThunks'; 
 import { fetchYearStatsAsync } from '../actions/statsThunks';
 import { getDateRange } from '../utils/dateUtils'; 
-import { Calendar } from 'lucide-react';
+import { Calendar, Loader2 } from 'lucide-react';
 import './CalendarNavigator.css';
 
 export const CalendarNavigator: React.FC = () => {
@@ -110,7 +110,7 @@ export const CalendarNavigator: React.FC = () => {
         <div className="nav-date-display">
           <button className="date-jump-pill" onClick={openDatePicker} title="Jump to date">
             <span className="header-plain-text">{displayText}</span>
-            {isFetching ? <div className="nav-spinner" /> : <Calendar size={16} className="jump-icon" />}
+            {isFetching ? <Loader2 size={16} className="nav-spinner-icon" /> : <Calendar size={16} className="jump-icon" />}
           </button>
 
           <input 

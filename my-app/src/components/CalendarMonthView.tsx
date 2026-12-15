@@ -76,7 +76,9 @@ const CalendarMonthView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
           
           {/* Header Row */}
           <div className="month-header-row">
+            {/* Header Row  
             <div className="month-corner-cell" />
+            */}
             {weekDays.map((day) => (
               <div key={day} className="month-day-header">{day}</div>
             ))}
@@ -85,8 +87,10 @@ const CalendarMonthView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
           {/* Body Rows (One for each week) */}
           {weeks.map((week, weekIndex) => (
             <div key={weekIndex} className="month-week-row">
-              {/* Empty left column for sticky alignment */}
+              {/* Empty left column for sticky alignment  
+              
               <div className="month-left-spacer" />
+              */}
               
               {week.map((item, dayIndex) => {
                 const dayTasks = getTasksForDay(item.date);

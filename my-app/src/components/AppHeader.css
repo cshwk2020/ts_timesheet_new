@@ -2,13 +2,17 @@
    AppHeader & Top Navigation
    ========================================================================== */
 .app-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "left center right";
   align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--space-5);
-  height: var(--header-height);
+  gap: 8px;
+  min-width: var(--min-width-header);
+
+  padding: var(--space-5);
+  min-height: var(--header-height);
   background: var(--surface-card);
-  border-bottom: 1px solid var(--line-subtle);
+
   box-shadow: var(--shadow-xs);
   position: sticky;
   top: 0;
@@ -17,6 +21,12 @@
 
 .header-left {
   position: relative;
+
+  grid-area: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
 }
 
 .header-left,
@@ -28,19 +38,68 @@
 }
 
 .header-center {
+  grid-area: center;
+
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: center; 
+
+
+ 
 }
 
 .header-right {
-  justify-content: flex-end;
+  grid-area: right;
+
+  display: flex;
+  align-items: center;
 }
+
+
+@media (max-width: 640px) {
+  .app-header {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "left right"
+      "center center";
+   
+  }
+
+  .header-center {
+    grid-area: center;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+   
+   
+  }
+
+  .header-center > * {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    flex-direction: column;
+  }
+
+  .header-center > * > * {
+    flex: 1 1 0;
+    text-align: center;
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+
+
 
 .app-title {
   font-size: var(--fs-lg);
   font-weight: 700;
   margin: 0;
+  margin-left: 1rem;
+  margin-right: 1rem;
   color: var(--ink-heading);
   white-space: nowrap;
 }
@@ -142,6 +201,18 @@
   border: 1px solid var(--line-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-inset-track);
+
+ 
+  
+}
+
+@media (max-width: 360px) {
+  .header-view-toggles {
+    width: 100%;
+  }
+  .header-view-toggles > * {
+    width: 100%;
+   }
 }
 
 .switch-toggle-btn {
