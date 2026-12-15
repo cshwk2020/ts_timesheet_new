@@ -89,6 +89,7 @@ const CalendarWeekView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
                     <div className="wv-cell-tasks">
                       {cellTasks.map((t) => (
                         <CalendarCell
+                        calendarMode="week"
                           key={t.id}
                           task={t}
                           cellDate={cellDate}

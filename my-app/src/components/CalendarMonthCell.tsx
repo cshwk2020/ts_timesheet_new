@@ -150,6 +150,7 @@ export const CalendarMonthCell: React.FC<Props> = ({
       <div className="month-cell-tasks">
         {dayTasks.map((t) => (
           <CalendarCell
+          calendarMode="month"
             key={t.id}
             task={t}
             cellDate={date}

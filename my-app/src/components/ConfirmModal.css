@@ -34,6 +34,8 @@
   animation: confirmPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+
+
 .confirm-modal-icon {
   width: 96px;
   height: 96px;
@@ -147,6 +149,13 @@
   flex-direction: row;
   width: 100%;
   gap: 12px;
+}
+
+@media (max-width: 240px) {
+
+  .confirm-modal-actions {
+    flex-direction: column;
+  }
 }
 
 .confirm-modal-actions > * {

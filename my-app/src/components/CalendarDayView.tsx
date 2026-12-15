@@ -53,6 +53,7 @@ const CalendarDayView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
               <div className="hour-display">
                 {cellTasks.map((t) => (
                   <CalendarCell
+                    calendarMode="day"
                     key={t.id}
                     task={t}
                     cellDate={cellDate}

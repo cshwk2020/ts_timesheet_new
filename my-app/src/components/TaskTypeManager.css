@@ -31,16 +31,13 @@
 }
 
 @media (max-width: 480px) {
-
   .modal-backdrop {
     justify-content: flex-start;
     overflow-x: auto;
   }
- 
 }
 
 @media (max-height: 960px) {
-
   .modal-backdrop {
     align-items: flex-start;
     overflow-y: auto;
@@ -48,13 +45,19 @@
 }
 
 .modal-header {
+  position: relative;
+  z-index: 10;
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: var(--space-5);
   background: var(--surface-card);
   border-bottom: 1px solid var(--line-subtle);
+  box-shadow: 0 2px 8px rgba(36, 20, 11, 0.05);
   flex-shrink: 0;
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    filter var(--dur-base) var(--ease-out);
 }
 
 .modal-header h2 {
@@ -65,8 +68,62 @@
   color: var(--ink-heading);
 }
 
+.type-manager-modal:has(.form-container-animated.is-open) .modal-header {
+  opacity: 1;
+  filter: brightness(0.78);
+}
+
+.header-icon-btn,
+.close-btn {
+  appearance: none;
+  background: var(--surface-card);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md, 8px);
+  width: 34px;
+  height: 34px;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-primary, #3b2314);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.header-icon-btn {
+  color: var(--accent, #6f4e37);
+}
+
+.header-icon-btn:hover:not(:disabled) {
+  background: var(--accent-bg);
+  border-color: var(--accent-border, var(--line-subtle));
+}
+
+.close-btn:hover:not(:disabled) {
+  background: var(--surface-hover, #f6f1ec);
+  border-color: var(--line-subtle, #d8c8bc);
+  color: var(--ink-heading, #24140b);
+}
+
+.header-icon-btn:focus-visible,
+.close-btn:focus-visible {
+  outline: 2px solid var(--accent, #6f4e37);
+  outline-offset: 2px;
+}
+
+.header-icon-btn:disabled,
+.close-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 /* The list flexes to take remaining space and scrolls without crowding out the form */
 .type-list {
+  position: relative;
+  z-index: 1;
   flex: 1 1 auto;
   min-height: 90px;
   padding: var(--space-4) var(--space-5);
@@ -75,7 +132,28 @@
   gap: var(--space-3);
   overflow-y: auto;
   background: var(--surface-app);
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    filter var(--dur-base) var(--ease-out);
 }
+
+/*
+.type-manager-modal:has(.form-container-animated.is-open) .type-list {
+  opacity: 1;
+  filter: brightness(0.78);
+  pointer-events: none;
+  user-select: none;
+}
+  */
+
+  .type-manager-modal:has(.form-container-animated.is-open) .type-list {
+  background: var(--surface-card);
+  opacity: 1;
+  filter: brightness(0.78);
+  user-select: none;
+}
+
+
 
 .type-row {
   display: flex;
@@ -168,13 +246,36 @@
     transform var(--dur-fast) var(--ease-out);
 }
 
-.save-btn { color: var(--status-success); }
-.save-btn:hover { background: var(--surface-hover); }
-.cancel-btn { color: var(--status-danger); }
-.cancel-btn:hover { background: var(--status-danger-bg); }
+.save-btn {
+  color: var(--status-success);
+}
+
+.save-btn:hover {
+  background: var(--surface-hover);
+}
+
+.cancel-btn {
+  color: var(--status-danger);
+}
+
+.cancel-btn:hover {
+  background: #991b1b;
+}
+
+.dialog-btn--confirm {
+  background-color: #991b1b;
+  color: #ffffff;
+  border: 1px solid transparent;
+}
+
+.dialog-btn--confirm:hover {
+  background-color: #7f1d1d;
+}
 
 /* Ensure the form container doesn't shrink and anchors the bottom */
 .task-type-form-container {
+  position: relative;
+  z-index: 6;
   flex-shrink: 0;
   background: var(--surface-card);
 }
@@ -212,14 +313,23 @@
    Animated Form Container
    ========================================================================== */
 .form-container-animated {
+  position: relative;
+  z-index: 8;
   flex-shrink: 0;
   overflow: hidden;
-  transition: max-height 0.3s ease-in-out, opacity 0.25s ease-in-out, border-color 0.3s ease-in-out;
+  border-top-left-radius: 0px;
+  border-top-right-radius: 0px;
+  transition:
+    max-height 0.3s ease-in-out,
+    opacity 0.25s ease-in-out,
+    border-color 0.3s ease-in-out,
+    box-shadow 0.25s ease-in-out,
+    border-radius 0.25s ease-in-out;
   max-height: 0;
   opacity: 0;
   margin-top: 0;
   padding-top: 0;
-  border-top: 1px solid transparent;
+  box-shadow: none;
   background: var(--surface-card);
 }
 
@@ -229,31 +339,18 @@
   overflow-y: auto;
   margin-top: 0;
   padding-top: 0;
-  border-top: 1px solid var(--line-subtle);
+  border-top-left-radius: 0px;
+  border-top-right-radius: 0px;
+  border-top: 1px solid var(--line-strong, var(--line-subtle));
+  box-shadow:
+    0 -14px 28px -8px rgba(36, 20, 11, 0.3),
+    0 -4px 10px rgba(36, 20, 11, 0.4);
 }
 
 /* Inner wrapper to handle padding so the max-height animation doesn't clip content */
 .form-container-animated > div {
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-5) var(--space-5);
   padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
-}
-
-.header-icon-btn {
-  appearance: none;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  padding: var(--space-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent);
-  transition: background-color var(--dur-fast) var(--ease-out);
-}
-
-.header-icon-btn:hover {
-  background: var(--accent-bg);
 }
 
 .add-new-btn {
@@ -276,28 +373,22 @@
   opacity: 0.9;
 }
 
-
 /* animate affected record */
 @keyframes flashUpdate {
-  0% { 
-    background-color: var(--accent-bg); 
-    border-color: var(--accent); 
-    /* 👈 Make the border 3px thick */
-    border-width: 3px; 
-    /* 👈 Add a slight scale to make it pop */
+  0% {
+    background-color: var(--accent-bg);
+    border-color: var(--accent);
+    border-width: 3px;
     transform: scale(1.01);
   }
-  100% { 
-    background-color: var(--surface-card); 
-    border-color: var(--line-subtle); 
-    /* 👈 Return to normal border width */
-    border-width: 1px; 
-    /* 👈 Return to normal scale */
+  100% {
+    background-color: var(--surface-card);
+    border-color: var(--line-subtle);
+    border-width: 1px;
     transform: scale(1);
   }
 }
 
 .type-row.flash-highlight {
-  /* 👈 Ensure the transition is smooth */
   animation: flashUpdate 1.5s ease-out forwards;
 }
