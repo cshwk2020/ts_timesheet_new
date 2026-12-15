@@ -62,9 +62,28 @@
     grid-template-areas:
       "left right"
       "center center";
-   
   }
 
+  .header-center {
+    justify-content: flex-start;
+  }
+
+   .header-center > * {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .header-center > * > * {
+    flex: 1 1 0;
+    text-align: center;
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
   .header-center {
     grid-area: center;
     width: 100%;
@@ -90,8 +109,6 @@
     width: 100%;
   }
 }
-
-
 
 
 .app-title {
