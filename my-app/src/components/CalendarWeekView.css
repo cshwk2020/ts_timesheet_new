@@ -69,6 +69,7 @@
   border-right: 1px solid var(--line-subtle);
 }
 
+
 .wv-day-header {
   display: flex;
   flex-direction: column;

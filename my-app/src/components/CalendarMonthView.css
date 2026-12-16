@@ -5,8 +5,8 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 100%;
-  min-width: max-content;
+  max-width: 3600px;
+  min-width: 0;
   height: 100%;
 
   box-sizing: border-box;
@@ -16,15 +16,16 @@
  
 }
 
+
 .month-scroll-wrapper {
   width: 100%;
-  max-width: 100%;
+  max-width: 3600px;
   min-width: 0;
-  overflow: auto;
-  /*
-  max-height: calc(100vh - var(--scroll-offset, 0px));
-  */
 
+  max-height: calc(100vh - var(--scroll-offset, 0px));
+
+  overflow: auto;
+  box-sizing: border-box;
   -webkit-overflow-scrolling: touch;
 }
 
