@@ -142,7 +142,7 @@ export const CalendarMonthCell: React.FC<Props> = ({
 
       <div
           className={`month-time-bar ${isDragging ? 'is-dragging' : ''}`}
-          onTouchEnd={handleTouchEnd}
+          /*onTouchEnd={handleTouchEnd}*/
         >
 
         </div>
