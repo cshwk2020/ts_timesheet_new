@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { ColorPicker } from './ColorPicker';
 import { PRESET_COLORS } from '../constants/colors';
@@ -13,6 +13,23 @@ interface Props {
 export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving }) => {
   const [name, setName] = useState('');
   const [color, setColor] = useState(PRESET_COLORS[0]);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const bottomRowRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let innerRafId = 0;
+    const outerRafId = window.requestAnimationFrame(() => {
+      inputRef.current?.focus({ preventScroll: false });
+      innerRafId = window.requestAnimationFrame(() => {
+        bottomRowRef.current?.scrollIntoView({ block: 'nearest' });
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(outerRafId);
+      window.cancelAnimationFrame(innerRafId);
+    };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,8 +43,11 @@ export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving 
         <h3>Add New Task Type</h3>
       </div>
 
-      <div className="task-type-form-actions">
+      <ColorPicker selectedColor={color} onChange={setColor} />
+
+      <div ref={bottomRowRef} className="task-type-form-actions">
         <input
+          ref={inputRef}
           type="text"
           placeholder="Task type name..."
           value={name}
@@ -45,8 +65,6 @@ export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving 
           </button>
         </div>
       </div>
-
-      <ColorPicker selectedColor={color} onChange={setColor} />
     </form>
   );
 };
