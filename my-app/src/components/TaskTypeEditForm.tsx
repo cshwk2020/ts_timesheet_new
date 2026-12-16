@@ -28,8 +28,6 @@ export const TaskTypeEditForm: React.FC<Props> = ({ initialData, onSubmit, onCan
         <h3>Edit Task Type</h3>
       </div>
 
-      <ColorPicker selectedColor={color} onChange={setColor} />
-
       <div className="task-type-form-actions">
         <input
           type="text"
@@ -40,13 +38,17 @@ export const TaskTypeEditForm: React.FC<Props> = ({ initialData, onSubmit, onCan
           autoFocus
           className="task-type-input"
         />
-        <button type="button" onClick={onCancel} disabled={isSaving} className="btn-cancel">
-          Cancel
-        </button>
-        <button type="submit" className="btn-primary" disabled={isSaving || !name.trim()}>
-          {isSaving ? 'Saving...' : <><Check size={16} /> Save</>}
-        </button>
+        <div className="task-type-action-buttons">
+          <button type="button" onClick={onCancel} disabled={isSaving} className="btn-cancel">
+            Cancel
+          </button>
+          <button type="submit" className="btn-primary" disabled={isSaving || !name.trim()}>
+            {isSaving ? 'Saving...' : <><Check size={16} /> Save</>}
+          </button>
+        </div>
       </div>
+
+      <ColorPicker selectedColor={color} onChange={setColor} />
     </form>
   );
 };

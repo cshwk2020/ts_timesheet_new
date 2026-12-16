@@ -26,8 +26,6 @@ export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving 
         <h3>Add New Task Type</h3>
       </div>
 
-      <ColorPicker selectedColor={color} onChange={setColor} />
-
       <div className="task-type-form-actions">
         <input
           type="text"
@@ -38,13 +36,17 @@ export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving 
           autoFocus
           className="task-type-input"
         />
-        <button type="button" onClick={onCancel} disabled={isSaving} className="btn-cancel">
-          Cancel
-        </button>
-        <button type="submit" className="btn-primary" disabled={isSaving || !name.trim()}>
-          {isSaving ? 'Saving...' : <><Plus size={16} /> Add</>}
-        </button>
+        <div className="task-type-action-buttons">
+          <button type="button" onClick={onCancel} disabled={isSaving} className="btn-cancel">
+            Cancel
+          </button>
+          <button type="submit" className="btn-primary" disabled={isSaving || !name.trim()}>
+            {isSaving ? 'Saving...' : <><Plus size={16} /> Add</>}
+          </button>
+        </div>
       </div>
+
+      <ColorPicker selectedColor={color} onChange={setColor} />
     </form>
   );
 };

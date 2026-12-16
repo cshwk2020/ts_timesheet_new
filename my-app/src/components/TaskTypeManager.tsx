@@ -113,7 +113,7 @@ export const TaskTypeManager: React.FC = () => {
           <h2>Manage Task Types</h2>
 
           <div
-            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+            style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}
             onClick={(e) => e.stopPropagation()}
           >
             {mode === 'list' && (
@@ -152,9 +152,12 @@ export const TaskTypeManager: React.FC = () => {
               className={`type-row ${type.deleted_at ? 'is-hidden' : ''} ${recentlyUpdatedId === type.id ? 'flash-highlight' : ''}`}
             >
               <div className="color-indicator" style={{ backgroundColor: type.color || '#ccc' }} />
-              <div className="view-mode" style={{ display: 'flex', alignItems: 'center', width: '100%', justifyContent: 'space-between' }}>
-                <span>{type.name} {type.deleted_at && <span style={{ color: '#888', fontSize: '0.8rem' }}>(Hidden)</span>}</span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div className="view-mode">
+                <span className="type-name-text">
+                  {type.name}{' '}
+                  {type.deleted_at && <span style={{ color: '#888', fontSize: '0.8rem' }}>(Hidden)</span>}
+                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
                   <button
                     type="button"
                     className="edit-trigger"
@@ -223,18 +226,6 @@ export const TaskTypeManager: React.FC = () => {
           onClick={(e) => e.stopPropagation()}
         >
           <div style={{ paddingTop: '16px' }}>
-            {/*mode === 'list' && (
-              <button
-                type="button"
-                className="add-new-btn"
-                onClick={handleOpenAdd}
-                disabled={isLoading}
-                style={{ width: '100%', padding: '12px', background: 'var(--accent)', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}
-              >
-                <Plus size={16} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '6px' }} /> Add New Task Type
-              </button>
-            )*/}
-
             {mode === 'add' && (
               <TaskTypeAddForm
                 onSubmit={handleAddSubmit}
@@ -242,7 +233,6 @@ export const TaskTypeManager: React.FC = () => {
                 isSaving={isLoading}
               />
             )}
-      
 
             {mode === 'edit' && editingType && (
               <TaskTypeEditForm

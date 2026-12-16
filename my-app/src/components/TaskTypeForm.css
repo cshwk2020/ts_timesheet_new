@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
   animation: slideUp 0.2s ease-out;
 }
 
@@ -9,7 +10,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 4px;
+  margin-bottom: 0;
 }
 
 .task-type-form-header h3 {
@@ -20,16 +21,26 @@
 
 .task-type-form-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
-  margin-top: 8px;
+  min-width: 0;
+}
+
+.task-type-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .task-type-input {
-  flex: 1;
+  flex: 1 1 140px;
+  min-width: 0;
   padding: 8px 12px;
   border: 1px solid #432613;
   border-radius: 4px;
-  font-size: 0.9rem;
+  font-size: 16px;
+  box-sizing: border-box;
 }
 
 .task-type-input:is(:hover, :focus, :focus-visible) {
@@ -47,11 +58,11 @@
   border-radius: 4px;
   cursor: pointer;
   font-weight: 500;
+  flex-shrink: 0;
 }
 
 .btn-cancel:hover {
   background-color: #efe9e1;
-  
 }
 
 .btn-primary {
@@ -65,6 +76,7 @@
   border-radius: 4px;
   cursor: pointer;
   font-weight: 500;
+  flex-shrink: 0;
 }
 
 .btn-primary:hover {
@@ -75,6 +87,30 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+
+
+@media (max-width: 480px) {
+  .task-type-form-actions {
+    flex-wrap: wrap;
+  }
+
+  .task-type-input {
+    flex: 1 1 100%;
+  }
+
+  .task-type-action-buttons {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .btn-cancel,
+  .btn-primary {
+    padding: 8px 12px;
+  }
+}
+
+
 
 @keyframes slideUp {
   from { opacity: 0; transform: translateY(10px); }
