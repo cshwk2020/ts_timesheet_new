@@ -39,7 +39,7 @@
   pointer-events: auto;
 }
 
-/* 3. Drawer Surface (Snow-white / plastic feel, subtle bottom-edge depth) */
+/* 3. Drawer Surface */
 .command-bar-content {
   width: 100%;
   max-height: 85dvh;
@@ -50,72 +50,44 @@
   border-top: 1px solid var(--line-subtle, rgba(67, 38, 19, 0.14));
   border-radius: var(--radius-2xl, 16px) var(--radius-2xl, 16px) 0 0;
   box-shadow: var(--shadow-drawer, 0 -10px 30px rgba(45, 27, 14, 0.12));
-  display: flex;
-  flex-direction: row;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) auto;
+  grid-template-rows: auto auto auto auto;
+  grid-template-areas:
+    "time    time    notes  notes"
+    "type    type    notes  notes"
+    "meta    meta    notes  notes"
+    "submit  submit      .  delete";
   align-items: stretch;
-  gap: var(--space-6, 24px);
+  gap: var(--space-4, 16px) var(--space-6, 24px);
   padding: var(--space-5, 20px) var(--space-6, 24px)
     calc(var(--space-6, 24px) + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
 
-.command-bar-header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  width: 100%;
-  padding-bottom: var(--space-3, 12px);
-  border-bottom: 1px solid var(--line-subtle, rgba(67, 38, 19, 0.14));
-  margin-bottom: var(--space-1, 4px);
-}
-
-.delete-icon-btn {
-  appearance: none;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm, 6px);
-  padding: var(--space-2, 8px);
-  color: var(--ink-secondary, #5c4e44);
-  cursor: pointer;
-  opacity: 0.75;
-  width: fit-content;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition:
-    opacity var(--dur-fast, 0.15s) var(--ease-out, ease-out),
-    color var(--dur-fast, 0.15s) var(--ease-out, ease-out),
-    background-color var(--dur-fast, 0.15s) var(--ease-out, ease-out);
-}
-
-.delete-icon-btn:hover {
-  opacity: 1;
-  color: var(--status-danger, #b91c1c);
-  background: var(--status-danger-bg, rgba(185, 28, 28, 0.1));
+/* Flatten wrapper divs into direct grid children */
+.task-section,
+.util-row_item-rightmost {
+  display: contents;
 }
 
 /* =========================================
-   LEFT COLUMN
+   GRID AREAS
    ========================================= */
-.command-left-col {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4, 16px);
-  min-width: 260px;
-}
-
 .time-section {
+  grid-area: time;
   display: flex;
   align-items: flex-end;
   gap: var(--space-4, 16px);
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .time-group {
   display: flex;
   flex-direction: column;
   gap: var(--space-1, 4px);
+  min-width: 0;
 }
 
 .time-group label {
@@ -130,6 +102,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-2, 8px);
+  flex-wrap: wrap;
+  min-width: 0;
 }
 
 .time-inputs input[type='time'] {
@@ -146,7 +120,7 @@
   color: var(--ink-heading, #2b1d12);
   box-shadow: var(--shadow-xs, none);
   cursor: pointer;
-   
+  min-width: 0;
   transition:
     border-color var(--dur-fast, 0.15s) var(--ease-out, ease-out),
     background-color var(--dur-fast, 0.15s) var(--ease-out, ease-out),
@@ -155,7 +129,6 @@
 }
 
 .time-inputs input[type='time']:hover {
-
   border-width: var(--border-width-highlight);
 }
 
@@ -168,7 +141,6 @@
   box-shadow: 0 0 0 3px var(--accent-bg, rgba(67, 38, 19, 0.12));
 }
 
-/* Ensure WebKit time segments & clock icon stay high-contrast on hover/focus */
 .time-inputs input[type='time']::-webkit-datetime-edit,
 .time-inputs input[type='time']::-webkit-datetime-edit-fields-wrapper,
 .time-inputs input[type='time']::-webkit-datetime-edit-text,
@@ -205,28 +177,10 @@
   padding-bottom: var(--space-3, 10px);
 }
 
-.task-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4, 16px);
-  width: 100%;
-}
-
-.task-section-row-wrapper {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3, 12px);
-}
-
-.task-section-item-rightmost {
-  display: flex;
-  justify-content: flex-end;
-}
-
 .type-select {
-  flex: 1;
+  grid-area: type;
+  width: 100%;
+  min-width: 0;
   padding: var(--space-3, 10px) var(--space-4, 14px);
   border: var(--border-width-default) solid var(--line-subtle, #d6ccc2);
   border-radius: var(--radius-md, 8px);
@@ -236,6 +190,7 @@
   background-color: var(--surface-inset, #f8f5f1);
   color: var(--ink-heading, #2b1d12);
   box-shadow: var(--shadow-xs, none);
+  box-sizing: border-box;
   transition:
     border-color var(--dur-fast, 0.15s) var(--ease-out, ease-out),
     background-color var(--dur-fast, 0.15s) var(--ease-out, ease-out),
@@ -244,7 +199,6 @@
 
 .type-select:hover,
 .type-select:focus {
- 
   border-width: var(--border-width-highlight);
 }
 
@@ -252,7 +206,19 @@
   box-shadow: 0 0 0 3px var(--accent-bg, rgba(67, 38, 19, 0.12));
 }
 
+.util-row-wrapper {
+  grid-area: meta;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3, 12px);
+  min-width: 0;
+}
+
 .submit-btn {
+  grid-area: submit;
   appearance: none;
   width: 100%;
   min-height: 44px;
@@ -265,7 +231,6 @@
   font-size: var(--fs-md, 0.95rem);
   font-weight: 700;
   cursor: pointer;
-  margin-top: auto;
   box-shadow: var(--shadow-xs, none);
   transition:
     background-color var(--dur-fast, 0.15s) var(--ease-out, ease-out),
@@ -289,21 +254,39 @@
   cursor: not-allowed;
 }
 
-/* =========================================
-   RIGHT COLUMN
-   ========================================= */
-.command-right-col {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  min-width: 0;
-  min-height: 140px;
+.delete-icon-btn {
+  grid-area: delete;
+  justify-self: end;
+  align-self: center;
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 6px);
+  padding: var(--space-2, 8px);
+  color: var(--ink-secondary, #5c4e44);
+  cursor: pointer;
+  opacity: 0.75;
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    opacity var(--dur-fast, 0.15s) var(--ease-out, ease-out),
+    color var(--dur-fast, 0.15s) var(--ease-out, ease-out),
+    background-color var(--dur-fast, 0.15s) var(--ease-out, ease-out);
+}
+
+.delete-icon-btn:hover {
+  opacity: 1;
+  color: var(--status-danger, #b91c1c);
+  background: var(--status-danger-bg, rgba(185, 28, 28, 0.1));
 }
 
 .task-textarea {
-  flex: 1;
+  grid-area: notes;
   width: 100%;
+  height: 100%;
+  min-width: 0;
   min-height: 140px;
   padding: var(--space-4, 14px);
   border: 1px solid var(--line-subtle, #d6ccc2);
@@ -340,7 +323,6 @@
   align-items: center;
   gap: var(--space-3, 10px);
   cursor: pointer;
-  margin-bottom: var(--space-3, 12px);
   user-select: none;
 }
 
@@ -364,10 +346,8 @@
     color var(--dur-fast, 0.15s) var(--ease-out, ease-out);
 }
 
- 
 .custom-checkbox:hover {
- 
-   transform: scale(1.06);
+  transform: scale(1.06);
 }
 
 .hidden-checkbox:checked + .custom-checkbox {
@@ -385,25 +365,42 @@
 /* =========================================
    RESPONSIVE BREAKPOINTS
    ========================================= */
-@media (max-width: 768px) {
+
+/* Portrait / Narrow 1-Column Layout */
+@media (max-width: 768px) and (orientation: portrait) {
   .command-bar-content {
-    display: flex;
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      "time"
+      "type"
+      "meta"
+      "delete"
+      "notes"
+      "submit";
     gap: var(--space-4, 16px);
     padding: var(--space-4, 16px) var(--space-5, 20px)
       calc(var(--space-5, 20px) + env(safe-area-inset-bottom, 0px));
   }
 
-
-  .command-left-col {
-    min-width: 0;
-    width: 100%;
-  
-  }
-
-  .command-right-col {
+  .task-textarea {
     min-height: 110px;
-  
+  }
+}
+
+/* Landscape / Wide-Short 4-Column Layout */
+@media (max-width: 768px) and (orientation: landscape) {
+  .command-bar-content {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) auto;
+    grid-template-rows: auto auto auto auto;
+    grid-template-areas:
+      "time    time    notes  notes"
+      "type    type    notes  notes"
+      "meta    meta    notes  notes"
+      "submit  submit      . delete";
+    gap: var(--space-4, 16px);
+    padding: var(--space-4, 16px) var(--space-5, 20px)
+      calc(var(--space-5, 20px) + env(safe-area-inset-bottom, 0px));
   }
 
   .task-textarea {

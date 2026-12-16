@@ -228,137 +228,131 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
             onSubmit={handleSubmit}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* LEFT COLUMN */}
-            <div className="command-left-col">
-              <div className="time-section">
-                <div className="time-group">
-                  <label htmlFor="task-start-time">Start</label>
-                  <div className="time-inputs">
-                    <input
-                      id="task-start-time"
-                      type="time"
-                      value={startTimeStr}
-                      onChange={(e) => handleStartTimeChange(e.target.value)}
-                      required
-                    />
-                    <LockedDate
-                      date={startDateTime}
-                      onChange={(newDate) => setStartDateTime(newDate)}
-                    />
-                  </div>
-                </div>
-
-                <span className="time-arrow">➔</span>
-
-                <div className="time-group">
-                  <label htmlFor="task-end-time">End</label>
-                  <div className="time-inputs">
-                    <input
-                      id="task-end-time"
-                      type="time"
-                      value={endTimeStr}
-                      onChange={(e) => handleEndTimeChange(e.target.value)}
-                      required
-                    />
-                    <LockedDate
-                      date={endDateTime}
-                      onChange={(newDate) => setEndDateTime(newDate)}
-                    />
-                  </div>
+            <div className="time-section">
+              <div className="time-group">
+                <label htmlFor="task-start-time">Start</label>
+                <div className="time-inputs">
+                  <input
+                    id="task-start-time"
+                    type="time"
+                    value={startTimeStr}
+                    onChange={(e) => handleStartTimeChange(e.target.value)}
+                    required
+                  />
+                  <LockedDate
+                    date={startDateTime}
+                    onChange={(newDate) => setStartDateTime(newDate)}
+                  />
                 </div>
               </div>
 
-              <div className="task-section">
-                <select
-                  className="type-select"
-                  value={typeId}
-                  onChange={(e) => setTypeId(e.target.value)}
-                >
-                  {availableTaskTypes.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name} {t.deleted_at ? '(Archived)' : ''}
-                    </option>
-                  ))}
+              <span className="time-arrow">➔</span>
 
-                  {typeId && !availableTaskTypes.find((t) => t.id === typeId) && (
-                    <option value={typeId}>
-                      {allTaskTypes.find((t) => t.id === typeId)?.name || 'Unknown Type'}{' '}
-                      (Archived)
-                    </option>
-                  )}
-                </select>
+              <div className="time-group">
+                <label htmlFor="task-end-time">End</label>
+                <div className="time-inputs">
+                  <input
+                    id="task-end-time"
+                    type="time"
+                    value={endTimeStr}
+                    onChange={(e) => handleEndTimeChange(e.target.value)}
+                    required
+                  />
+                  <LockedDate
+                    date={endDateTime}
+                    onChange={(newDate) => setEndDateTime(newDate)}
+                  />
+                </div>
+              </div>
+            </div>
 
-                <div className="util-row-wrapper">
-                  <div>
-                    <label className="status-checkbox-label">
-                      <input
-                        type="checkbox"
-                        checked={isDone}
-                        onChange={(e) => setIsDone(e.target.checked)}
-                        className="hidden-checkbox"
-                      />
-                      <div className="custom-checkbox">
-                        {isDone ? <CircleCheck size={14} /> : <Circle size={14} />}
-                      </div>
-                      <span className="checkbox-text">Completed</span>
-                    </label>
-                  </div>
+            <div className="task-section">
+              <select
+                className="type-select"
+                value={typeId}
+                onChange={(e) => setTypeId(e.target.value)}
+              >
+                {availableTaskTypes.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name} {t.deleted_at ? '(Archived)' : ''}
+                  </option>
+                ))}
 
-                  <div>
-                    <StarRating
-                      value={difficulty}
-                      onChange={(val: number) => setDifficulty(val)}
+                {typeId && !availableTaskTypes.find((t) => t.id === typeId) && (
+                  <option value={typeId}>
+                    {allTaskTypes.find((t) => t.id === typeId)?.name || 'Unknown Type'}{' '}
+                    (Archived)
+                  </option>
+                )}
+              </select>
+
+              <div className="util-row-wrapper">
+                <div>
+                  <label className="status-checkbox-label">
+                    <input
+                      type="checkbox"
+                      checked={isDone}
+                      onChange={(e) => setIsDone(e.target.checked)}
+                      className="hidden-checkbox"
                     />
-                  </div>
+                    <div className="custom-checkbox">
+                      {isDone ? <CircleCheck size={14} /> : <Circle size={14} />}
+                    </div>
+                    <span className="checkbox-text">Completed</span>
+                  </label>
                 </div>
 
+                <div>
+                  <StarRating
+                    value={difficulty}
+                    onChange={(val: number) => setDifficulty(val)}
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="submit-btn"
+                disabled={!details.trim() || !typeId || isSaving}
+              >
+                {isSaving ? (
+                  <span className="btn-loading">
+                    <div className="mini-spinner" /> Saving...
+                  </span>
+                ) : editingTask ? (
+                  'Update'
+                ) : (
+                  'Save'
+                )}
+              </button>
+            </div>
+
+            {editingTask && (
+              <div className="util-row_item-rightmost">
                 <button
-                  type="submit"
-                  className="submit-btn"
-                  disabled={!details.trim() || !typeId || isSaving}
+                  type="button"
+                  className="delete-icon-btn"
+                  onClick={handleDeleteClick}
+                  title="Delete Task"
                 >
-                  {isSaving ? (
-                    <span className="btn-loading">
-                      <div className="mini-spinner" /> Saving...
-                    </span>
-                  ) : editingTask ? (
-                    'Update'
-                  ) : (
-                    'Save'
-                  )}
+                  <Trash2 size={18} />
                 </button>
               </div>
-            </div>
+            )}
 
-            {/* RIGHT COLUMN */}
-            <div className="command-right-col">
-              {editingTask && (
-                <div className="util-row_item-rightmost">
-                  <button
-                    type="button"
-                    className="delete-icon-btn"
-                    onClick={handleDeleteClick}
-                    title="Delete Task"
-                  >
-                    <Trash2 size={18} />
-                  </button>
-                </div>
-              )}
-
-              <textarea
-                ref={inputRef}
-                className="task-textarea"
-                placeholder="Enter task details..."
-                value={details}
-                onChange={(e) => setDetails(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                    e.preventDefault();
-                    handleSubmit(e as any);
-                  }
-                }}
-              />
-            </div>
+            <textarea
+              ref={inputRef}
+              className="task-textarea"
+              placeholder="Enter task details..."
+              value={details}
+              onChange={(e) => setDetails(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                  e.preventDefault();
+                  handleSubmit(e as any);
+                }
+              }}
+            />
           </form>
         </div>
       </div>
