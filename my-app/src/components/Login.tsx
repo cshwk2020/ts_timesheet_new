@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Coffee, User, Lock } from 'lucide-react';
 import type { RootState } from '../reducers'; // Ensure this path is correct
@@ -13,8 +13,46 @@ export const Login = () => {
   const [username, setUsername] = useState(import.meta.env.VITE_DEFAULT_USERNAME || '');
   const [password, setPassword] = useState(import.meta.env.VITE_DEFAULT_PASSWORD || '');
 
+  const submitBtnRef = useRef<HTMLButtonElement | null>(null);
+  const focusTimerRef = useRef<number | null>(null);
+
   const dispatch = useDispatch();
   const { isLoading, error } = useSelector((state: RootState) => state.auth);
+
+  const revealSubmitButton = () => {
+    if (focusTimerRef.current !== null) {
+      window.clearTimeout(focusTimerRef.current);
+    }
+    focusTimerRef.current = window.setTimeout(() => {
+      submitBtnRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+      });
+    }, 250);
+  };
+
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+
+    const handleViewportResize = () => {
+      const active = document.activeElement;
+      if (active instanceof HTMLInputElement && active.closest('.login-form')) {
+        submitBtnRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest',
+        });
+      }
+    };
+
+    vv.addEventListener('resize', handleViewportResize);
+    return () => {
+      vv.removeEventListener('resize', handleViewportResize);
+      if (focusTimerRef.current !== null) {
+        window.clearTimeout(focusTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,6 +104,8 @@ export const Login = () => {
                 placeholder="Enter your username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
+                onFocus={revealSubmitButton}
+                enterKeyHint="next"
                 required
                 disabled={isLoading}
               />
@@ -83,13 +123,20 @@ export const Login = () => {
                 placeholder="••••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                onFocus={revealSubmitButton}
+                enterKeyHint="go"
                 required
                 disabled={isLoading}
               />
             </div>
           </div>
 
-          <button type="submit" className="login-button" disabled={isLoading}>
+          <button
+            ref={submitBtnRef}
+            type="submit"
+            className="login-button"
+            disabled={isLoading}
+          >
             {isLoading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
