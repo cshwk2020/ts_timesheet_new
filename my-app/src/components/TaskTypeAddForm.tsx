@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react';
 import { ColorPicker } from './ColorPicker';
 import { PRESET_COLORS } from '../constants/colors';
 import './TaskTypeForm.css';
- 
+
 interface Props {
   onSubmit: (name: string, color: string) => Promise<void>;
   onCancel: () => void;
@@ -17,17 +17,20 @@ export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving 
   const bottomRowRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    let innerRafId = 0;
-    const outerRafId = window.requestAnimationFrame(() => {
-      inputRef.current?.focus({ preventScroll: false });
-      innerRafId = window.requestAnimationFrame(() => {
-        bottomRowRef.current?.scrollIntoView({ block: 'nearest' });
-      });
-    });
+    const focusInput = () => {
+      const el = inputRef.current;
+      if (!el || el.disabled) return;
+      el.focus({ preventScroll: false });
+      bottomRowRef.current?.scrollIntoView({ block: 'nearest' });
+    };
+
+    focusInput();
+    const rafId = window.requestAnimationFrame(focusInput);
+    const timerId = window.setTimeout(focusInput, 120);
 
     return () => {
-      window.cancelAnimationFrame(outerRafId);
-      window.cancelAnimationFrame(innerRafId);
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
     };
   }, []);
 
