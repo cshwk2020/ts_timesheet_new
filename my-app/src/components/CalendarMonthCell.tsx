@@ -63,6 +63,7 @@ export const CalendarMonthCell: React.FC<Props> = ({
 
   // 👈 MOBILE: Smart Default Hour Logic
   // 👈 Add this new handler
+  /*
   const handleTouchStart = (_: React.TouchEvent<HTMLDivElement>) => {
     if (!isCurrentMonth) return;
     
@@ -92,6 +93,7 @@ export const CalendarMonthCell: React.FC<Props> = ({
     onCellClick(date, defaultHour);
     console.log(`DEBUG...handleTouchEnd...onCellClick==`, onCellClick);
   };
+  */
 
 
   const timeRangeLabel =
@@ -111,8 +113,8 @@ export const CalendarMonthCell: React.FC<Props> = ({
           onMouseDown={handleMouseDown}
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseLeave}
-          onTouchStart={handleTouchStart}  
-          onTouchEnd={handleTouchEnd}
+          /*onTouchStart={handleTouchStart}  
+          onTouchEnd={handleTouchEnd}*/
         >
           {hoveredHour !== null && isCurrentMonth && (
             <div
