@@ -4,7 +4,7 @@ import { ColorPicker } from './ColorPicker';
 import { PRESET_COLORS } from '../constants/colors';
 import type { TaskType } from '../types';
 import './TaskTypeForm.css';
-
+ 
 interface Props {
   initialData: TaskType;
   onSubmit: (id: string, name: string, color: string) => Promise<void>;

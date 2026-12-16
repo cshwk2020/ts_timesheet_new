@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react';
 import { ColorPicker } from './ColorPicker';
 import { PRESET_COLORS } from '../constants/colors';
 import './TaskTypeForm.css';
-
+ 
 interface Props {
   onSubmit: (name: string, color: string) => Promise<void>;
   onCancel: () => void;
