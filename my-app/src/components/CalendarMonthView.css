@@ -8,29 +8,38 @@
   max-width: 100%;
   min-width: max-content;
   height: 100%;
+
+  box-sizing: border-box;
   text-align: left;
   background: var(--surface-card);
   color: var(--ink-primary);
+ 
 }
 
 .month-scroll-wrapper {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  flex: 1 1 auto;
   overflow: auto;
+  /*
   max-height: calc(100vh - var(--scroll-offset, 0px));
+  */
+
   -webkit-overflow-scrolling: touch;
 }
 
 .month-grid {
+  --col-min: var(--month-min-col-width, 105px);
   display: flex;
   flex-direction: column;
-  min-width: max(100%, calc(7 * var(--month-min-col-width, 96px)));
-  width: max-content;
+  width: max(100%, calc(7 * var(--col-min)));
+
+  min-width: calc(7 * var(--col-min));
+  box-sizing: border-box;
   background: var(--surface-card);
   border-top: 1px solid var(--line-subtle);
   border-left: 1px solid var(--line-subtle);
+ 
 }
 
 /* =========================================
@@ -38,7 +47,9 @@
    ========================================= */
 .month-header-row {
   display: flex;
-  min-width: 100%;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   position: sticky;
   top: 0;
   z-index: 20;
@@ -50,6 +61,7 @@
   width: var(--month-gutter-width, 48px);
   min-width: var(--month-gutter-width, 48px);
   flex-shrink: 0;
+  box-sizing: border-box;
   background: var(--surface-card);
   border-right: 1px solid var(--line-subtle);
   position: sticky;
@@ -58,9 +70,10 @@
 }
 
 .month-day-header {
-  flex: 1 0 var(--month-min-col-width, 96px);
-  min-width: var(--month-min-col-width, 96px);
-  padding: var(--space-3) var(--space-4);
+  flex: 1 0 var(--col-min);
+  min-width: var(--col-min);
+  max-width: 100%;
+  padding: var(--space-3) var(--space-3);
   text-align: right;
   font-family: inherit;
   font-size: var(--fs-xs);
@@ -71,21 +84,36 @@
   background: var(--surface-card);
   border-right: 1px solid var(--line-subtle);
   box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.month-day-header:last-child {
+  border-right: none;
 }
 
 /* =========================================
-   WEEK ROWS (Independent Heights)
+   WEEK ROWS (Compact Content Heights)
    ========================================= */
 .month-week-row {
   display: flex;
-  min-width: 100%;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   border-bottom: 1px solid var(--line-subtle);
+}
+
+.month-week-row > * {
+  flex: 1 0 var(--col-min);
+  min-width: var(--col-min);
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .month-left-spacer {
   width: var(--month-gutter-width, 48px);
   min-width: var(--month-gutter-width, 48px);
   flex-shrink: 0;
+  box-sizing: border-box;
   background: var(--surface-card);
   border-right: 1px solid var(--line-subtle);
   position: sticky;

@@ -95,7 +95,8 @@ const CalendarMonthView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
               {week.map((item, dayIndex) => {
                 const dayTasks = getTasksForDay(item.date);
                 return (
-                  <CalendarMonthCell 
+               
+                   <CalendarMonthCell 
                     key={dayIndex}
                     date={item.date}
                     isCurrentMonth={item.isCurrentMonth}
@@ -103,6 +104,7 @@ const CalendarMonthView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
                     onCellClick={onCellClick}
                     onTaskClick={onTaskClick}
                   />
+         
                 );
               })}
             </div>

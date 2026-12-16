@@ -77,7 +77,8 @@
   --header-height: 56px;
   --nav-height: 56px;
   --scroll-offset: 150px;
-  --calendar-max-width: 1000px;
+  --calendar-max-width: 3600px;
+  --calendar-min-width: 320px;
   --login-max-width: 380px;
   --modal-max-width: 450px;
   --dialog-max-width: 400px;
@@ -146,9 +147,12 @@ body {
 
 #root {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
 }
 
 p {

@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 100%;
+  max-width: 3600px;
   min-width: 0;
   height: 100%;
   box-sizing: border-box;
@@ -15,7 +15,7 @@
 
 .wv-scroll {
   width: 100%;
-  max-width: 100%;
+  max-width: 3600px;
   min-width: 0;
   max-height: calc(100vh - var(--scroll-offset));
   overflow: auto;
@@ -27,16 +27,16 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 100%;
-  min-width: 0;
+  max-width: 3600px;
+  min-width: 952px; /* 112px time col + 7 * 120px day cols */
   box-sizing: border-box;
   border-top: 1px solid var(--line-subtle);
 }
 
-/* 1 sticky time column + 7 day columns (Sun -> Sat) with bounded min & 1fr max */
+/* 1 sticky time column + 7 day columns (Sun -> Sat) with sensible min & 1fr max */
 .wv-row {
   display: grid;
-  grid-template-columns: 112px repeat(7, minmax(130px, 1fr));
+  grid-template-columns: 112px repeat(7, minmax(120px, 1fr));
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
@@ -194,8 +194,12 @@
 }
 
 @media (max-width: 768px) {
+  .wv-grid {
+    min-width: 819px; /* 84px time col + 7 * 105px day cols */
+  }
+
   .wv-row {
-    grid-template-columns: 88px repeat(7, minmax(115px, 1fr));
+    grid-template-columns: 84px repeat(7, minmax(105px, 1fr));
   }
 
   .wv-time-col {
