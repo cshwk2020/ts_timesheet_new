@@ -4,6 +4,8 @@ import { Coffee, User, Lock } from 'lucide-react';
 import type { RootState } from '../reducers'; // Ensure this path is correct
 import { loginAsync } from '../actions/authThunks';
 import { BtnYes } from './common/BtnYes';
+import '../index.css';
+import '../common.css';
 import './Login.css';
 
 import espressoCupImg from '../assets/espresso-cup.png';
