@@ -60,42 +60,6 @@ export const CalendarMonthCell: React.FC<Props> = ({
     setIsDragging(false);
   };
 
-
-  // 👈 MOBILE: Smart Default Hour Logic
-  // 👈 Add this new handler
-  /*
-  const handleTouchStart = (_: React.TouchEvent<HTMLDivElement>) => {
-    if (!isCurrentMonth) return;
-    
-    setIsDragging(true);
-    console.log(`DEBUG...handleTouchStart...`);
-  };
-
-  // Keep your existing touch end
-  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (!isCurrentMonth) return;
-
-    // 👈 Stop the browser from firing a "ghost" click after the touch
-    e.preventDefault(); 
-    e.stopPropagation();
-
-    console.log(`DEBUG...handleTouchEnd...`);
-
-    let defaultHour = 10; 
-    if (dayTasks.length > 0) {
-      const latestEndMs = Math.max(...dayTasks.map(t => t.to_timestamp));
-      const latestEndHour = new Date(latestEndMs).getHours();
-      defaultHour = Math.min(latestEndHour, 23); 
-    }
-
-    setIsDragging(false); // 👈 Reset dragging state here
-    console.log(`DEBUG...handleTouchEnd...`, date, defaultHour, onCellClick);
-    onCellClick(date, defaultHour);
-    console.log(`DEBUG...handleTouchEnd...onCellClick==`, onCellClick);
-  };
-  */
-
-
   const timeRangeLabel =
     hoveredHour !== null && isCurrentMonth
       ? `${String(hoveredHour).padStart(2, '0')}:00 - ${String(
@@ -105,7 +69,6 @@ export const CalendarMonthCell: React.FC<Props> = ({
 
   return (
     <div className={`month-cell ${!isCurrentMonth ? 'disabled' : ''}`}>
-      
       <div className="month-cell-top">
         <div
           className={`month-time-bar ${isDragging ? 'is-dragging' : ''}`}
@@ -113,8 +76,6 @@ export const CalendarMonthCell: React.FC<Props> = ({
           onMouseDown={handleMouseDown}
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseLeave}
-          /*onTouchStart={handleTouchStart}  
-          onTouchEnd={handleTouchEnd}*/
         >
           {hoveredHour !== null && isCurrentMonth && (
             <div
@@ -122,13 +83,10 @@ export const CalendarMonthCell: React.FC<Props> = ({
               style={{ left: `${hoverPercent}%` }}
             />
           )}
-          
-          {/* 👈 The new dynamic hint structure */}
+
           <span className={`drag-hint ${hoveredHour !== null ? 'is-hidden' : ''}`}>
             <span className="hint-plus">+</span>
-         
           </span>
-
         </div>
 
         <div className="month-date-number">
@@ -141,18 +99,10 @@ export const CalendarMonthCell: React.FC<Props> = ({
         </div>
       </div>
 
-
-      <div
-          className={`month-time-bar ${isDragging ? 'is-dragging' : ''}`}
-          /*onTouchEnd={handleTouchEnd}*/
-        >
-
-        </div>
-
       <div className="month-cell-tasks">
         {dayTasks.map((t) => (
           <CalendarCell
-          calendarMode="month"
+            calendarMode="month"
             key={t.id}
             task={t}
             cellDate={date}

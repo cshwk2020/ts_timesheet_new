@@ -1,7 +1,6 @@
 /* ==========================================================================
    Calendar Month View — Grid, Top Time-Bar, Day Number & Task Rows
    ========================================================================== */
- 
 
 /* =========================================
    HEADER ROW (Sticky Top — Pure White Style)
@@ -15,21 +14,19 @@
   border-bottom: 1px solid var(--line-subtle);
 }
 
- 
-
- 
-
 /* =========================================
-   WEEK ROWS (Independent Heights)
+   WEEK ROWS (Full-Height Cells, Top-Aligned Tasks)
    ========================================= */
 .month-week-row {
   display: flex;
+  align-items: stretch;
   border-bottom: 1px solid var(--line-subtle);
 }
 
 .month-left-spacer {
   width: var(--month-gutter-width);
   min-width: var(--month-gutter-width);
+  align-self: stretch;
   flex-shrink: 0;
   background: var(--surface-card);
   border-right: 1px solid var(--line-subtle);
@@ -43,12 +40,15 @@
    ========================================= */
 .month-cell {
   position: relative;
-  flex: 1;
+  flex: 1 1 0;
+  align-self: stretch;
   min-width: var(--month-min-col-width);
   min-height: var(--month-cell-min-height);
   border-right: 1px solid var(--line-subtle);
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
   background: var(--surface-card);
   transition: background-color var(--dur-fast) var(--ease-out);
 }
@@ -72,7 +72,6 @@
   padding: var(--space-2) var(--space-3) var(--space-1) var(--space-3);
   min-height: 28px;
   flex-shrink: 0;
-  
 }
 
 .month-time-bar {
@@ -89,16 +88,11 @@
   justify-content: flex-start;
   padding: 0 var(--space-2);
   overflow: hidden;
-   
   transition:
     background-color var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out);
-
- 
 }
- 
- 
- 
+
 .month-time-bar-indicator {
   position: absolute;
   top: 0;
@@ -124,10 +118,6 @@
 
 .month-time-bar:hover,
 .month-time-bar.is-dragging {
-  /*
-  background: var(--accent-bg);
-  border-color: var(--accent-border);
-  */
   background: transparent;
   border-color: transparent;
 }
@@ -160,26 +150,30 @@
   color: var(--ink-secondary);
 }
 
-/* Tasks inside the cell — Aligned with Week View Task Card Style */
+/* Tasks inside the cell — Pinned to top while cell stretches full row height */
 .month-cell-tasks {
-  flex: 1;
-  padding: var(--space-1) var(--space-2) var(--space-2) var(--space-2);
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  align-content: flex-start;
   gap: var(--space-1);
+  padding: var(--space-1) var(--space-2) var(--space-2) var(--space-2);
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .month-cell-tasks .task-line {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-2);
   margin: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  align-self: stretch;
   padding: 3px var(--space-2);
-   
   border-radius: var(--radius-sm);
-  border: 1px solid var(--accent-border);
-  background: var(--accent-bg);
- 
+  border-style: solid;
   color: var(--ink-primary);
   font-family: inherit;
   font-size: var(--fs-xs);
@@ -187,19 +181,13 @@
   line-height: 1.35;
   box-shadow: var(--shadow-xs);
   transition:
-    background-color var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease-out);
 }
 
-.month-cell-tasks .task-line:hover {
-  background: var(--surface-hover);
-  border-color: var(--accent);
-}
-
+.month-cell-tasks .task-line:hover,
 .month-cell-tasks .task-line.is-done {
-  background: var(--accent-bg);
-  border-color: var(--accent-border);
+  border-style: solid;
 }
 
 .month-cell-tasks .task-details {
@@ -213,10 +201,8 @@
   margin-left: auto;
   background: var(--surface-inset);
   color: var(--ink-secondary);
- 
   border: 1px solid var(--line-subtle);
   border-radius: var(--radius-xs);
-  
   padding: 1px var(--space-2);
   font-family: inherit;
   font-size: var(--fs-2xs);
@@ -253,39 +239,16 @@
 }
 
 .hint-plus {
-  font-size: 2rem; /* or var(--fs-md), 18px, etc. */
+  font-size: 2rem;
   line-height: 1;
   font-weight: 200;
 }
 
 /* =========================================
    MOBILE RESPONSIVENESS
-   ========================================= 
-@media (max-width: 768px) {
-  .month-grid {
-    min-width: var(--month-mobile-min-width);
-  }
-
-  .month-time-bar {
-    
-     background: transparent;
-    border-color: transparent;
-  }
-
-  .drag-hint {
-    opacity: 1;
-    color: var(--ink-primary);
-  }
-}
- */
-
-
+   ========================================= */
 @media (hover: none) {
   .month-time-bar {
-    /*
-    background: var(--accent-bg);
-    border-color: var(--accent-border);
-    */
     background: transparent;
     border-color: transparent;
   }

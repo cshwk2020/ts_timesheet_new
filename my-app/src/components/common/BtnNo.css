@@ -2,7 +2,7 @@
 .confirm-modal-btn.confirm-modal-btn--no {
   width: 100%;
   padding: 11px 14px;
-  border-radius: 8px;
+  border-radius: var(--space-2);
   font-family: inherit;
 
   font-weight: 500;
@@ -15,11 +15,12 @@
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.1s ease, opacity 0.15s ease;
 }
-
+/*
 .confirm-modal-btn.confirm-modal-btn--no:active {
   transform: scale(0.98);
 }
- 
+*/
+
 .confirm-modal-btn--no:hover {
   background-color: #efe9e1;
   color: #3b2110;

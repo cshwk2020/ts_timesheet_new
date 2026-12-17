@@ -1,14 +1,16 @@
-import React from 'react';
-import type { CalendarAllMode, Task } from '../types';
+import React, { useState } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import type { CalendarAllMode, Task, TaskType } from '../types';
 import { ErrorMessages } from '../constants/errorMessages';
 import { getErrorMessage } from '../utils/errorHandler';
 
-import { Check, Circle, XCircle, CheckCircle, RefreshCw } from 'lucide-react';
-import { useDispatch } from 'react-redux';
+import { CircleCheck, Circle, XCircle, CheckCircle, RefreshCw } from 'lucide-react';
 import { toggleTaskAsync } from '../actions/taskThunks';
 import { setError } from '../actions/errorActions';
 import './CalendarCell.css';
 import '../common.css';
+
+const DEFAULT_COFFEE_COLOR = '#4a2815';
 
 interface CalendarCellProps {
   calendarMode: CalendarAllMode;
@@ -16,6 +18,51 @@ interface CalendarCellProps {
   cellDate: Date;
   hour: number;
   onTaskClick: (task: Task) => void;
+}
+
+function parseRgbChannels(color: string): { r: number; g: number; b: number } | null {
+  const trimmed = color.trim();
+
+  const hexMatch = trimmed.match(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/);
+  if (hexMatch) {
+    const hex = hexMatch[1];
+    if (hex.length === 3 || hex.length === 4) {
+      return {
+        r: parseInt(hex[0] + hex[0], 16),
+        g: parseInt(hex[1] + hex[1], 16),
+        b: parseInt(hex[2] + hex[2], 16),
+      };
+    }
+    return {
+      r: parseInt(hex.slice(0, 2), 16),
+      g: parseInt(hex.slice(2, 4), 16),
+      b: parseInt(hex.slice(4, 6), 16),
+    };
+  }
+
+  const rgbMatch = trimmed.match(
+    /^rgba?\(\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)/i
+  );
+  if (rgbMatch) {
+    return {
+      r: Math.max(0, Math.min(255, Number(rgbMatch[1]))),
+      g: Math.max(0, Math.min(255, Number(rgbMatch[2]))),
+      b: Math.max(0, Math.min(255, Number(rgbMatch[3]))),
+    };
+  }
+
+  return null;
+}
+
+function getLightTintColor(color: string, mixPercent: number): string {
+  const channels = parseRgbChannels(color) ?? parseRgbChannels(DEFAULT_COFFEE_COLOR)!;
+  const weight = Math.max(0, Math.min(1, mixPercent / 100));
+
+  const r = Math.round(channels.r * weight + 255 * (1 - weight));
+  const g = Math.round(channels.g * weight + 255 * (1 - weight));
+  const b = Math.round(channels.b * weight + 255 * (1 - weight));
+
+  return `rgb(${r}, ${g}, ${b})`;
 }
 
 export const CalendarCell: React.FC<CalendarCellProps> = ({
@@ -26,6 +73,20 @@ export const CalendarCell: React.FC<CalendarCellProps> = ({
   onTaskClick,
 }) => {
   const dispatch = useDispatch();
+  const [isHovered, setIsHovered] = useState(false);
+
+  const taskTypes: TaskType[] = useSelector((state: any) =>
+    Array.isArray(state?.tasks?.taskTypes)
+      ? state.tasks.taskTypes
+      : Array.isArray(state?.taskTypes)
+        ? state.taskTypes
+        : []
+  );
+
+  const matchedType = taskTypes.find(
+    (t) => !t.deleted_at && String(t.id) === String(task.task_type_id)
+  );
+  const taskTypeColor = matchedType?.color?.trim() || DEFAULT_COFFEE_COLOR;
 
   const start = new Date(task.from_timestamp);
   const end = new Date(task.to_timestamp);
@@ -42,6 +103,16 @@ export const CalendarCell: React.FC<CalendarCellProps> = ({
 
   const isCompactMode = calendarMode === 'week' || calendarMode === 'month';
   const isDone = task.status === 'done';
+
+const mixPercent = isDone ? 8 : isHovered ? 5 : 3;
+  const tintedBackgroundColor = getLightTintColor(taskTypeColor, mixPercent);
+
+  const cellStyle: React.CSSProperties = {
+    backgroundColor: tintedBackgroundColor,
+    borderColor: taskTypeColor,
+    borderLeftWidth: '5px',
+    borderLeftColor: taskTypeColor,
+  };
 
   const handleToggle = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -60,9 +131,9 @@ export const CalendarCell: React.FC<CalendarCellProps> = ({
     handleToggle(e);
   };
 
-  const statusToggle = (
+  const checkboxControl = (
     <div
-      className={`task-status-toggle ${isDone ? 'is-checked' : 'is-unchecked'}`}
+      className={`custom-checkbox ${isDone ? 'is-checked' : 'is-unchecked'}`}
       onClick={handleToggle}
       role="checkbox"
       aria-checked={isDone}
@@ -74,11 +145,7 @@ export const CalendarCell: React.FC<CalendarCellProps> = ({
         }
       }}
     >
-      {isDone ? (
-        <Check size={13} strokeWidth={2.75} className="icon-done" />
-      ) : (
-        <Circle size={13} strokeWidth={2.25} className="icon-planned" />
-      )}
+      {isDone ? <CircleCheck size={14} /> : <Circle size={14} />}
     </div>
   );
 
@@ -114,7 +181,10 @@ export const CalendarCell: React.FC<CalendarCellProps> = ({
 
   return (
     <div
+      style={cellStyle}
       className={`task-line ${isDone ? 'is-done' : 'is-planned'} ${isCompactMode ? 'is-compact-mode' : 'is-day-mode'}`}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
       onClick={(e) => {
         e.stopPropagation();
         onTaskClick(task);
@@ -123,7 +193,7 @@ export const CalendarCell: React.FC<CalendarCellProps> = ({
       {isCompactMode ? (
         <div className="task-compact-layout">
           <div className="task-compact-top">
-            {statusToggle}
+            {checkboxControl}
             {durationBadge}
             {syncIndicator}
           </div>
@@ -131,7 +201,7 @@ export const CalendarCell: React.FC<CalendarCellProps> = ({
         </div>
       ) : (
         <>
-          {statusToggle}
+          {checkboxControl}
           <span className="task-details">{task.task_details}</span>
           {durationBadge}
           {syncIndicator}

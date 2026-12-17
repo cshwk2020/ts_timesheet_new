@@ -2,11 +2,12 @@
    CalendarCell — Shared Task Row (Coffee Aesthetic)
    ========================================================================== */
 .task-line {
+  position: relative;
   box-sizing: border-box;
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) 8px;
   margin: 1px 0;
   width: 100%;
   max-width: 100%;
@@ -14,7 +15,6 @@
   overflow: hidden;
   border-radius: var(--radius-sm);
   border: 1px solid var(--line-strong, var(--line-subtle));
-  background: var(--surface-card);
   color: var(--ink-heading);
   font-size: var(--fs-xs);
   line-height: 1.35;
@@ -28,35 +28,24 @@
 }
 
 .task-line:hover {
-  background: var(--surface-hover);
-  border-color: var(--accent);
   box-shadow: var(--shadow-sm), 0 -1px 0 var(--accent-border) inset;
-}
-
-.task-line.is-planned {
-  background: var(--surface-card);
-}
-
-.task-line.is-done {
-  background: var(--accent-bg);
-  border-color: var(--accent);
 }
 
 .task-line.is-done .task-details {
   color: var(--ink-heading);
 }
 
-/* High-Contrast Coffee Checkbox Toggle */
-.task-status-toggle {
+/* Custom Circular Checkbox (Top-Aligned) */
+.custom-checkbox {
   display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   justify-content: center;
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-  border-radius: var(--radius-xs);
-  border: 1.5px solid var(--ink-primary, #3b2314);
-  background: var(--surface-card);
+  border-radius: 50%;
+  color: #4a2815;
   cursor: pointer;
   transition:
     background-color var(--dur-fast) var(--ease-out),
@@ -65,32 +54,16 @@
     transform var(--dur-fast) var(--ease-out);
 }
 
-.task-status-toggle.is-unchecked {
-  background: var(--surface-card);
-  border-color: var(--ink-secondary, #5c3d28);
+.custom-checkbox.is-unchecked {
+  color: #4a2815;
 }
 
-.task-status-toggle.is-checked {
-  background: var(--accent, #6f4e37);
-  border-color: var(--ink-heading, #24140b);
+.custom-checkbox.is-checked {
+  color: #4a2815;
 }
 
-.task-status-toggle:hover {
-  border-color: var(--ink-heading, #24140b);
-  background: var(--surface-hover);
-  transform: scale(1.06);
-}
-
-.task-status-toggle.is-checked:hover {
-  background: var(--ink-primary, #3b2314);
-}
-
-.icon-done {
-  color: var(--ink-inverse, #ffffff);
-}
-
-.icon-planned {
-  color: var(--ink-primary, #3b2314);
+.custom-checkbox:hover {
+  transform: scale(1.08);
 }
 
 /* Task Details Text */
@@ -126,7 +99,7 @@
 /* Compact Week / Month Layout: checkbox + minutes on top row, full-width text below */
 .task-line.is-compact-mode {
   display: block;
-  padding: 4px 5px;
+  padding: 4px 5px 4px 8px;
   margin: 1px 0;
 }
 
@@ -147,12 +120,14 @@
   min-width: 0;
 }
 
-.task-line.is-compact-mode .task-status-toggle {
+.task-line.is-compact-mode .custom-checkbox {
+  align-self: center;
   width: 18px;
   height: 18px;
 }
 
 .task-line.is-compact-mode .task-duration {
+  align-self: center;
   padding: 1px 5px;
   font-size: 0.65rem;
   line-height: 1.2;
@@ -181,10 +156,6 @@
 
 .task-line.is-day-mode .task-sync-indicator {
   margin-left: 0;
-  margin-top: 1px;
-}
-
-.task-line.is-day-mode .task-status-toggle {
   margin-top: 1px;
 }
 

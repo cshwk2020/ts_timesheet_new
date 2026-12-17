@@ -7,7 +7,7 @@
   background-color: var(--accent, #432613);
   color: #ffffff;
   border: 1px solid transparent;
-  border-radius: 4px;
+   border-radius: var(--space-2);
   cursor: pointer;
   font-family: inherit;
   font-size: 0.94rem;
@@ -17,11 +17,11 @@
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.1s ease, opacity 0.15s ease;
 }
-
+/*
 .btn-save:active:not(:disabled) {
   transform: scale(0.98);
 }
-
+*/
 .btn-save:hover {
 background-color: var(--accent, #432613);
   color: #ffffff;

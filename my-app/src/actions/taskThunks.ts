@@ -8,6 +8,9 @@ import { setTasks } from './taskActions';
 import { setIsFetching } from './calendarActions';
 import { apiDeleteTaskType, apiRestoreTaskType } from '../api/tasks';
 import { hideGlobalOverlay, showGlobalOverlay } from './uiActions';
+import { setError } from './errorActions';
+import { getErrorMessage } from '../utils/errorHandler';
+import { ErrorMessages } from '../constants/errorMessages';
  
 
 /*
@@ -40,6 +43,7 @@ export const fetchTasksForRangeAsync = (start: number, end: number) => async (di
     dispatch(setTasks(tasks, start, end)); // 👈 Passing the range
   } catch (error) {
     console.error("Failed to fetch tasks", error);
+    dispatch(setError(getErrorMessage(error, ErrorMessages.TASK_LOAD)));
   } finally {
     dispatch(setIsFetching(false));
   }
@@ -52,6 +56,7 @@ export const loadTaskTypesAsync = () => async (dispatch: any) => {
     dispatch({ type: 'SET_TASK_TYPES', payload: taskTypes });
   } catch (error) {
     console.error("Failed to load task types", error);
+    dispatch(setError(getErrorMessage(error, ErrorMessages.TASK_LOAD)));
   }
 };
 

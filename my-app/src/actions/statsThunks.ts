@@ -28,6 +28,7 @@ export const fetchYearStatsAsync = (year: number) => async (dispatch: any) => {
     dispatch(setYearStats(data));
   } catch (error) {
     dispatch(setError(getErrorMessage(error, ErrorMessages.TASK_LOAD))); // Reusing Task load error for now
+    //throw error
   } finally {
     dispatch(setStatsLoading(false));
   }

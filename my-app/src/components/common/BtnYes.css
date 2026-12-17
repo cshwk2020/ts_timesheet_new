@@ -2,7 +2,7 @@
 .confirm-modal-btn.confirm-modal-btn--yes {
   width: 100%;
   padding: 11px 14px;
-  border-radius: 8px;
+  border-radius: var(--space-2);
   font-family: inherit;
   font-size: 0.94rem;
   font-weight: 600;
@@ -16,7 +16,7 @@
 }
 
 .confirm-modal-btn.confirm-modal-btn--yes:active {
-  transform: scale(0.98);
+  /*transform: scale(0.98);*/
   border: 1px solid white;
 }
 

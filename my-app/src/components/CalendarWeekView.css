@@ -37,17 +37,28 @@
 .wv-row {
   display: grid;
   grid-template-columns: 112px repeat(7, minmax(120px, 1fr));
+  align-items: stretch;
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
   border-bottom: 1px solid var(--line-subtle);
-  min-height: var(--day-row-min-height);
+}
+ 
+
+
+.wv-row > div,
+.wv-row > div > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  align-content: flex-start;
 }
 
-.wv-row > * {
-  min-width: 0;
-  box-sizing: border-box;
-}
+ 
+
+
+
 
 /* Sticky Top Weekday Row (Sun to Sat) */
 .wv-header-row {

@@ -13,7 +13,12 @@ interface Props {
   isSaving: boolean;
 }
 
-export const TaskTypeEditForm: React.FC<Props> = ({ initialData, onSubmit, onCancel, isSaving }) => {
+export const TaskTypeEditForm: React.FC<Props> = ({
+  initialData,
+  onSubmit,
+  onCancel,
+  isSaving,
+}) => {
   const [name, setName] = useState(initialData.name);
   const [color, setColor] = useState(initialData.color || PRESET_COLORS[0]);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -25,20 +30,24 @@ export const TaskTypeEditForm: React.FC<Props> = ({ initialData, onSubmit, onCan
   }, [initialData]);
 
   useEffect(() => {
+    let cancelled = false;
+
     const focusInput = () => {
+      if (cancelled) return;
       const el = inputRef.current;
       if (!el || el.disabled) return;
-      el.focus({ preventScroll: false });
-      bottomRowRef.current?.scrollIntoView({ block: 'nearest' });
+      el.focus({ preventScroll: true });
     };
 
-    focusInput();
     const rafId = window.requestAnimationFrame(focusInput);
-    const timerId = window.setTimeout(focusInput, 120);
+    const shortTimerId = window.setTimeout(focusInput, 80);
+    const settleTimerId = window.setTimeout(focusInput, 220);
 
     return () => {
+      cancelled = true;
       window.cancelAnimationFrame(rafId);
-      window.clearTimeout(timerId);
+      window.clearTimeout(shortTimerId);
+      window.clearTimeout(settleTimerId);
     };
   }, [initialData.id]);
 
