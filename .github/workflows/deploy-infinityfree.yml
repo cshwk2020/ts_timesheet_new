@@ -43,6 +43,19 @@ jobs:
           npm ci
           npm run build
 
+      - name: Clear old /htdocs/assets/ folder
+        if: steps.changes.outputs.app == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          lftp -u "${{ secrets.FTP_USERNAME }}","${{ secrets.FTP_PASSWORD }}" "${{ secrets.FTP_SERVER }}" << 'EOF'
+          set ftp:ssl-allow no
+          set net:timeout 20
+          set net:max-retries 3
+          rm -r -f /htdocs/assets
+          mkdir -p /htdocs/assets
+          quit
+          EOF
+
       - name: Deploy React App
         if: steps.changes.outputs.app == 'true' || github.event_name == 'workflow_dispatch'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
