@@ -11,7 +11,7 @@ import { createTaskAsync, updateTaskAsync, deleteTaskAsync } from '../actions/ta
 import { setError } from '../actions/errorActions';
 import { showDialog } from '../actions/dialogActions';
 import { LockedDate } from './LockedDate';
-import { Circle, CircleCheck, Loader2, Trash2 } from 'lucide-react';
+import { Circle, CircleCheck, Trash2 } from 'lucide-react';
 import { type Task } from '../types';
 import '../index.css';
 import '../common.css';
@@ -21,7 +21,7 @@ import './GlobalBlockingOverlay.css';
 import { UiMessages } from '../constants/uiMessages';
 import { hideGlobalOverlay, showGlobalOverlay } from '../actions/uiActions';
 import { BtnSave } from './common/BtnSave';
-import { BtnYes } from './common/BtnYes';
+
 
 interface TaskCommandBarProps {
   isOpen: boolean;

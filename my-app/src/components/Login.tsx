@@ -135,6 +135,7 @@ export const Login = () => {
           <BtnYes
             ref={submitBtnRef}
             type="submit"
+            isLoading={isLoading}
             className="login-button"
             disabled={isLoading}
           >

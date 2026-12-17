@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Plus } from 'lucide-react';
 import { ColorPicker } from './ColorPicker';
 import { PRESET_COLORS } from '../constants/colors';
 import { BtnNo } from './common/BtnNo';
