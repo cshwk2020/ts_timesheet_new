@@ -37,7 +37,7 @@
   justify-content: center;
   gap: 8px;
 }
-
+/*
 .mini-spinner {
   width: 16px;
   height: 16px;
@@ -46,6 +46,7 @@
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
+*/
 
 @keyframes spin {
   to { transform: rotate(360deg); }

@@ -217,6 +217,11 @@
   min-width: 0;
 }
 
+.task-submit-btn {
+  grid-area: submit;
+}
+
+/*
 .submit-btn {
   grid-area: submit;
   appearance: none;
@@ -247,12 +252,13 @@
 }
 
 .submit-btn:disabled {
-  background-color: var(--surface-inset, #f3efe9);
+  background-color: white;
   color: var(--ink-muted, #8c7e73);
   border: 1px solid var(--line-subtle, #d6ccc2);
   box-shadow: none;
   cursor: not-allowed;
 }
+*/
 
 .delete-icon-btn {
   grid-area: delete;

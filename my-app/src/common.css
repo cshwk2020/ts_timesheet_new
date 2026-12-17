@@ -1,4 +1,17 @@
 
+.util-vertical-center {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.util-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
 .util-row-wrapper {
   display: flex;
   flex-direction: row;
@@ -9,4 +22,29 @@
 .util-row_item-rightmost {
     display: flex;
     justify-content: flex-end;
+}
+
+.nav-spinner-icon {
+  color: var(--accent);
+  animation: navSpin 0.8s linear infinite;
+  /* Ensure smooth rotation around the center */
+  transform-origin: center; 
+}
+
+.btn-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.mini-spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--line-subtle);
+  border-top-color: var(--accent);
+  border-radius: var(--radius-pill);
+  animation: cellSpin var(--dur-spin) linear infinite;
+
+  border:10px solid white;
 }

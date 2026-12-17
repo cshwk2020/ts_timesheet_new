@@ -1,0 +1,44 @@
+.btn-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background-color: var(--accent, #432613);
+  color: #ffffff;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 500;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+
+.btn-save:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-save:hover {
+background-color: var(--accent, #432613);
+  color: #ffffff;
+  border-color: white;
+}
+
+.btn-save:disabled {
+  background-color: var(--surface-disabled);
+  color: var(--ink-muted, #8c7e73);
+  border: 1px solid var(--line-subtle, #d6ccc2);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .btn-save {
+    padding: 8px 12px;
+  }
+}
+ 

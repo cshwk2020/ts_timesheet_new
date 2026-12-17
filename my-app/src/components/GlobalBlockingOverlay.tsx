@@ -2,6 +2,7 @@ import { useSelector } from 'react-redux';
 import type { RootState } from '../reducers';
 import { BlockingOverlay } from './BlockingOverlay';
 import './GlobalBlockingOverlay.css';
+import '../common.css';
 import { mapLoadingContextToMessage } from '../constants/uiMessages';
 
 export const GlobalBlockingOverlay = () => {

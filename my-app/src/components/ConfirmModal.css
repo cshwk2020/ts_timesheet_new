@@ -34,8 +34,6 @@
   animation: confirmPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-
-
 .confirm-modal-icon {
   width: 96px;
   height: 96px;
@@ -69,7 +67,6 @@
 }
 
 .coffee-cup-img {
- 
   width: 90px;
   height: 78px;
   object-fit: contain;
@@ -152,7 +149,6 @@
 }
 
 @media (max-width: 240px) {
-
   .confirm-modal-actions {
     flex-direction: column;
   }
@@ -161,57 +157,6 @@
 .confirm-modal-actions > * {
   flex: 1 1 0;
   min-width: 0;
-}
-
-.confirm-modal-btn {
-  width: 100%;
-  padding: 11px 14px;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 0.94rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    transform 0.1s ease,
-    opacity 0.15s ease;
-  box-sizing: border-box;
-}
-
-.confirm-modal-btn:active {
-  transform: scale(0.98);
-}
-
-.confirm-modal-btn--no {
-  background-color: #f8f5f1;
-  color: #3b2110;
-  border: 1px solid #d6ccc2;
-}
-
-.confirm-modal-btn--no:hover {
-  background-color: #efe9e1;
-  
-}
-
-.confirm-modal-btn--yes {
-  background-color: var(--accent, #432613);
-  color: #ffffff;
-  border: 1px solid transparent;
-}
-
-.confirm-modal-btn--yes:hover {
-  border: 1px solid white;
-}
-
-.confirm-modal-btn--yes-danger {
-  background-color: #9a3412;
-  color: #ffffff;
-  border: 1px solid transparent;
-}
-
-.confirm-modal-btn--yes-danger:hover {
-  background-color: #7c2d12;
 }
 
 @keyframes confirmFadeIn {
@@ -232,4 +177,10 @@
     opacity: 1;
     transform: scale(1) translateY(0);
   }
+}
+
+
+.confirm-modal-actions > button {
+  flex: 1 1 0;
+  width: 100%;
 }

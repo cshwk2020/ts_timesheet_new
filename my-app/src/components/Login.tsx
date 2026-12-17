@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Coffee, User, Lock } from 'lucide-react';
 import type { RootState } from '../reducers'; // Ensure this path is correct
 import { loginAsync } from '../actions/authThunks';
+import { BtnYes } from './common/BtnYes';
 import './Login.css';
 
 import espressoCupImg from '../assets/espresso-cup.png';
@@ -131,14 +132,14 @@ export const Login = () => {
             </div>
           </div>
 
-          <button
+          <BtnYes
             ref={submitBtnRef}
             type="submit"
             className="login-button"
             disabled={isLoading}
           >
             {isLoading ? 'Signing in...' : 'Sign In'}
-          </button>
+          </BtnYes>
         </form>
       </div>
     </div>

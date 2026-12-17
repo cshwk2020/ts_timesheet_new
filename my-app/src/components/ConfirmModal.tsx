@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react';
 import { HelpCircle } from 'lucide-react';
+import { BtnNo } from './common/BtnNo';
+import { BtnYes } from './common/BtnYes';
 import './ConfirmModal.css';
 import loadingCoffeeCupImg from '../assets/loading-coffee-cup.png';
 
@@ -109,23 +111,9 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
         </p>
 
         <div className="confirm-modal-actions">
-          <button
-            type="button"
-            className="confirm-modal-btn confirm-modal-btn--no"
-            onClick={() => onDecision('no')}
-          >
-            {noLabel}
-          </button>
+          <BtnNo onClick={() => onDecision('no')}>{noLabel}</BtnNo>
 
-          <button
-            type="button"
-            className={`confirm-modal-btn ${
-               'confirm-modal-btn--yes'
-            }`}
-            onClick={() => onDecision('yes')}
-          >
-            {yesLabel}
-          </button>
+          <BtnYes onClick={() => onDecision('yes')} isLoading={false}>{yesLabel}</BtnYes>
         </div>
       </div>
     </div>

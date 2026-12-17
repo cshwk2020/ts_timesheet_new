@@ -8,6 +8,7 @@ import { useDispatch } from 'react-redux';
 import { toggleTaskAsync } from '../actions/taskThunks';
 import { setError } from '../actions/errorActions';
 import './CalendarCell.css';
+import '../common.css';
 
 interface CalendarCellProps {
   calendarMode: CalendarAllMode;

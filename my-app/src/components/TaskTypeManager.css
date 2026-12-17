@@ -308,7 +308,7 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-
+/*
 .mini-spinner {
   width: 16px;
   height: 16px;
@@ -317,7 +317,7 @@
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
-
+*/
 .is-type-manager-modal-disabled {
   opacity: 0.6;
   pointer-events: none;

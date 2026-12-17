@@ -78,7 +78,7 @@ export const CalendarNavigator: React.FC = () => {
 
   let displayText = '';
   if (viewMode === 'day') {
-    displayText = currentDate.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    displayText = currentDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
   } else if (viewMode === 'week') {
     const start = new Date(currentDate);
     start.setDate(start.getDate() - start.getDay());
@@ -86,7 +86,7 @@ export const CalendarNavigator: React.FC = () => {
     end.setDate(end.getDate() + 6);
     displayText = `${start.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} - ${end.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
   } else if (viewMode === 'month') {
-    displayText = currentDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    displayText = currentDate.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
   } else if (viewMode === 'year') {
     displayText = currentDate.getFullYear().toString();
   }

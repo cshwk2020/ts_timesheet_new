@@ -11,14 +11,17 @@ import { createTaskAsync, updateTaskAsync, deleteTaskAsync } from '../actions/ta
 import { setError } from '../actions/errorActions';
 import { showDialog } from '../actions/dialogActions';
 import { LockedDate } from './LockedDate';
-import { Circle, CircleCheck, Trash2 } from 'lucide-react';
+import { Circle, CircleCheck, Loader2, Trash2 } from 'lucide-react';
 import { type Task } from '../types';
+import '../index.css';
 import '../common.css';
 import './LockedDate.css';
 import './TaskCommandBar.css';
 import './GlobalBlockingOverlay.css';
 import { UiMessages } from '../constants/uiMessages';
 import { hideGlobalOverlay, showGlobalOverlay } from '../actions/uiActions';
+import { BtnSave } from './common/BtnSave';
+import { BtnYes } from './common/BtnYes';
 
 interface TaskCommandBarProps {
   isOpen: boolean;
@@ -310,21 +313,54 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
                 </div>
               </div>
 
+
+{/* 
+              <BtnYes
+                isLoading={isSaving}
+                className='util-flex-btn-full-width task-submit-btn'
+                type="submit"
+                disabled={!details.trim() || !typeId || isSaving}
+              >
+                  {editingTask ? (
+                    'Update'
+                  ) : (
+                    'Save'
+                  )}
+              </BtnYes>
+
+*/}
+
+        
+              <BtnSave
+                className='util-flex-btn-full-width task-submit-btn'
+                type="submit"
+                isSaving={isSaving}
+                disabled={!details.trim() || !typeId || isSaving}
+              >
+                  {editingTask ? (
+                  'Update'
+                  ) : (
+                    'Save'
+                  )}
+              </BtnSave>
+            
+
+{/*
               <button
                 type="submit"
                 className="submit-btn"
                 disabled={!details.trim() || !typeId || isSaving}
               >
-                {isSaving ? (
-                  <span className="btn-loading">
-                    <div className="mini-spinner" /> Saving...
-                  </span>
+                {isSaving ? (<p> 
+                  <Loader2 size={16} className="nav-spinner-icon" />  Saving...
+                  </p>
                 ) : editingTask ? (
                   'Update'
                 ) : (
                   'Save'
                 )}
               </button>
+*/}
             </div>
 
             {editingTask && (

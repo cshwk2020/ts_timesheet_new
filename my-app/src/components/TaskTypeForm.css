@@ -1,5 +1,3 @@
-
-
 .task-type-form {
   display: flex;
   flex-direction: column;
@@ -26,18 +24,13 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-}
-
-.task-type-action-buttons {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
+  width: 100%;
 }
 
 .task-type-input {
-  flex: 1 1 140px;
+  flex: 1 1 auto;
   min-width: 0;
+  width: auto;
   padding: 8px 12px;
   border: 1px solid #432613;
   border-radius: 4px;
@@ -50,47 +43,21 @@
   outline: none;
 }
 
- 
-
-.btn-cancel {
-  padding: 8px 16px;
-  background-color: #f8f5f1;
-  color: #3b2110;
-  border: 1px solid #d6ccc2;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: 500;
-  flex-shrink: 0;
-}
-
-.btn-cancel:hover {
-  background-color: #efe9e1;
-}
-
-.btn-primary {
-  display: flex;
+.task-type-action-buttons {
+  display: inline-flex;
+  flex-direction: row;
   align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  background-color: var(--accent, #432613);
-  color: #ffffff;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: 500;
-  flex-shrink: 0;
+  gap: 8px;
+  flex: 0 0 auto;
+  width: fit-content;
 }
 
-.btn-primary:hover {
-  border: 1px solid white;
+.task-type-action-buttons > button {
+  width: auto !important;
+  min-width: fit-content;
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
-
-.btn-primary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-
 
 @media (max-width: 480px) {
   .task-type-form-actions {
@@ -102,17 +69,11 @@
   }
 
   .task-type-action-buttons {
-    width: 100%;
+    width: auto;
+    margin-left: auto;
     justify-content: flex-end;
   }
-
-  .btn-cancel,
-  .btn-primary {
-    padding: 8px 12px;
-  }
 }
-
-
 
 @keyframes slideUp {
   from { opacity: 0; transform: translateY(10px); }

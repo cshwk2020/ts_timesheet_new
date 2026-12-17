@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { ColorPicker } from './ColorPicker';
 import { PRESET_COLORS } from '../constants/colors';
+import { BtnNo } from './common/BtnNo';
+import { BtnSave } from './common/BtnSave';
 import './TaskTypeForm.css';
 
 interface Props {
@@ -59,13 +61,21 @@ export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving 
           autoFocus
           className="task-type-input"
         />
+
+
+     
+
         <div className="task-type-action-buttons">
-          <button type="button" onClick={onCancel} disabled={isSaving} className="btn-cancel">
+          <BtnNo onClick={onCancel} disabled={isSaving}>
             Cancel
-          </button>
-          <button type="submit" className="btn-primary" disabled={isSaving || !name.trim()}>
-            {isSaving ? 'Saving...' : <><Plus size={16} /> Add</>}
-          </button>
+          </BtnNo>
+          <BtnSave
+            type="submit"
+            isSaving={isSaving}
+            disabled={!name.trim()}
+          >
+            Add
+          </BtnSave>
         </div>
       </div>
     </form>

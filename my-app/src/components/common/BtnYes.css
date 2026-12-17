@@ -1,0 +1,32 @@
+
+.confirm-modal-btn.confirm-modal-btn--yes {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 600;
+  background-color: var(--accent, #432613);
+  color: #ffffff;
+  border: 1px solid transparent;
+  cursor: pointer;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+
+.confirm-modal-btn.confirm-modal-btn--yes:active {
+  transform: scale(0.98);
+  border: 1px solid white;
+}
+
+.confirm-modal-btn.confirm-modal-btn--yes:hover {
+  background-color: var(--accent, #432613);
+  color: #ffffff;
+  border-color: white;
+}
+
+.confirm-modal-btn.confirm-modal-btn--yes:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

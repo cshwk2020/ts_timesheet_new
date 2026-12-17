@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { ColorPicker } from './ColorPicker';
 import { PRESET_COLORS } from '../constants/colors';
+import { BtnNo } from './common/BtnNo';
+import { BtnSave } from './common/BtnSave';
 import type { TaskType } from '../types';
 import './TaskTypeForm.css';
 
@@ -66,13 +68,18 @@ export const TaskTypeEditForm: React.FC<Props> = ({ initialData, onSubmit, onCan
           autoFocus
           className="task-type-input"
         />
+
         <div className="task-type-action-buttons">
-          <button type="button" onClick={onCancel} disabled={isSaving} className="btn-cancel">
+          <BtnNo onClick={onCancel} disabled={isSaving}>
             Cancel
-          </button>
-          <button type="submit" className="btn-primary" disabled={isSaving || !name.trim()}>
-            {isSaving ? 'Saving...' : <><Check size={16} /> Save</>}
-          </button>
+          </BtnNo>
+          <BtnSave
+            type="submit"
+            isSaving={isSaving}
+            disabled={!name.trim()}
+          >
+            Save
+          </BtnSave>
         </div>
       </div>
     </form>
