@@ -4,8 +4,7 @@
   padding: 11px 14px;
   border-radius: var(--space-2);
   font-family: inherit;
-
-  font-weight: 500;
+  font-size: 0.94rem;
   flex-shrink: 0;
   background-color: #f8f5f1;
   color: #3b2110;
