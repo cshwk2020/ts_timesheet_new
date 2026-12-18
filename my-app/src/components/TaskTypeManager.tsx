@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { flushSync } from 'react-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { type RootState } from '../reducers';
 import { toggleTaskTypeManager } from '../actions/calendarActions';
@@ -9,7 +8,7 @@ import './TaskTypeManager.css';
 import { setError } from '../actions/errorActions';
 import { ErrorMessages } from '../constants/errorMessages';
 import { getErrorMessage } from '../utils/errorHandler';
-   
+
 import { showGlobalOverlay, hideGlobalOverlay } from '../actions/uiActions';
 import { UiMessages } from '../constants/uiMessages';
 
@@ -36,25 +35,14 @@ export const TaskTypeManager: React.FC = () => {
     }
   }, [isOpen, taskTypes.length]);
 
-  const focusTaskTypeInput = () => {
-    const input = document.querySelector<HTMLInputElement>('.task-type-input');
-    input?.focus();
-  };
-
   const handleOpenAdd = () => {
-    flushSync(() => {
-      setEditingType(null);
-      setMode('add');
-    });
-    focusTaskTypeInput();
+    setEditingType(null);
+    setMode('add');
   };
 
   const handleOpenEdit = (type: TaskType) => {
-    flushSync(() => {
-      setEditingType(type);
-      setMode('edit');
-    });
-    focusTaskTypeInput();
+    setEditingType(type);
+    setMode('edit');
   };
 
   const handleCancel = () => {
@@ -98,7 +86,7 @@ export const TaskTypeManager: React.FC = () => {
 
   const handleToggleVisibility = async (type: TaskType) => {
     if (savingRowId === type.id) return;
-    setSavingRowId(type.id); // fixed typo
+    setSavingRowId(type.id);
     setErrorRowId(null);
 
     try {

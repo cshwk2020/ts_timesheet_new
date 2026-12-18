@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ColorPicker } from './ColorPicker';
 import { PRESET_COLORS } from '../constants/colors';
 import { BtnNo } from './common/BtnNo';
@@ -15,6 +15,13 @@ export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving 
   const [name, setName] = useState('');
   const [color, setColor] = useState(PRESET_COLORS[0]);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const frameId = requestAnimationFrame(() => {
+      inputRef.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,10 +46,9 @@ export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving 
           value={name}
           onChange={(e) => setName(e.target.value)}
           disabled={isSaving}
-          autoFocus
           className="task-type-input"
         />
- 
+
         <div className="task-type-action-buttons">
           <BtnNo onClick={onCancel} disabled={isSaving}>
             Cancel
