@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ColorPicker } from './ColorPicker';
 import { PRESET_COLORS } from '../constants/colors';
 import { BtnNo } from './common/BtnNo';
@@ -15,36 +15,6 @@ export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving 
   const [name, setName] = useState('');
   const [color, setColor] = useState(PRESET_COLORS[0]);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const bottomRowRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const focusInput = () => {
-      if (cancelled) return;
-      const el = inputRef.current;
-      if (!el || el.disabled || el.readOnly) return;
-
-      el.focus({ preventScroll: true });
-      try {
-        const len = el.value.length;
-        el.setSelectionRange(len, len);
-      } catch {
-        // Ignore if input type does not support selection ranges
-      }
-    };
-
-    const rafId = window.requestAnimationFrame(focusInput);
-    const shortTimerId = window.setTimeout(focusInput, 80);
-    const settleTimerId = window.setTimeout(focusInput, 220);
-
-    return () => {
-      cancelled = true;
-      window.cancelAnimationFrame(rafId);
-      window.clearTimeout(shortTimerId);
-      window.clearTimeout(settleTimerId);
-    };
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,7 +30,7 @@ export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving 
 
       <ColorPicker selectedColor={color} onChange={setColor} />
 
-      <div ref={bottomRowRef} className="task-type-form-actions">
+      <div className="task-type-form-actions">
         <input
           ref={inputRef}
           type="text"

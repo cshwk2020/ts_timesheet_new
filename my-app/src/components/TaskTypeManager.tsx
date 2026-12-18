@@ -1,5 +1,6 @@
  
 import React, { useState, useEffect } from 'react';
+import { flushSync } from 'react-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { type RootState } from '../reducers';
 import { toggleTaskTypeManager } from '../actions/calendarActions';
@@ -36,7 +37,19 @@ export const TaskTypeManager: React.FC = () => {
     }
   }, [isOpen, taskTypes.length]);
 
-  const handleOpenAdd = () => { setEditingType(null); setMode('add'); };
+  
+  const handleOpenAdd = () => {
+    flushSync(() => {
+      setEditingType(null);
+      setMode('add');
+    });
+    // Focus synchronously while still inside the user's tap gesture
+    const input = document.querySelector<HTMLInputElement>('.task-type-input');
+    input?.focus();
+  };
+
+
+
   const handleOpenEdit = (type: TaskType) => { setEditingType(type); setMode('edit'); };
   const handleCancel = () => { setMode('list'); setEditingType(null); };
 
