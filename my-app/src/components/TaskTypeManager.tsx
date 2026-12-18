@@ -17,7 +17,6 @@ import { TaskTypeEditForm } from './TaskTypeEditForm';
 import type { TaskType } from '../types';
 import '../common.css';
 
-
 export const TaskTypeManager: React.FC = () => {
   const dispatch = useDispatch();
   const isOpen = useSelector((state: RootState) => state.calendar.isTaskTypeManagerOpen);

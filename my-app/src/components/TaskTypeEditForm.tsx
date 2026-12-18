@@ -12,7 +12,7 @@ interface Props {
   onCancel: () => void;
   isSaving: boolean;
 }
- 
+
 export const TaskTypeEditForm: React.FC<Props> = ({
   initialData,
   onSubmit,
@@ -22,7 +22,6 @@ export const TaskTypeEditForm: React.FC<Props> = ({
   const [name, setName] = useState(initialData.name);
   const [color, setColor] = useState(initialData.color || PRESET_COLORS[0]);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const bottomRowRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setName(initialData.name);
@@ -30,24 +29,14 @@ export const TaskTypeEditForm: React.FC<Props> = ({
   }, [initialData]);
 
   useEffect(() => {
-    let cancelled = false;
-
-    const focusInput = () => {
-      if (cancelled) return;
+    const frameId = window.requestAnimationFrame(() => {
       const el = inputRef.current;
       if (!el || el.disabled) return;
       el.focus({ preventScroll: true });
-    };
-
-    const rafId = window.requestAnimationFrame(focusInput);
-    const shortTimerId = window.setTimeout(focusInput, 80);
-    const settleTimerId = window.setTimeout(focusInput, 220);
+    });
 
     return () => {
-      cancelled = true;
-      window.cancelAnimationFrame(rafId);
-      window.clearTimeout(shortTimerId);
-      window.clearTimeout(settleTimerId);
+      window.cancelAnimationFrame(frameId);
     };
   }, [initialData.id]);
 
@@ -65,15 +54,15 @@ export const TaskTypeEditForm: React.FC<Props> = ({
 
       <ColorPicker selectedColor={color} onChange={setColor} />
 
-      <div ref={bottomRowRef} className="task-type-form-actions">
+      <div className="task-type-form-actions">
         <input
           ref={inputRef}
           type="text"
+          inputMode="text"
           placeholder="Task type name..."
           value={name}
           onChange={(e) => setName(e.target.value)}
           disabled={isSaving}
-          autoFocus
           className="task-type-input"
         />
 
