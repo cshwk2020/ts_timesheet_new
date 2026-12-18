@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { type RootState } from '../reducers';
 import { setCurrentDate } from '../actions/calendarActions';
@@ -8,14 +8,26 @@ import { getDateRange } from '../utils/dateUtils';
 import { Calendar, Loader2 } from 'lucide-react';
 import './CalendarNavigator.css';
 
+const detectIosWebKit = (): boolean => {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  const isTouchMac = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  return /iPad|iPhone|iPod/.test(ua) || isTouchMac;
+};
+
 export const CalendarNavigator: React.FC = () => {
   const dispatch = useDispatch();
   const currentDateStr = useSelector((state: RootState) => state.calendar.currentDate);
   const viewMode = useSelector((state: RootState) => state.calendar.viewMode);
   const isFetching = useSelector((state: RootState) => state.calendar.isFetching);
 
+  const [isIosWebKit, setIsIosWebKit] = useState<boolean>(detectIosWebKit);
   const currentDate = new Date(currentDateStr);
   const dateInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setIsIosWebKit(detectIosWebKit());
+  }, []);
 
   const toLocalDateStr = (d: Date) => {
     const y = d.getFullYear();
@@ -90,17 +102,17 @@ export const CalendarNavigator: React.FC = () => {
   };
 
   const openDatePicker = () => {
+    if (isIosWebKit) return;
+
     const input = dateInputRef.current;
     if (!input) return;
 
-    // On touch/iPadOS Safari, leave the native gesture path intact; on desktop
-    // Chromium, showPicker() opens the popup reliably from either text or icon.
     if (viewMode !== 'year' && typeof input.showPicker === 'function') {
       try {
         input.showPicker();
         return;
       } catch {
-        // Fall through to focus/click for WebKit / Safari
+        // Fall through to focus/click for Chromium fallbacks
       }
     }
 
@@ -128,17 +140,21 @@ export const CalendarNavigator: React.FC = () => {
     displayText = currentDate.getFullYear().toString();
   }
 
+  const inputValue =
+    viewMode === 'year' ? currentDate.getFullYear() : toLocalDateStr(currentDate);
+
   return (
     <div className="calendar-header-nav">
       <div className="nav-left-group">
-        <button className="nav-btn" onClick={() => handleNavigate('prev')}>‹</button>
+        <button type="button" className="nav-btn" onClick={() => handleNavigate('prev')}>‹</button>
 
-        <div className="nav-date-display">
+        <div className={`nav-date-display${isIosWebKit ? ' is-ios-picker' : ''}`}>
           <button
             type="button"
             className="date-jump-pill"
             title="Jump to date"
             aria-label="Jump to date"
+            tabIndex={isIosWebKit ? -1 : 0}
             onClick={openDatePicker}
           >
             <span className="header-plain-text">{displayText}</span>
@@ -152,23 +168,20 @@ export const CalendarNavigator: React.FC = () => {
           <input
             ref={dateInputRef}
             type={viewMode === 'year' ? 'number' : 'date'}
-            value={
-              viewMode === 'year'
-                ? currentDate.getFullYear()
-                : toLocalDateStr(currentDate)
-            }
+            value={inputValue}
             onChange={handleDateJump}
             className="hidden-date-input"
-            tabIndex={-1}
-            aria-hidden="true"
+            tabIndex={isIosWebKit ? 0 : -1}
+            aria-label="Jump to date"
+            aria-hidden={!isIosWebKit}
           />
         </div>
 
-        <button className="nav-btn" onClick={() => handleNavigate('next')}>›</button>
+        <button type="button" className="nav-btn" onClick={() => handleNavigate('next')}>›</button>
       </div>
 
       <div className="nav-right-group">
-        <button className="today-btn" onClick={handleToday}>
+        <button type="button" className="today-btn" onClick={handleToday}>
           Today
         </button>
       </div>

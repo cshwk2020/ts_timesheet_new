@@ -117,7 +117,7 @@
   opacity: 1;
 }
 
-/* Backing native input parked without intercepting pill hits */
+/* Default (Android / Desktop): parked without intercepting pill hits */
 .hidden-date-input {
   position: absolute;
   inset: 0;
@@ -139,6 +139,27 @@
   z-index: 1;
   /* Prevent iOS from showing zoom on focus */
   font-size: 16px;
+}
+
+/* iPadOS / iOS WebKit: direct-hit native input over the pill */
+.nav-date-display.is-ios-picker .date-jump-pill {
+  pointer-events: none;
+}
+
+.nav-date-display.is-ios-picker .hidden-date-input {
+  inset: 0;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.02;
+  pointer-events: auto;
+  z-index: 3;
+  cursor: pointer;
+  touch-action: manipulation;
+  transform: none !important;
 }
 
 /* =========================================
