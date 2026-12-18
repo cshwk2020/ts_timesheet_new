@@ -1,7 +1,12 @@
 name: Sync Changed Files to InfinityFree
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      prune_old_assets:
+        description: 'Delete stale files in /htdocs/assets/ before React deploy'
+        type: boolean
+        default: true
   push:
     branches:
       - main
@@ -42,17 +47,21 @@ jobs:
         run: |
           npm ci
           npm run build
+          test -f dist/index.html
+          ls -la dist/assets/
+          test -n "$(ls -A dist/assets/)"
 
-      - name: Clear old /htdocs/assets/ folder
-        if: steps.changes.outputs.app == 'true' || github.event_name == 'workflow_dispatch'
+      - name: Prune /htdocs/assets/* before React deploy
+        if: (steps.changes.outputs.app == 'true' || github.event_name == 'workflow_dispatch') && (github.event_name != 'workflow_dispatch' || inputs.prune_old_assets == true)
+        continue-on-error: true
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp
           lftp -u "${{ secrets.FTP_USERNAME }}","${{ secrets.FTP_PASSWORD }}" "${{ secrets.FTP_SERVER }}" << 'EOF'
           set ftp:ssl-allow no
           set net:timeout 20
           set net:max-retries 3
-          rm -r -f /htdocs/assets
-          mkdir -p /htdocs/assets
+          set cmd:fail-exit false
+          cd /htdocs/assets && mrm -f *
           quit
           EOF
 
@@ -67,6 +76,18 @@ jobs:
           server-dir: /htdocs/
           state-name: .ftp-deploy-app.json
           log-level: minimal
+          exclude: |
+            **/.git*
+            **/.git/**
+            **/app/**
+            **/routes/**
+            **/config/**
+            **/database/**
+            **/vendor/**
+            **/.env*
+            **/*.sqlite
+            **/storage/**
+            **/bootstrap/**
 
       # ==========================================
       # LARAVEL DEPLOYMENT
