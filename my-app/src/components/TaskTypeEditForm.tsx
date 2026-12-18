@@ -22,6 +22,7 @@ export const TaskTypeEditForm: React.FC<Props> = ({
   const [name, setName] = useState(initialData.name);
   const [color, setColor] = useState(initialData.color || PRESET_COLORS[0]);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const scrollTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     setName(initialData.name);
@@ -37,8 +38,20 @@ export const TaskTypeEditForm: React.FC<Props> = ({
 
     return () => {
       window.cancelAnimationFrame(frameId);
+      if (scrollTimerRef.current !== null) {
+        window.clearTimeout(scrollTimerRef.current);
+      }
     };
   }, [initialData.id]);
+
+  const handleInputFocus = () => {
+    if (scrollTimerRef.current !== null) {
+      window.clearTimeout(scrollTimerRef.current);
+    }
+    scrollTimerRef.current = window.setTimeout(() => {
+      inputRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, 250);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,6 +75,7 @@ export const TaskTypeEditForm: React.FC<Props> = ({
           placeholder="Task type name..."
           value={name}
           onChange={(e) => setName(e.target.value)}
+          onFocus={handleInputFocus}
           disabled={isSaving}
           className="task-type-input"
         />
