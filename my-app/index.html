@@ -1,28 +1,27 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta 
-      charset="UTF-8" 
-      name="viewport" 
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" 
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
-
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.png" />
     <title>my-app</title>
-    
-    
-<script>
-  (function () {
-    const saved = localStorage.getItem("theme");
-    const theme = saved || "default";
-    const root = document.documentElement;
 
-    root.classList.toggle("theme-warm", theme === "warm");
-    root.classList.toggle("theme-dark", theme === "dark");
-  })();
-</script>
-
+    <script>
+      (function () {
+        try {
+          const saved = localStorage.getItem("theme");
+          const theme = saved || "default";
+          const root = document.documentElement;
+          root.classList.toggle("theme-warm", theme === "warm");
+          root.classList.toggle("theme-dark", theme === "dark");
+        } catch (e) {
+          // Ignore storage errors during restricted/challenge loads
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
