@@ -17,6 +17,13 @@ export const CalendarNavigator: React.FC = () => {
   const currentDate = new Date(currentDateStr);
   const dateInputRef = useRef<HTMLInputElement>(null);
 
+  const toLocalDateStr = (d: Date) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
   const updateDateAndFetch = (newDate: Date) => {
     dispatch(setCurrentDate(newDate));
     
@@ -53,27 +60,36 @@ export const CalendarNavigator: React.FC = () => {
     updateDateAndFetch(d);
   };
 
-  // 👈 Added "Today" logic to snap to the start of the current period
   const handleToday = () => {
     const today = new Date();
     let targetDate = new Date(today);
 
     if (viewMode === 'week') {
-      targetDate.setDate(today.getDate() - today.getDay()); // Sunday of current week
+      targetDate.setDate(today.getDate() - today.getDay());
     } else if (viewMode === 'month') {
-      targetDate.setDate(1); // 1st of current month
+      targetDate.setDate(1);
     } else if (viewMode === 'year') {
-      targetDate.setMonth(0, 1); // Jan 1st of current year
+      targetDate.setMonth(0, 1);
     }
-    // For 'day', it stays as today
 
     updateDateAndFetch(targetDate);
   };
 
   const handleDateJump = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.value) return;
+    
+    if (viewMode === 'year') {
+      const y = parseInt(e.target.value, 10);
+      if (!isNaN(y)) {
+        updateDateAndFetch(new Date(y, currentDate.getMonth(), currentDate.getDate()));
+      }
+      return;
+    }
+
     const newDate = new Date(`${e.target.value}T12:00:00`);
-    updateDateAndFetch(newDate);
+    if (!isNaN(newDate.getTime())) {
+      updateDateAndFetch(newDate);
+    }
   };
 
   let displayText = '';
@@ -91,41 +107,45 @@ export const CalendarNavigator: React.FC = () => {
     displayText = currentDate.getFullYear().toString();
   }
 
-  const openDatePicker = () => {
-    if (dateInputRef.current) {
-      try {
-        dateInputRef.current.showPicker();
-      } catch (err) {
-        dateInputRef.current.focus();
-      }
-    }
-  };
-
   return (
     <div className="calendar-header-nav">
-      {/* 👈 LHS: Arrows + Date */}
       <div className="nav-left-group">
         <button className="nav-btn" onClick={() => handleNavigate('prev')}>‹</button>
         
         <div className="nav-date-display">
-          <button className="date-jump-pill" onClick={openDatePicker} title="Jump to date">
+          {/* Visual button; pointer-events: none in CSS so the input overlay receives the tap */}
+          <button
+            type="button"
+            className="date-jump-pill"
+            title="Jump to date"
+            tabIndex={-1}
+          >
             <span className="header-plain-text">{displayText}</span>
-            {isFetching ? <Loader2 size={16} className="nav-spinner-icon" /> : <Calendar size={16} className="jump-icon" />}
+            {isFetching ? (
+              <Loader2 size={16} className="nav-spinner-icon" />
+            ) : (
+              <Calendar size={16} className="jump-icon" />
+            )}
           </button>
 
-          <input 
+          {/* Invisible native input covering the pill (iOS friendly) */}
+          <input
             ref={dateInputRef}
-            type={viewMode === 'year' ? "number" : "date"}
-            value={viewMode === 'year' ? currentDate.getFullYear() : currentDate.toISOString().split('T')[0]}
+            type={viewMode === 'year' ? 'number' : 'date'}
+            value={
+              viewMode === 'year'
+                ? currentDate.getFullYear()
+                : toLocalDateStr(currentDate)
+            }
             onChange={handleDateJump}
             className="hidden-date-input"
+            aria-label="Jump to date"
           />
         </div>
 
         <button className="nav-btn" onClick={() => handleNavigate('next')}>›</button>
       </div>
 
-      {/* 👈 RHS: Today Button */}
       <div className="nav-right-group">
         <button className="today-btn" onClick={handleToday}>
           Today

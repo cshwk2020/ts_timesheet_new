@@ -1,3 +1,36 @@
+/* ==========================================================================
+   Calendar Nav Header — Standardized Layout & iOS Date Picker Fix
+   ========================================================================== */
+.calendar-header-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--line-subtle);
+  border-bottom: 1px solid var(--line-subtle);
+  background: var(--surface-card);
+  position: sticky;
+  top: var(--header-height);
+  z-index: 9;
+  padding: var(--space-2) var(--space-4);
+  min-height: var(--nav-height);
+  margin-bottom: var(--space-4);
+}
+
+@media (max-width: 480px) {
+  .calendar-header-nav {
+    max-width: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-around;
+    gap: var(--space-2);
+  }
+
+  .calendar-header-nav > * {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
 /* =========================================
    LEFT SIDE (Arrows + Date)
    ========================================= */
@@ -5,8 +38,6 @@
   display: flex;
   align-items: center;
   gap: 12px;
-
-
 }
 
 .nav-btn {
@@ -28,6 +59,77 @@
 
 .nav-btn:hover {
   background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* =========================================
+   DATE DISPLAY + iOS OVERLAY INPUT
+   ========================================= */
+.nav-date-display {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  height: 100%;
+}
+
+.date-jump-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: transparent;
+  border: 1px solid transparent;
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all var(--dur-base) var(--ease-out);
+  white-space: nowrap;
+  /* Let the overlaid date input receive the tap on iOS */
+  pointer-events: none;
+}
+
+.nav-date-display:hover .date-jump-pill {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+}
+
+.header-plain-text {
+  font-weight: 600;
+  color: var(--ink-heading);
+  font-size: var(--fs-md);
+}
+
+.jump-icon {
+  color: var(--ink-secondary);
+  opacity: 0.7;
+  transition: all var(--dur-base) var(--ease-out);
+}
+
+.date-jump-pill:hover .jump-icon {
+  color: var(--accent);
+  opacity: 1;
+}
+
+/* 👈 Invisible native date input covering the pill (works on iOS Safari) */
+.hidden-date-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  border: none;
+  z-index: 2;
+  /* Prevent iOS from showing zoom on focus */
+  font-size: 16px;
 }
 
 /* =========================================
@@ -37,18 +139,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
- 
 }
 
 .today-btn {
+  appearance: none;
   background: transparent;
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 6px 16px;
- 
   color: var(--ink-heading);
   font-size: var(--fs-md);
-
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
@@ -57,4 +157,18 @@
   background: var(--accent-bg);
   border-color: var(--accent);
   color: var(--accent);
+}
+
+/* =========================================
+   SPINNER ICON
+   ========================================= */
+.nav-spinner-icon {
+  color: var(--accent);
+  animation: navSpin 0.8s linear infinite;
+  transform-origin: center;
+}
+
+@keyframes navSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
