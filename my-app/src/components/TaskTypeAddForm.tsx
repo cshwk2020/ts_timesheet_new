@@ -4,7 +4,7 @@ import { PRESET_COLORS } from '../constants/colors';
 import { BtnNo } from './common/BtnNo';
 import { BtnSave } from './common/BtnSave';
 import './TaskTypeForm.css';
-  
+
 interface Props {
   onSubmit: (name: string, color: string) => Promise<void>;
   onCancel: () => void;
@@ -25,7 +25,7 @@ export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving 
   return (
     <form className="task-type-form" onSubmit={handleSubmit}>
       <div className="task-type-form-header">
-        <h3>Add New Task Type v2</h3>
+        <h3>Add New Task Type v3</h3>
       </div>
 
       <ColorPicker selectedColor={color} onChange={setColor} />

@@ -1,4 +1,3 @@
- 
 import React, { useState, useEffect } from 'react';
 import { flushSync } from 'react-dom';
 import { useSelector, useDispatch } from 'react-redux';
@@ -37,20 +36,31 @@ export const TaskTypeManager: React.FC = () => {
     }
   }, [isOpen, taskTypes.length]);
 
-  
+  const focusTaskTypeInput = () => {
+    const input = document.querySelector<HTMLInputElement>('.task-type-input');
+    input?.focus();
+  };
+
   const handleOpenAdd = () => {
     flushSync(() => {
       setEditingType(null);
       setMode('add');
     });
-    // Focus synchronously while still inside the user's tap gesture
-    const input = document.querySelector<HTMLInputElement>('.task-type-input');
-    input?.focus();
+    focusTaskTypeInput();
   };
 
+  const handleOpenEdit = (type: TaskType) => {
+    flushSync(() => {
+      setEditingType(type);
+      setMode('edit');
+    });
+    focusTaskTypeInput();
+  };
 
-  const handleOpenEdit = (type: TaskType) => { setEditingType(type); setMode('edit'); };
-  const handleCancel = () => { setMode('list'); setEditingType(null); };
+  const handleCancel = () => {
+    setMode('list');
+    setEditingType(null);
+  };
 
   const handleAddSubmit = async (name: string, color: string) => {
     try {
@@ -88,7 +98,7 @@ export const TaskTypeManager: React.FC = () => {
 
   const handleToggleVisibility = async (type: TaskType) => {
     if (savingRowId === type.id) return;
-    setSavingRowId(type.id);
+    setSavingRowId(type.id); // fixed typo
     setErrorRowId(null);
 
     try {
