@@ -4,7 +4,7 @@ import { PRESET_COLORS } from '../constants/colors';
 import { BtnNo } from './common/BtnNo';
 import { BtnSave } from './common/BtnSave';
 import './TaskTypeForm.css';
-
+  
 interface Props {
   onSubmit: (name: string, color: string) => Promise<void>;
   onCancel: () => void;
