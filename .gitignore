@@ -23,4 +23,4 @@ my-app/.env.test
 .idea/
 *.sublime-workspace
 *.sublime-project
-
+*.code-workspace

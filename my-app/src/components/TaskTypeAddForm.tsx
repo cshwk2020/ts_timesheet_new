@@ -18,20 +18,31 @@ export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving 
   const bottomRowRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
+
     const focusInput = () => {
+      if (cancelled) return;
       const el = inputRef.current;
-      if (!el || el.disabled) return;
-      el.focus({ preventScroll: false });
-      bottomRowRef.current?.scrollIntoView({ block: 'nearest' });
+      if (!el || el.disabled || el.readOnly) return;
+
+      el.focus({ preventScroll: true });
+      try {
+        const len = el.value.length;
+        el.setSelectionRange(len, len);
+      } catch {
+        // Ignore if input type does not support selection ranges
+      }
     };
 
-    focusInput();
     const rafId = window.requestAnimationFrame(focusInput);
-    const timerId = window.setTimeout(focusInput, 120);
+    const shortTimerId = window.setTimeout(focusInput, 80);
+    const settleTimerId = window.setTimeout(focusInput, 220);
 
     return () => {
+      cancelled = true;
       window.cancelAnimationFrame(rafId);
-      window.clearTimeout(timerId);
+      window.clearTimeout(shortTimerId);
+      window.clearTimeout(settleTimerId);
     };
   }, []);
 
@@ -53,6 +64,7 @@ export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving 
         <input
           ref={inputRef}
           type="text"
+          inputMode="text"
           placeholder="Task type name..."
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -60,9 +72,6 @@ export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving 
           autoFocus
           className="task-type-input"
         />
-
-
-     
 
         <div className="task-type-action-buttons">
           <BtnNo onClick={onCancel} disabled={isSaving}>

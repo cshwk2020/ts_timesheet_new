@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: 12px;
   min-width: 0;
-  animation: slideUp 0.2s ease-out;
+  /*animation: slideUp 0.2s ease-out;*/
 }
 
 .task-type-form-header {
