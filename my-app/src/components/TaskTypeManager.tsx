@@ -49,7 +49,6 @@ export const TaskTypeManager: React.FC = () => {
   };
 
 
-
   const handleOpenEdit = (type: TaskType) => { setEditingType(type); setMode('edit'); };
   const handleCancel = () => { setMode('list'); setEditingType(null); };
 

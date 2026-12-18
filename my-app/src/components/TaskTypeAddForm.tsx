@@ -25,7 +25,7 @@ export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving 
   return (
     <form className="task-type-form" onSubmit={handleSubmit}>
       <div className="task-type-form-header">
-        <h3>Add New Task Type</h3>
+        <h3>Add New Task Type v2</h3>
       </div>
 
       <ColorPicker selectedColor={color} onChange={setColor} />
