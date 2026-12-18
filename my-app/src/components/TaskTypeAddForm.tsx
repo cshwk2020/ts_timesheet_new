@@ -42,7 +42,7 @@ export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving 
           autoFocus
           className="task-type-input"
         />
-
+ 
         <div className="task-type-action-buttons">
           <BtnNo onClick={onCancel} disabled={isSaving}>
             Cancel

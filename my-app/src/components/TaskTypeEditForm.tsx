@@ -12,7 +12,7 @@ interface Props {
   onCancel: () => void;
   isSaving: boolean;
 }
-
+ 
 export const TaskTypeEditForm: React.FC<Props> = ({
   initialData,
   onSubmit,
