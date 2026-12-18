@@ -2,18 +2,18 @@ import React, { useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { type RootState } from '../reducers';
 import { setCurrentDate } from '../actions/calendarActions';
-import { fetchTasksForRangeAsync } from '../actions/taskThunks'; 
+import { fetchTasksForRangeAsync } from '../actions/taskThunks';
 import { fetchYearStatsAsync } from '../actions/statsThunks';
-import { getDateRange } from '../utils/dateUtils'; 
+import { getDateRange } from '../utils/dateUtils';
 import { Calendar, Loader2 } from 'lucide-react';
 import './CalendarNavigator.css';
 
 export const CalendarNavigator: React.FC = () => {
   const dispatch = useDispatch();
   const currentDateStr = useSelector((state: RootState) => state.calendar.currentDate);
-  const viewMode = useSelector((state: RootState) => state.calendar.viewMode); 
-  const isFetching = useSelector((state: RootState) => state.calendar.isFetching); 
-  
+  const viewMode = useSelector((state: RootState) => state.calendar.viewMode);
+  const isFetching = useSelector((state: RootState) => state.calendar.isFetching);
+
   const currentDate = new Date(currentDateStr);
   const dateInputRef = useRef<HTMLInputElement>(null);
 
@@ -26,7 +26,7 @@ export const CalendarNavigator: React.FC = () => {
 
   const updateDateAndFetch = (newDate: Date) => {
     dispatch(setCurrentDate(newDate));
-    
+
     if (viewMode === 'year') {
       const newYear = newDate.getFullYear();
       dispatch(fetchYearStatsAsync(newYear) as any);
@@ -42,27 +42,24 @@ export const CalendarNavigator: React.FC = () => {
 
     if (viewMode === 'day') {
       d.setDate(d.getDate() + multiplier);
-    } 
-    else if (viewMode === 'week') {
-      d.setDate(d.getDate() + (7 * multiplier));
-    } 
-    else if (viewMode === 'month') {
+    } else if (viewMode === 'week') {
+      d.setDate(d.getDate() + 7 * multiplier);
+    } else if (viewMode === 'month') {
       const originalDay = d.getDate();
       d.setDate(1);
       d.setMonth(d.getMonth() + multiplier);
       const lastDayOfNewMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
       d.setDate(Math.min(originalDay, lastDayOfNewMonth));
-    }
-    else if (viewMode === 'year') {
+    } else if (viewMode === 'year') {
       d.setFullYear(d.getFullYear() + multiplier);
     }
-    
+
     updateDateAndFetch(d);
   };
 
   const handleToday = () => {
     const today = new Date();
-    let targetDate = new Date(today);
+    const targetDate = new Date(today);
 
     if (viewMode === 'week') {
       targetDate.setDate(today.getDate() - today.getDay());
@@ -77,7 +74,7 @@ export const CalendarNavigator: React.FC = () => {
 
   const handleDateJump = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.value) return;
-    
+
     if (viewMode === 'year') {
       const y = parseInt(e.target.value, 10);
       if (!isNaN(y)) {
@@ -92,25 +89,33 @@ export const CalendarNavigator: React.FC = () => {
     }
   };
 
-  // 👈 Fallback: open picker on wrapper click (especially iOS)
-  const handleOpenPicker = () => {
-    const el = dateInputRef.current;
-    if (!el) return;
-    try {
-      if (typeof (el as any).showPicker === 'function') {
-        (el as any).showPicker();
-      } else {
-        el.focus();
-        el.click();
+  const openDatePicker = () => {
+    const input = dateInputRef.current;
+    if (!input) return;
+
+    // On touch/iPadOS Safari, leave the native gesture path intact; on desktop
+    // Chromium, showPicker() opens the popup reliably from either text or icon.
+    if (viewMode !== 'year' && typeof input.showPicker === 'function') {
+      try {
+        input.showPicker();
+        return;
+      } catch {
+        // Fall through to focus/click for WebKit / Safari
       }
-    } catch {
-      el.focus();
     }
+
+    input.focus({ preventScroll: true });
+    input.click();
   };
 
   let displayText = '';
   if (viewMode === 'day') {
-    displayText = currentDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    displayText = currentDate.toLocaleDateString(undefined, {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
   } else if (viewMode === 'week') {
     const start = new Date(currentDate);
     start.setDate(start.getDate() - start.getDay());
@@ -127,18 +132,14 @@ export const CalendarNavigator: React.FC = () => {
     <div className="calendar-header-nav">
       <div className="nav-left-group">
         <button className="nav-btn" onClick={() => handleNavigate('prev')}>‹</button>
-        
-        <div
-          className="nav-date-display"
-          onClick={handleOpenPicker}
-          role="button"
-          tabIndex={0}
-        >
+
+        <div className="nav-date-display">
           <button
             type="button"
             className="date-jump-pill"
             title="Jump to date"
-            tabIndex={-1}
+            aria-label="Jump to date"
+            onClick={openDatePicker}
           >
             <span className="header-plain-text">{displayText}</span>
             {isFetching ? (
@@ -158,7 +159,8 @@ export const CalendarNavigator: React.FC = () => {
             }
             onChange={handleDateJump}
             className="hidden-date-input"
-            aria-label="Jump to date"
+            tabIndex={-1}
+            aria-hidden="true"
           />
         </div>
 
