@@ -92,6 +92,22 @@ export const CalendarNavigator: React.FC = () => {
     }
   };
 
+  // 👈 Fallback: open picker on wrapper click (especially iOS)
+  const handleOpenPicker = () => {
+    const el = dateInputRef.current;
+    if (!el) return;
+    try {
+      if (typeof (el as any).showPicker === 'function') {
+        (el as any).showPicker();
+      } else {
+        el.focus();
+        el.click();
+      }
+    } catch {
+      el.focus();
+    }
+  };
+
   let displayText = '';
   if (viewMode === 'day') {
     displayText = currentDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
@@ -112,8 +128,12 @@ export const CalendarNavigator: React.FC = () => {
       <div className="nav-left-group">
         <button className="nav-btn" onClick={() => handleNavigate('prev')}>‹</button>
         
-        <div className="nav-date-display">
-          {/* Visual button; pointer-events: none in CSS so the input overlay receives the tap */}
+        <div
+          className="nav-date-display"
+          onClick={handleOpenPicker}
+          role="button"
+          tabIndex={0}
+        >
           <button
             type="button"
             className="date-jump-pill"
@@ -128,7 +148,6 @@ export const CalendarNavigator: React.FC = () => {
             )}
           </button>
 
-          {/* Invisible native input covering the pill (iOS friendly) */}
           <input
             ref={dateInputRef}
             type={viewMode === 'year' ? 'number' : 'date'}

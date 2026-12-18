@@ -7,7 +7,7 @@
   background-color: var(--accent, #432613);
   color: #ffffff;
   border: 1px solid transparent;
-   border-radius: var(--space-2);
+   border-radius: var(--space-4);
   cursor: pointer;
   font-family: inherit;
   font-size: 0.94rem;
