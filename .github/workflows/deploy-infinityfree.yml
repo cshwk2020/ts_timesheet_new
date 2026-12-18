@@ -1,15 +1,14 @@
 name: Sync Changed Files to InfinityFree
 
 on:
-  workflow_dispatch:
-    inputs:
-      prune_old_assets:
-        description: 'Delete stale files in /htdocs/assets/ before React deploy'
-        type: boolean
-        default: true
+  workflow_dispatch: {}
   push:
     branches:
       - main
+
+concurrency:
+  group: infinityfree-deploy-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -51,20 +50,6 @@ jobs:
           ls -la dist/assets/
           test -n "$(ls -A dist/assets/)"
 
-      - name: Prune /htdocs/assets/* before React deploy
-        if: (steps.changes.outputs.app == 'true' || github.event_name == 'workflow_dispatch') && (github.event_name != 'workflow_dispatch' || inputs.prune_old_assets == true)
-        continue-on-error: true
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
-          lftp -u "${{ secrets.FTP_USERNAME }}","${{ secrets.FTP_PASSWORD }}" "${{ secrets.FTP_SERVER }}" << 'EOF'
-          set ftp:ssl-allow no
-          set net:timeout 20
-          set net:max-retries 3
-          set cmd:fail-exit false
-          cd /htdocs/assets && mrm -f *
-          quit
-          EOF
-
       - name: Deploy React App
         if: steps.changes.outputs.app == 'true' || github.event_name == 'workflow_dispatch'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -90,7 +75,7 @@ jobs:
             **/bootstrap/**
 
       # ==========================================
-      # LARAVEL DEPLOYMENT
+      # LARAVEL DEPLOYMENT 
       # ==========================================
       - name: Prepare Laravel files for upload
         if: steps.changes.outputs.api == 'true' || github.event_name == 'workflow_dispatch'
