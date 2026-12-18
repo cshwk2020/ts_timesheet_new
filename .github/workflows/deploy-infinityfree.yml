@@ -44,11 +44,14 @@ jobs:
         if: steps.changes.outputs.app == 'true' || github.event_name == 'workflow_dispatch'
         working-directory: my-app
         run: |
+          rm -rf dist
           npm ci
           npm run build
+          echo "=== dist contents ==="
+          find dist -maxdepth 3 -type f | sort
           test -f dist/index.html
-          ls -la dist/assets/
-          test -n "$(ls -A dist/assets/)"
+          test -d dist/assets
+          test -n "$(ls -A dist/assets)"
 
       - name: Deploy React App
         if: steps.changes.outputs.app == 'true' || github.event_name == 'workflow_dispatch'
@@ -64,15 +67,7 @@ jobs:
           exclude: |
             **/.git*
             **/.git/**
-            **/app/**
-            **/routes/**
-            **/config/**
-            **/database/**
-            **/vendor/**
-            **/.env*
-            **/*.sqlite
-            **/storage/**
-            **/bootstrap/**
+            **/*.map
 
       # ==========================================
       # LARAVEL DEPLOYMENT 
@@ -86,7 +81,7 @@ jobs:
           cp -r my-api/routes deploy-api/
           cp -r my-api/config deploy-api/
           cp -r my-api/database deploy-api/
-          # ❌ DO NOT COPY index.php or .htaccess here!
+          # DO NOT COPY index.php or .htaccess here!
           # They already exist in /htdocs/ and must not be overwritten.
 
       - name: Deploy Laravel API
