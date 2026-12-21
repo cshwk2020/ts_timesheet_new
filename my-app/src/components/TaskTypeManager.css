@@ -347,13 +347,15 @@
   padding-top: 0;
   box-shadow: none;
   background: var(--surface-card);
+
+  overflow-x: auto;
 }
 
 .form-container-animated.is-open {
   max-height: 75dvh;
   opacity: 1;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: auto;
   margin-top: 0;
   padding-top: 0;
   border-top-left-radius: 0px;
@@ -368,8 +370,12 @@
 .form-container-animated > div {
   padding: var(--space-4) var(--space-4);
   padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  /*
   min-width: 0;
   max-width: 100%;
+  */
+  min-width: max-content;
+  max-width: none;
   box-sizing: border-box;
 }
 

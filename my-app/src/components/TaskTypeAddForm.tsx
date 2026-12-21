@@ -11,20 +11,40 @@ interface Props {
   isSaving: boolean;
 }
 
+const resetFormHorizontalScroll = (el: HTMLElement | null) => {
+  const scrollContainer = el?.closest<HTMLElement>('.form-container-animated');
+  if (scrollContainer) {
+    scrollContainer.scrollLeft = 0;
+  }
+};
+
 export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving }) => {
   const [name, setName] = useState('');
   const [color, setColor] = useState(PRESET_COLORS[0]);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const scrollTimerRef = useRef<number | null>(null);
+  const settleTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const frameId = requestAnimationFrame(() => {
-      inputRef.current?.focus({ preventScroll: true });
+      const el = inputRef.current;
+      el?.focus({ preventScroll: true });
+      resetFormHorizontalScroll(el);
+
+      settleTimerRef.current = window.setTimeout(() => {
+        resetFormHorizontalScroll(inputRef.current);
+      }, 320);
     });
+
     return () => {
       cancelAnimationFrame(frameId);
       if (scrollTimerRef.current !== null) {
         window.clearTimeout(scrollTimerRef.current);
+        scrollTimerRef.current = null;
+      }
+      if (settleTimerRef.current !== null) {
+        window.clearTimeout(settleTimerRef.current);
+        settleTimerRef.current = null;
       }
     };
   }, []);
@@ -34,7 +54,14 @@ export const TaskTypeAddForm: React.FC<Props> = ({ onSubmit, onCancel, isSaving 
       window.clearTimeout(scrollTimerRef.current);
     }
     scrollTimerRef.current = window.setTimeout(() => {
-      inputRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      const el = inputRef.current;
+      if (!el) return;
+      const prevScrollLeft = el.closest<HTMLElement>('.form-container-animated')?.scrollLeft ?? 0;
+      el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      const scrollContainer = el.closest<HTMLElement>('.form-container-animated');
+      if (scrollContainer) {
+        scrollContainer.scrollLeft = prevScrollLeft;
+      }
     }, 250);
   };
 
