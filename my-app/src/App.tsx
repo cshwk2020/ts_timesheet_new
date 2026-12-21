@@ -34,7 +34,7 @@ function App() {
     window.addEventListener('auth_expired', handleExpired);
     return () => window.removeEventListener('auth_expired', handleExpired);
   }, [dispatch, consent]);
-
+ 
   if (consent === 'declined') {
     return (
       <ConsentBlocked 
