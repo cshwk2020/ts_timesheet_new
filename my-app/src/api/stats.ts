@@ -1,6 +1,5 @@
 import { apiClient } from './client';
 
-
 export interface YearStatsQuery {
   year: number;
   includeZeroDifficulty?: boolean;

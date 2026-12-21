@@ -1,5 +1,5 @@
 <?php
-
+  
 namespace App\Models\Stats;
 
 use Illuminate\Support\Collection;

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Calendar, Clock, Star, CheckCircle, Circle } from 'lucide-react';
 import './CalendarYearCell.css';
-
+ 
 export interface WeekStatItem {
   week_number: number;
   days_active: number;

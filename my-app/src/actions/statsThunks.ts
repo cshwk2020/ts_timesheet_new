@@ -4,7 +4,7 @@ import { setError } from './errorActions';
 import { ErrorMessages } from '../constants/errorMessages';
 import { getErrorMessage } from '../utils/errorHandler';
 import { SET_STATS_FILTERS, SET_STATS_LOADING, SET_YEAR_STATS } from '../types';
-
+ 
 export interface StatsFilters {
   includeZeroDifficulty: boolean;
   allTaskTypes: boolean;

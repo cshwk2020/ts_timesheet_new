@@ -3,7 +3,7 @@
 export const SET_STATS_FILTERS = 'SET_STATS_FILTERS';
 export const SET_YEAR_STATS = 'SET_YEAR_STATS';
 export const SET_STATS_LOADING = 'SET_STATS_LOADING';
-
+ 
 export interface StatsState {
   yearData: any[];
   isLoading: boolean;

@@ -9,7 +9,7 @@ const store = configureStore({
   // Redux Toolkit automatically adds redux-thunk middleware!
 });
 */
-
+ 
 const store = configureStore({
   reducer: rootReducer,
   middleware: (getDefaultMiddleware) =>

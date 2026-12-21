@@ -1,5 +1,5 @@
 <?php
-
+ 
 namespace App\Http\Controllers;
 
 use App\Models\Stats\MonthStat;
@@ -57,7 +57,7 @@ class StatsController extends Controller
         }
 
         $tasks = $query->get();
-        
+
 
         //////////////////
 

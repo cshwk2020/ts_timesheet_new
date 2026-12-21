@@ -4,7 +4,7 @@ import { type RootState } from '../reducers';
 import { fetchYearStatsAsync, setStatsFilters } from '../actions/statsThunks';
 import { CalendarYearCell, type MonthStatItem } from './CalendarYearCell';
 import './CalendarYearView.css';
-
+ 
 interface StatsFiltersShape {
   includeZeroDifficulty: boolean;
   allTaskTypes: boolean;

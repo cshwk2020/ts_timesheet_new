@@ -1,7 +1,7 @@
 /* ==========================================================================
    Task Command Bar — Full-Width Bottom Slide-Up Drawer
    ========================================================================== */
-
+ 
 /* 1. Backdrop (Dims background behind drawer, never the drawer itself) */
 .command-bar-backdrop {
   position: fixed;
@@ -403,6 +403,7 @@
   .task-textarea {
     min-height: 110px;
   }
+
 }
 
 /* Landscape / Wide-Short 4-Column Layout */

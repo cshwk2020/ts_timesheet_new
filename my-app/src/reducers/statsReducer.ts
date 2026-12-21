@@ -1,5 +1,5 @@
 import { SET_YEAR_STATS, SET_STATS_LOADING, SET_STATS_FILTERS } from '../types';
-
+ 
 const initialState = {
   yearData: [],
   isLoading: false,

@@ -1,7 +1,7 @@
 <?php
-
+ 
 namespace App\Models\Stats;
-
+ 
 class WeekStat
 {
     public function __construct(

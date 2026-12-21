@@ -1,6 +1,7 @@
 /* ==========================================================================
    Year View Month Card — Snow-White Card + Dark-Green Hover Border Animation
    ========================================================================== */
+    
 .yvc-cell {
   display: flex;
   flex-direction: column;
