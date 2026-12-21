@@ -1,4 +1,4 @@
-import { useEffect, lazy, Suspense, useState } from 'react';
+import { useEffect, Suspense, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { AuthGate } from './components/AuthGate';
 import './App.css';
@@ -6,8 +6,8 @@ import { initializeAuthAsync } from './actions/authThunks';
 import { GlobalBlockingOverlay } from './components/GlobalBlockingOverlay';
 import { CookieBanner } from './components/CookieBanner';
 import { ConsentBlocked } from './components/ConsentBlocked';
+import CalendarMain from './components/CalendarMain';
  
-const CalendarMain = lazy(() => import('./components/CalendarMain'));
 
 const CONSENT_KEY = 'timesheet_consent_v2';
 
