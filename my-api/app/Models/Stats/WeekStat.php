@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\Stats; // 👈 Updated namespace
+namespace App\Models\Stats;
 
 class WeekStat
 {
@@ -8,6 +8,9 @@ class WeekStat
         public int $week_number,
         public int $days_active,
         public float $total_hours,
-        public float $avg_difficulty
+        public float $done_hours,
+        public float $planned_hours,
+        public float $completion_rate,
+        public float $avg_difficulty = 0.0
     ) {}
 }

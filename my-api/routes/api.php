@@ -34,7 +34,8 @@ Route::middleware('jwt.auth')->group(function () {
     Route::patch('/task-types/{id}/restore', [TaskTypeController::class, 'restore']);
 
     // stats section
-    Route::get('/stats/year', [StatsController::class, 'yearStats']);
+    // Route::get('/stats/year', [StatsController::class, 'yearStats']);
+    Route::post('/stats/year', [StatsController::class, 'yearStats']);
 });
 
 
