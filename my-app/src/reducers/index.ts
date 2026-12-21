@@ -5,7 +5,7 @@ import errorReducer from './errorReducer'; // 👈 Import it
 import dialogReducer from './dialogReducer';
 import { authReducer } from './authReducer';
 import { uiReducer } from './uiReducer';
-import { statsReducer } from '../types/statsReducer';
+import { statsReducer } from './statsReducer';
 
 
 const rootReducer = combineReducers({

@@ -2,6 +2,7 @@
    Calendar Year View — 4x3 Responsive Card Grid
    ========================================================================== */
 .yv-wrapper {
+  position: relative;
   width: 100%;
   height: 100%;
   padding: var(--space-5);
@@ -22,7 +23,140 @@
   color: var(--ink-secondary);
 }
 
-/* Wide desktop: 4 columns x 3 rows (Jan..Dec left-to-right) */
+/* Filter bar */
+.yv-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--line-subtle);
+  border-radius: 8px;
+  background: var(--surface-card);
+  cursor: pointer;
+  user-select: none;
+}
+
+.yv-filter-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--ink-heading);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yv-filter-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.yv-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.yv-filter-reset {
+  background: transparent;
+  border: 1px solid var(--line-subtle);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  color: var(--ink-secondary);
+}
+
+.yv-filter-reset:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.yv-filter-caret {
+  transition: transform 0.2s ease;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.yv-filter-caret.is-open {
+  transform: rotate(180deg);
+}
+
+/* Overlay filter panel */
+.yv-filter-panel {
+  position: absolute;
+  top: 64px;
+  left: var(--space-5);
+  right: var(--space-5);
+  z-index: 50;
+  background: var(--surface-card);
+  border: 1px solid var(--line-subtle);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 60vh;
+  overflow: auto;
+}
+
+.yv-filter-section-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  margin-top: 8px;
+}
+
+.yv-filter-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.yv-filter-type-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-left: 4px;
+}
+
+.yv-filter-type-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--line-subtle);
+  display: inline-block;
+}
+
+.yv-filter-panel-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.yv-filter-clear-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-size: var(--fs-sm);
+}
+
+/* Wide desktop: 4 columns x 3 rows */
 .yv-grid {
   display: grid;
   width: 100%;
@@ -33,7 +167,6 @@
   box-sizing: border-box;
 }
 
-/* Medium screens: 3 columns x 4 rows */
 @media (max-width: 1200px) {
   .yv-grid {
     grid-template-columns: repeat(3, minmax(var(--year-cell-min-width), 1fr));
@@ -41,7 +174,6 @@
   }
 }
 
-/* Tablet / smaller screens: 2 columns x 6 rows */
 @media (max-width: 900px) {
   .yv-grid {
     grid-template-columns: repeat(2, minmax(var(--year-cell-min-width), 1fr));
@@ -49,7 +181,6 @@
   }
 }
 
-/* Very narrow / mobile screens: preserve min-width and scroll horizontally if needed */
 @media (max-width: 600px) {
   .yv-wrapper {
     padding: var(--space-4);
@@ -62,5 +193,11 @@
     grid-template-columns: minmax(var(--year-cell-min-width), 1fr);
     grid-auto-flow: row;
     gap: var(--space-4);
+  }
+
+  .yv-filter-panel {
+    top: 56px;
+    left: var(--space-3);
+    right: var(--space-3);
   }
 }

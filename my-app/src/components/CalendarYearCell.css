@@ -38,7 +38,6 @@
   border-bottom: 1px solid var(--line-subtle);
 }
 
-/* Aligned summary rows matching clean left-aligned card rhythm */
 .yvc-summary {
   display: flex;
   flex-direction: column;
@@ -65,6 +64,14 @@
 .yvc-row-icon {
   color: var(--ink-muted);
   flex-shrink: 0;
+}
+
+.yvc-icon-done {
+  color: var(--status-success, #10b981);
+}
+
+.yvc-icon-planned {
+  color: var(--status-warning, #f59e0b);
 }
 
 .yvc-summary-value {
@@ -110,7 +117,6 @@
   align-items: center;
 }
 
-/* Aligned week breakdown rows */
 .yvc-weeks {
   display: flex;
   flex-direction: column;
@@ -122,7 +128,7 @@
 
 .yvc-week-row {
   display: grid;
-  grid-template-columns: minmax(76px, auto) 1fr auto;
+  grid-template-columns: minmax(76px, auto) auto 1fr auto;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-2);
@@ -152,6 +158,25 @@
   font-weight: 600;
   color: var(--accent);
   white-space: nowrap;
+}
+
+.yvc-week-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  white-space: nowrap;
+  font-size: 0.65rem;
+}
+
+.yvc-week-done {
+  color: var(--status-success, #10b981);
+  font-weight: 600;
+}
+
+.yvc-week-planned {
+  color: var(--status-warning, #f59e0b);
+  font-weight: 600;
 }
 
 .yvc-week-stars {

@@ -1,7 +1,17 @@
 // src/types/index.ts
 
+export const SET_STATS_FILTERS = 'SET_STATS_FILTERS';
 export const SET_YEAR_STATS = 'SET_YEAR_STATS';
 export const SET_STATS_LOADING = 'SET_STATS_LOADING';
+
+export interface StatsState {
+  yearData: any[];
+  isLoading: boolean;
+  filters: {
+    includeZeroDifficulty: boolean;
+    taskTypeIds: string[];
+  };
+}
 
 export interface SetYearStatsAction {
   type: typeof SET_YEAR_STATS;

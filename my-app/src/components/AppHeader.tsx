@@ -7,14 +7,29 @@ import { fetchTasksForRangeAsync } from '../actions/taskThunks';
 import { getDateRange } from '../utils/dateUtils';
 import { ConfirmModal, type ConfirmDecision } from './ConfirmModal';
 import './AppHeader.css';
-import { Menu, Settings, X, RefreshCw } from 'lucide-react';
+import { Menu, Settings, X, RefreshCw, UserCheck } from 'lucide-react';
 import { fetchYearStatsAsync } from '../actions/statsThunks';
+
+function readStoredUsername(): string | null {
+  try {
+    const raw = localStorage.getItem('user_info');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { username?: unknown };
+    return typeof parsed?.username === 'string' && parsed.username.trim()
+      ? parsed.username.trim()
+      : null;
+  } catch {
+    return null;
+  }
+}
 
 export const AppHeader = () => {
   const dispatch = useDispatch();
   const viewMode = useSelector((state: RootState) => state.calendar.viewMode);
   const { currentDate } = useSelector((state: RootState) => state.calendar);
   const { isLoading } = useSelector((state: RootState) => state.ui);
+  const authUser = useSelector((state: RootState) => state.auth?.user);
+  const currentUsername = authUser?.username?.trim() || readStoredUsername() || 'Signed-in user';
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
@@ -66,18 +81,28 @@ export const AppHeader = () => {
             type="button"
             className="icon-btn"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-expanded={isMenuOpen}
+            aria-label="Toggle menu"
           >
             {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
           <h1 className="app-title">My Timesheet</h1>
 
           {isMenuOpen && (
-            <div className="nav-dropdown">
-              <button type="button" className="nav-item" onClick={handleOpenTaskTypes}>
+            <div className="nav-dropdown" role="menu">
+              <div className="dropdown-user-header" title={currentUsername}>
+                <UserCheck size={16} className="dropdown-user-icon" />
+                <div className="dropdown-user-meta">
+                  <span className="dropdown-user-label">Signed in as</span>
+                  <span className="dropdown-user-name">{currentUsername}</span>
+                </div>
+              </div>
+
+              <button type="button" className="nav-item" role="menuitem" onClick={handleOpenTaskTypes}>
                 <Settings size={16} />
                 Manage Task Types
               </button>
-              <button type="button" className="dropdown-logout" onClick={handleLogoutClick}>
+              <button type="button" className="dropdown-logout" role="menuitem" onClick={handleLogoutClick}>
                 Log Out
               </button>
             </div>
@@ -133,7 +158,7 @@ export const AppHeader = () => {
       <ConfirmModal
         isOpen={isLogoutConfirmOpen}
         title="Log Out"
-        message="Are you sure you want to log out?"
+        message={`Are you sure you want to log out of ${currentUsername}?`}
         yesLabel="Yes"
         noLabel="No"
         variant="danger"

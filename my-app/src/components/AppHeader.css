@@ -17,8 +17,6 @@
   position: sticky;
   top: 0;
   z-index: 100;
-
- 
 }
 
 .header-left {
@@ -28,7 +26,6 @@
   display: flex;
   align-items: center;
   gap: 12px;
-
 }
 
 .header-left,
@@ -44,10 +41,7 @@
 
   display: flex;
   align-items: center;
-  justify-content: center; 
-
-
- 
+  justify-content: center;
 }
 
 .header-right {
@@ -56,7 +50,6 @@
   display: flex;
   align-items: center;
 }
-
 
 @media (max-width: 640px) {
   .app-header {
@@ -70,7 +63,7 @@
     justify-content: flex-start;
   }
 
-   .header-center > * {
+  .header-center > * {
     flex: 1 1 100%;
     width: 100%;
     max-width: 100%;
@@ -91,8 +84,6 @@
     width: 100%;
     min-width: 0;
     display: flex;
-   
-   
   }
 
   .header-center > * {
@@ -111,7 +102,6 @@
     width: 100%;
   }
 }
-
 
 .app-title {
   font-size: var(--fs-lg);
@@ -160,13 +150,52 @@
   border: 1px solid var(--line-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
-  min-width: 210px;
+  min-width: 220px;
+  max-width: 280px;
   display: flex;
   flex-direction: column;
   padding: var(--space-2);
   gap: var(--space-1);
   z-index: 200;
   animation: navDropdownIn var(--dur-base) var(--ease-out);
+}
+
+.dropdown-user-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-1);
+  border-bottom: 1px solid var(--line-subtle);
+  background: var(--surface-inset);
+  border-radius: var(--radius-sm);
+  min-width: 0;
+}
+
+.dropdown-user-icon {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.dropdown-user-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.dropdown-user-label {
+  font-size: var(--fs-xs, 0.75rem);
+  color: var(--ink-secondary);
+}
+
+.dropdown-user-name {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink-heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .nav-item,
@@ -220,9 +249,6 @@
   border: 1px solid var(--line-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-inset-track);
-
- 
-  
 }
 
 @media (max-width: 360px) {
@@ -231,7 +257,7 @@
   }
   .header-view-toggles > * {
     width: 100%;
-   }
+  }
 }
 
 .switch-toggle-btn {

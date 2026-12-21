@@ -177,6 +177,17 @@
   padding-bottom: var(--space-3, 10px);
 }
 
+.date-input {
+  padding: 6px 8px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 6px;
+  background: var(--surface-card);
+  color: var(--ink-heading);
+  font-size: 0.9rem;
+  min-height: 36px;
+  box-sizing: border-box;
+}
+
 .type-select {
   grid-area: type;
   width: 100%;
@@ -373,7 +384,7 @@
    ========================================= */
 
 /* Portrait / Narrow 1-Column Layout */
-@media (max-width: 768px) and (orientation: portrait) {
+@media (max-width: 1100px)  {
   .command-bar-content {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
@@ -395,6 +406,7 @@
 }
 
 /* Landscape / Wide-Short 4-Column Layout */
+/*
 @media (max-width: 768px) and (orientation: landscape) {
   .command-bar-content {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) auto;
@@ -413,3 +425,4 @@
     min-height: 110px;
   }
 }
+*/

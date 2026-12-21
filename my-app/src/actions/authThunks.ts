@@ -12,9 +12,7 @@ export const initializeAuthAsync = () => (dispatch: any) => {
     try {
       const user: User = JSON.parse(userStr);
       dispatch({ type: 'AUTH_INITIALIZED', payload: { user, token } });
-    } catch (e) {
-     
-      // Corrupt storage fallback
+    } catch {
       localStorage.removeItem('auth_token');
       localStorage.removeItem('user_info');
       dispatch({ type: 'AUTH_INITIALIZED', payload: null });
@@ -27,7 +25,7 @@ export const initializeAuthAsync = () => (dispatch: any) => {
 // 2. Login
 export const loginAsync = (username: string, password: string) => async (dispatch: any) => {
   dispatch({ type: 'AUTH_START' });
-  
+
   try {
     dispatch(showGlobalOverlay('login', UiMessages.LOGGING_IN));
 
@@ -36,38 +34,30 @@ export const loginAsync = (username: string, password: string) => async (dispatc
       body: JSON.stringify({ username, password }),
     });
 
-  
+    // Write token BEFORE dispatching success
     localStorage.setItem('auth_token', res.token);
     localStorage.setItem('user_info', JSON.stringify(res.user_info));
-    
+
     dispatch({ type: 'AUTH_SUCCESS', payload: { user: res.user_info, token: res.token } });
-  
   } catch (err) {
+    if (err instanceof ApiError && err.stale) return;
     const msg = err instanceof ApiError ? err.message : 'Login failed';
     dispatch({ type: 'AUTH_FAILURE', payload: msg });
-  }
-  finally {
+  } finally {
     dispatch(hideGlobalOverlay());
   }
 };
 
- 
-
-                 
-
 // 3. Logout
 export const logoutAsync = () => async (dispatch: any) => {
   try {
-     dispatch(showGlobalOverlay('logout', UiMessages.LOGGING_OUT));
-
+    dispatch(showGlobalOverlay('logout', UiMessages.LOGGING_OUT));
     await apiClient('/auth/logout', { method: 'POST' });
   } catch (error) {
-    // Ignore network errors, we still want to log out locally
-    const msg = error instanceof ApiError ? error.message : 'Login failed';
+    if (error instanceof ApiError && error.stale) return;
+    const msg = error instanceof ApiError ? error.message : 'Logout failed';
     dispatch({ type: 'AUTH_FAILURE', payload: msg });
-
   } finally {
-    console.log(`DEBUG...logoutAsync...localStorage.removeItem`);
     localStorage.removeItem('auth_token');
     localStorage.removeItem('user_info');
     dispatch({ type: 'AUTH_LOGOUT' });

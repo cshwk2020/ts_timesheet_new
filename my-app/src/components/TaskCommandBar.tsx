@@ -10,18 +10,15 @@ import { createTaskAsync, updateTaskAsync, deleteTaskAsync } from '../actions/ta
 
 import { setError } from '../actions/errorActions';
 import { showDialog } from '../actions/dialogActions';
-import { LockedDate } from './LockedDate';
 import { Circle, CircleCheck, Trash2 } from 'lucide-react';
 import { type Task } from '../types';
 import '../index.css';
 import '../common.css';
-import './LockedDate.css';
 import './TaskCommandBar.css';
 import './GlobalBlockingOverlay.css';
 import { UiMessages } from '../constants/uiMessages';
 import { hideGlobalOverlay, showGlobalOverlay } from '../actions/uiActions';
 import { BtnSave } from './common/BtnSave';
-
 
 interface TaskCommandBarProps {
   isOpen: boolean;
@@ -65,6 +62,11 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
 
   const toTimeStr = (d: Date) =>
     `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+  const toDateStr = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+      d.getDate()
+    ).padStart(2, '0')}`;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -128,6 +130,22 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
     if (isNaN(hours) || isNaN(minutes)) return;
     const newEnd = new Date(endDateTime);
     newEnd.setHours(hours, minutes);
+    setEndDateTime(newEnd);
+  };
+
+  const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.value) return;
+    const [y, m, d] = e.target.value.split('-').map(Number);
+    const newStart = new Date(startDateTime);
+    newStart.setFullYear(y, m - 1, d);
+    setStartDateTime(newStart);
+  };
+
+  const handleEndDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.value) return;
+    const [y, m, d] = e.target.value.split('-').map(Number);
+    const newEnd = new Date(endDateTime);
+    newEnd.setFullYear(y, m - 1, d);
     setEndDateTime(newEnd);
   };
 
@@ -242,9 +260,11 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
                     onChange={(e) => handleStartTimeChange(e.target.value)}
                     required
                   />
-                  <LockedDate
-                    date={startDateTime}
-                    onChange={(newDate) => setStartDateTime(newDate)}
+                  <input
+                    type="date"
+                    className="date-input"
+                    value={toDateStr(startDateTime)}
+                    onChange={handleStartDateChange}
                   />
                 </div>
               </div>
@@ -261,9 +281,11 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
                     onChange={(e) => handleEndTimeChange(e.target.value)}
                     required
                   />
-                  <LockedDate
-                    date={endDateTime}
-                    onChange={(newDate) => setEndDateTime(newDate)}
+                  <input
+                    type="date"
+                    className="date-input"
+                    value={toDateStr(endDateTime)}
+                    onChange={handleEndDateChange}
                   />
                 </div>
               </div>
@@ -313,54 +335,14 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
                 </div>
               </div>
 
-
-{/* 
-              <BtnYes
-                isLoading={isSaving}
-                className='util-flex-btn-full-width task-submit-btn'
-                type="submit"
-                disabled={!details.trim() || !typeId || isSaving}
-              >
-                  {editingTask ? (
-                    'Update'
-                  ) : (
-                    'Save'
-                  )}
-              </BtnYes>
-
-*/}
-
-        
               <BtnSave
-                className='util-flex-btn-full-width task-submit-btn'
+                className="util-flex-btn-full-width task-submit-btn"
                 type="submit"
                 isSaving={isSaving}
                 disabled={!details.trim() || !typeId || isSaving}
               >
-                  {editingTask ? (
-                  'Update'
-                  ) : (
-                    'Save'
-                  )}
+                {editingTask ? 'Update' : 'Save'}
               </BtnSave>
-            
-
-{/*
-              <button
-                type="submit"
-                className="submit-btn"
-                disabled={!details.trim() || !typeId || isSaving}
-              >
-                {isSaving ? (<p> 
-                  <Loader2 size={16} className="nav-spinner-icon" />  Saving...
-                  </p>
-                ) : editingTask ? (
-                  'Update'
-                ) : (
-                  'Save'
-                )}
-              </button>
-*/}
             </div>
 
             {editingTask && (
