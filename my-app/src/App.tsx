@@ -6,7 +6,7 @@ import { initializeAuthAsync } from './actions/authThunks';
 import { GlobalBlockingOverlay } from './components/GlobalBlockingOverlay';
 import { CookieBanner } from './components/CookieBanner';
 import { ConsentBlocked } from './components/ConsentBlocked';
-
+ 
 const CalendarMain = lazy(() => import('./components/CalendarMain'));
 
 const CONSENT_KEY = 'timesheet_consent_v2';
