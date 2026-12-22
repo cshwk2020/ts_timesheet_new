@@ -102,7 +102,7 @@ export const CalendarYearView: React.FC = () => {
 
   const summaryParts: string[] = [];
   summaryParts.push(
-    appliedFilters.includeZeroDifficulty ? '0-diff included' : '0-diff excluded'
+    appliedFilters.includeZeroDifficulty ? '0-difficulty included' : '0-difficulty excluded'
   );
   if (appliedFilters.allTaskTypes) {
     summaryParts.push(`Types: All (${taskTypes.length})`);

@@ -34,7 +34,6 @@ export const loginAsync = (username: string, password: string) => async (dispatc
       body: JSON.stringify({ username, password }),
     });
 
-    // Write token BEFORE dispatching success
     localStorage.setItem('auth_token', res.token);
     localStorage.setItem('user_info', JSON.stringify(res.user_info));
 
@@ -60,6 +59,7 @@ export const logoutAsync = () => async (dispatch: any) => {
   } finally {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('user_info');
+    localStorage.removeItem('calendar_view_mode'); // 👈 reset persisted viewMode on logout
     dispatch({ type: 'AUTH_LOGOUT' });
     dispatch(hideGlobalOverlay());
   }
