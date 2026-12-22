@@ -1,5 +1,6 @@
 import React from 'react';
 import loadingCoffeeCupImg from '../assets/loading-coffee-cup.png';
+//import coffeeCupIcon from '../assets/coffee_cup_icon.png';
 import './BlockingOverlay.css';
 
 interface Props {

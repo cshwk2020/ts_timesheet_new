@@ -4,11 +4,13 @@ import type { RootState } from '../reducers';
 import { logoutAsync } from '../actions/authThunks';
 import { setViewMode, toggleTaskTypeManager } from '../actions/calendarActions';
 import { fetchTasksForRangeAsync } from '../actions/taskThunks';
+import { fetchYearStatsAsync } from '../actions/statsThunks';
 import { getDateRange } from '../utils/dateUtils';
 import { ConfirmModal, type ConfirmDecision } from './ConfirmModal';
-import './AppHeader.css';
 import { Menu, Settings, X, RefreshCw, UserCheck } from 'lucide-react';
-import { fetchYearStatsAsync } from '../actions/statsThunks';
+import coffeeCupIcon from '../assets/coffee_cup_icon.png';
+import './AppHeader.css';
+
 
 function readStoredUsername(): string | null {
   try {
@@ -103,6 +105,13 @@ export const AppHeader = () => {
                 Manage Task Types
               </button>
               <button type="button" className="dropdown-logout" role="menuitem" onClick={handleLogoutClick}>
+
+                <img
+                  src={coffeeCupIcon}
+                  alt=""
+                  aria-hidden="true"
+                  className="wv-today-cup-img"
+                />
                 Log Out
               </button>
             </div>

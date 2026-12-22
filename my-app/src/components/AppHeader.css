@@ -141,6 +141,7 @@
   cursor: not-allowed;
 }
 
+
 /* Top-Left Popup Menu */
 .nav-dropdown {
   position: absolute;
@@ -196,6 +197,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.wv-today-cup-img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+  pointer-events: none;
 }
 
 .nav-item,
