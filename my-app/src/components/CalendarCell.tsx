@@ -4,11 +4,13 @@ import type { CalendarAllMode, Task, TaskType } from '../types';
 import { ErrorMessages } from '../constants/errorMessages';
 import { getErrorMessage } from '../utils/errorHandler';
 
-import { CircleCheck, Circle, XCircle, CheckCircle, RefreshCw } from 'lucide-react';
+import { CircleCheck, Circle, XCircle, CheckCircle, RefreshCw, Loader2 } from 'lucide-react';
 import { toggleTaskAsync } from '../actions/taskThunks';
 import { setError } from '../actions/errorActions';
+import { StarRating } from './StarRating';
 import './CalendarCell.css';
 import '../common.css';
+import type { RootState } from '../reducers';
 
 const DEFAULT_COFFEE_COLOR = '#4a2815';
 
@@ -65,6 +67,8 @@ function getLightTintColor(color: string, mixPercent: number): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
+ 
+
 export const CalendarCell: React.FC<CalendarCellProps> = ({
   calendarMode,
   task,
@@ -73,6 +77,8 @@ export const CalendarCell: React.FC<CalendarCellProps> = ({
   onTaskClick,
 }) => {
   const dispatch = useDispatch();
+  const { isLoading: isGlobalSyncing } = useSelector((state: RootState) => state.ui);
+  
   const [isHovered, setIsHovered] = useState(false);
 
   const taskTypes: TaskType[] = useSelector((state: any) =>
@@ -103,8 +109,9 @@ export const CalendarCell: React.FC<CalendarCellProps> = ({
 
   const isCompactMode = calendarMode === 'week' || calendarMode === 'month';
   const isDone = task.status === 'done';
+  const difficultyValue = task.difficulty_level;
 
-const mixPercent = isDone ? 8 : isHovered ? 5 : 3;
+  const mixPercent = isDone ? 8 : isHovered ? 5 : 3;
   const tintedBackgroundColor = getLightTintColor(taskTypeColor, mixPercent);
 
   const cellStyle: React.CSSProperties = {
@@ -149,12 +156,55 @@ const mixPercent = isDone ? 8 : isHovered ? 5 : 3;
     </div>
   );
 
+  const starRatingBadge =
+    difficultyValue > 0 ? (
+      <div className="task-stars">
+        <StarRating value={difficultyValue} readonly />
+      </div>
+    ) : null;
+
   const durationBadge = (
     <span className="task-duration">
       <span>{formattedMinutes} min</span>
     </span>
   );
 
+
+
+  const hasSyncStatus =
+  task.syncStatus === 'saving' ||
+  task.syncStatus === 'success' ||
+  task.syncStatus === 'error';
+
+const syncIndicator =
+  isGlobalSyncing || hasSyncStatus ? (
+    <div className="task-sync-indicator">
+      {(isGlobalSyncing || task.syncStatus === 'saving') && (
+        <Loader2 size={16} className="nav-spinner-icon" />
+      )}
+
+      {!isGlobalSyncing && task.syncStatus === 'success' && (
+        <CheckCircle size={15} className="icon-sync-success" />
+      )}
+
+      {!isGlobalSyncing && task.syncStatus === 'error' && (
+        <div className="sync-error-group">
+          <XCircle size={15} className="icon-sync-error" />
+          <button
+            type="button"
+            className="retry-btn"
+            onClick={handleRetry}
+            title="Retry Save"
+          >
+            <RefreshCw size={12} />
+          </button>
+        </div>
+      )}
+    </div>
+  ) : null;
+
+
+  /*
   const syncIndicator = (
     <div className="task-sync-indicator">
       {task.syncStatus === 'saving' && <div className="mini-spinner" />}
@@ -178,11 +228,15 @@ const mixPercent = isDone ? 8 : isHovered ? 5 : 3;
       )}
     </div>
   );
+  */
+
 
   return (
     <div
       style={cellStyle}
-      className={`task-line ${isDone ? 'is-done' : 'is-planned'} ${isCompactMode ? 'is-compact-mode' : 'is-day-mode'}`}
+      className={`task-line ${isDone ? 'is-done' : 'is-planned'} ${
+        isCompactMode ? 'is-compact-mode' : 'is-day-mode'
+      }`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onClick={(e) => {
@@ -194,18 +248,28 @@ const mixPercent = isDone ? 8 : isHovered ? 5 : 3;
         <div className="task-compact-layout">
           <div className="task-compact-top">
             {checkboxControl}
-            {durationBadge}
-            {syncIndicator}
+            <div className='util-vertical-center'>
+              {durationBadge}
+              {syncIndicator}
+            </div>
           </div>
           <div className="task-details task-details--full">{task.task_details}</div>
+          <div>{starRatingBadge}</div>
         </div>
       ) : (
-        <>
-          {checkboxControl}
-          <span className="task-details">{task.task_details}</span>
-          {durationBadge}
-          {syncIndicator}
-        </>
+        <div className="task-day-layout">
+          <div className="task-day-main">
+            {checkboxControl}
+
+            <span className="task-details">{task.task_details}</span>
+              {starRatingBadge}
+              
+                {durationBadge}
+                {syncIndicator}
+              
+            
+          </div>
+        </div>
       )}
     </div>
   );

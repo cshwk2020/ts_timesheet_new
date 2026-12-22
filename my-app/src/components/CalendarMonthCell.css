@@ -153,7 +153,7 @@
   gap: 4px;
   padding: 2px 7px 2px 4px;
   border-radius: var(--radius-pill, 999px);
-  border: 1.5px solid transparent;
+  border: 1.5px solid tran;
   background: #fbf5ef;
   box-shadow: var(--shadow-xs);
 }

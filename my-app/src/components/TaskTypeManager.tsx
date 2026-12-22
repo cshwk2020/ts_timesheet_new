@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { type RootState } from '../reducers';
 import { toggleTaskTypeManager } from '../actions/calendarActions';
 import { addTaskTypeAsync, toggleTaskTypeVisibilityAsync, updateTaskTypeAsync } from '../actions/taskThunks';
-import { X, AlertCircle, RefreshCw, Plus, CircleCheck, Circle } from 'lucide-react';
+import { X, AlertCircle, RefreshCw, Plus, CircleCheck, Circle, Loader2 } from 'lucide-react';
 import './TaskTypeManager.css';
 import { setError } from '../actions/errorActions';
 import { ErrorMessages } from '../constants/errorMessages';
@@ -17,7 +17,9 @@ import { TaskTypeEditForm } from './TaskTypeEditForm';
 import type { TaskType } from '../types';
 import '../common.css';
 
+
 export const TaskTypeManager: React.FC = () => {
+
   const dispatch = useDispatch();
   const isOpen = useSelector((state: RootState) => state.calendar.isTaskTypeManagerOpen);
   const taskTypes = useSelector((state: RootState) => state.tasks.taskTypes);
@@ -183,7 +185,7 @@ export const TaskTypeManager: React.FC = () => {
                   </button>
                   <div style={{ minWidth: '20px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
                     {savingRowId === type.id ? (
-                      <div className="mini-spinner" />
+                      <Loader2 size={16} className="nav-spinner-icon" /> 
                     ) : errorRowId === type.id ? (
                       <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#ef4444' }}>
                         <AlertCircle size={16} />

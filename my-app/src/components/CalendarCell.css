@@ -93,6 +93,29 @@
   text-overflow: ellipsis;
 }
 
+/* StarRating inside CalendarCell (scale down from 24px form size) */
+.task-stars {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.task-stars .star-rating {
+  gap: 1px;
+}
+
+.task-stars .star-container {
+  font-size: 13px;
+}
+
+.task-stars .star-value {
+  margin-left: 4px;
+  font-size: var(--fs-2xs, 0.7rem);
+  font-weight: 700;
+  color: var(--ink-heading, #2b1d12);
+}
+
 /* Light Snow-White / Plastic Minutes Pill */
 .task-duration {
   display: inline-flex;
@@ -111,7 +134,48 @@
   box-shadow: 0 -1px 0 var(--line-subtle) inset;
 }
 
-/* Compact Week / Month Layout: checkbox + minutes on top row, full-width text below */
+/* Day View Layout */
+.task-line.is-day-mode {
+  display: block;
+}
+
+.task-day-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.task-day-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.task-line.is-day-mode .task-duration {
+  align-self: center;
+}
+
+/* Pure CSS responsive collapse: move StarRating to bottom-left on narrow viewports */
+@media (max-width: 640px) {
+  .task-line.is-day-mode .task-day-main {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .task-line.is-day-mode .task-stars {
+    order: 10;
+    flex-basis: 100%;
+    width: fit-content;
+    margin-left: 28px;
+  }
+}
+
+/* Compact Week / Month Layout: checkbox + stars + minutes on top row, full-width text below */
 .task-line.is-compact-mode {
   display: block;
   padding: 4px 5px 4px 8px;
@@ -129,6 +193,7 @@
 
 .task-compact-top {
   display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 5px;
   width: 100%;
@@ -139,6 +204,15 @@
   align-self: center;
   width: 18px;
   height: 18px;
+}
+
+.task-line.is-compact-mode .star-container {
+  font-size: 11px;
+}
+
+.task-line.is-compact-mode .star-value {
+  margin-left: 3px;
+  font-size: 0.65rem;
 }
 
 .task-line.is-compact-mode .task-duration {
@@ -190,7 +264,7 @@
 }
 
 .icon-sync-success {
-  color: var(--accent);
+  color: yellowgreen;
 }
 
 .sync-error-group {
@@ -200,7 +274,7 @@
 }
 
 .icon-sync-error {
-  color: var(--status-error, #dc2626);
+  color: red;
 }
 
 .retry-btn {
