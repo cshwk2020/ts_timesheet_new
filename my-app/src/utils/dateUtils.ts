@@ -2,6 +2,12 @@
 
 import type { Task, CalendarAllMode } from "../types";
 
+export const isSameDay = (a: Date, b: Date): boolean =>
+  a.getFullYear() === b.getFullYear() &&
+  a.getMonth() === b.getMonth() &&
+  a.getDate() === b.getDate();
+
+export const isTodayDate = (date: Date): boolean => isSameDay(date, new Date());
 
 // src/utils/dateHelpers.ts
 export const getDateRange = (currentDate: string, viewMode: CalendarAllMode) => {

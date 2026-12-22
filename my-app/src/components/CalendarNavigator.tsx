@@ -4,8 +4,9 @@ import { type RootState } from '../reducers';
 import { setCurrentDate } from '../actions/calendarActions';
 import { fetchTasksForRangeAsync } from '../actions/taskThunks';
 import { fetchYearStatsAsync } from '../actions/statsThunks';
-import { getDateRange } from '../utils/dateUtils';
-import { Calendar, Loader2 } from 'lucide-react';
+import { getDateRange, isTodayDate } from '../utils/dateUtils';
+import { Calendar, Loader2, CornerDownRight } from 'lucide-react';
+import coffeeCupIcon from '../assets/coffee_cup_icon.png';
 import './CalendarNavigator.css';
 
 const detectIosWebKit = (): boolean => {
@@ -143,6 +144,8 @@ export const CalendarNavigator: React.FC = () => {
   const inputValue =
     viewMode === 'year' ? currentDate.getFullYear() : toLocalDateStr(currentDate);
 
+  const isViewingToday = isTodayDate(currentDate);
+
   return (
     <div className="calendar-header-nav">
       <div className="nav-left-group">
@@ -181,8 +184,24 @@ export const CalendarNavigator: React.FC = () => {
       </div>
 
       <div className="nav-right-group">
-        <button type="button" className="today-btn" onClick={handleToday}>
-          Today
+        <button
+          type="button"
+          className={`util-month-today-pill util-month-today-btn${isViewingToday ? ' is-active' : ''}`}
+          onClick={handleToday}
+          aria-label="Jump to Today"
+        >
+          {isViewingToday ? (
+            <img
+              src={coffeeCupIcon}
+              alt=""
+              aria-hidden="true"
+              className="today-btn-cup"
+            />
+          ) : (
+            <CornerDownRight size={14} strokeWidth={2.25} className="today-btn-icon" />
+          )}
+          
+          <span className="util-month-today-label">Today</span>
         </button>
       </div>
     </div>

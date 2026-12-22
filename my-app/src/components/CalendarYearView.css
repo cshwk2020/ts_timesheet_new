@@ -1,16 +1,28 @@
 /* ==========================================================================
    Calendar Year View — 4x3 Responsive Card Grid
    ========================================================================== */
-    
 .yv-wrapper {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  height: 100%;
-  padding: var(--space-5);
+  height: calc(100vh - var(--scroll-offset, 140px));
+  min-height: 420px;
   box-sizing: border-box;
   background: var(--surface-app);
   color: var(--ink-primary);
-  overflow: auto;
+  overflow: hidden;
+}
+
+.yv-scroll-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  padding: 0 var(--space-5) var(--space-5);
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .yv-loading {
@@ -24,6 +36,29 @@
   color: var(--ink-secondary);
 }
 
+.yv-refreshing {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--surface-card);
+  border: 1px solid var(--line-subtle);
+  font-size: 0.75rem;
+  color: var(--ink-secondary);
+  z-index: 60;
+}
+
+/* Pinned filter area: stays fixed at top while .yv-scroll-body scrolls */
+.yv-filter-area {
+  position: relative;
+  flex: 0 0 auto;
+  z-index: 25;
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  background: var(--surface-app);
+  border-bottom: 1px solid var(--line-subtle);
+}
+
 /* Filter bar */
 .yv-filter-bar {
   display: flex;
@@ -31,7 +66,6 @@
   justify-content: space-between;
   gap: 12px;
   padding: 10px 14px;
-  margin-bottom: var(--space-4);
   border: 1px solid var(--line-subtle);
   border-radius: 8px;
   background: var(--surface-card);
@@ -83,39 +117,120 @@
 }
 
 .yv-filter-caret {
-  transition: transform 0.2s ease;
-  font-size: 0.9rem;
+  transition: transform 0.22s ease;
+  font-size: 1.4rem;
   color: var(--ink-secondary);
+  line-height: 1;
 }
 
 .yv-filter-caret.is-open {
   transform: rotate(180deg);
 }
 
-/* Overlay filter panel */
+/* Animated push-down accordion */
+.yv-filter-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  transition:
+    grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    margin-top 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.yv-filter-collapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 8px;
+}
+
+.yv-filter-collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
 .yv-filter-panel {
-  position: absolute;
-  top: 64px;
-  left: var(--space-5);
-  right: var(--space-5);
-  z-index: 50;
   background: var(--surface-card);
   border: 1px solid var(--line-subtle);
   border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
   padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.yv-filter-options-col {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--line-subtle);
+  border-radius: 8px;
+  background: var(--surface-app);
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  max-height: 60vh;
-  overflow: auto;
+}
+
+.yv-filter-options-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line-subtle);
+  background: var(--surface-hover, var(--surface-card));
+}
+
+.yv-filter-options-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.yv-filter-types-box {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--line-subtle);
+  border-radius: 8px;
+  background: var(--surface-app);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.yv-filter-types-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line-subtle);
+  background: var(--surface-hover, var(--surface-card));
+}
+
+.yv-filter-types-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.yv-filter-count-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  background: var(--surface-app);
+  border: 1px solid var(--line-subtle);
 }
 
 .yv-filter-section-title {
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--ink-secondary);
-  margin-top: 8px;
 }
 
 .yv-filter-checkbox {
@@ -126,11 +241,63 @@
   cursor: pointer;
 }
 
+.yv-filter-type-viewport {
+  position: relative;
+}
+
 .yv-filter-type-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-left: 4px;
+  max-height: 176px;
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #8b5a3c #f3e6d8;
+  padding: 4px 0;
+}
+
+/* Always-visible coffee-toned scrollbar on WebKit/Chromium (overrides macOS overlay fade) */
+.yv-filter-type-list::-webkit-scrollbar {
+  width: 9px;
+}
+
+.yv-filter-type-list::-webkit-scrollbar-track {
+  background: #f3e6d8;
+  border-left: 1px solid var(--line-subtle);
+}
+
+.yv-filter-type-list::-webkit-scrollbar-thumb {
+  background: #8b5a3c;
+  border-radius: 999px;
+  border: 2px solid #f3e6d8;
+}
+
+.yv-filter-type-list::-webkit-scrollbar-thumb:hover {
+  background: #4a2815;
+}
+
+.yv-filter-scroll-fade {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  right: 9px;
+  bottom: 0;
+  height: 24px;
+  background: linear-gradient(
+    to bottom,
+    rgba(251, 245, 239, 0),
+    var(--surface-app)
+  );
+}
+
+.yv-filter-type-option {
+  padding: 6px 12px;
+  margin: 0;
+  border-radius: 0;
+}
+
+.yv-filter-type-option:hover {
+  background: var(--accent-bg);
 }
 
 .yv-filter-type-dot {
@@ -139,12 +306,21 @@
   border-radius: 50%;
   border: 1px solid var(--line-subtle);
   display: inline-block;
+  flex-shrink: 0;
+}
+
+.yv-filter-type-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .yv-filter-panel-actions {
+  grid-column: 1 / -1;
   display: flex;
   justify-content: flex-end;
-  margin-top: 8px;
+  gap: 8px;
 }
 
 .yv-filter-clear-btn {
@@ -157,48 +333,53 @@
   font-size: var(--fs-sm);
 }
 
-/* Wide desktop: 4 columns x 3 rows */
+@media (min-width: 768px) {
+  .yv-filter-panel {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 16px 20px;
+  }
+}
+
+/* Grid */
 .yv-grid {
   display: grid;
   width: 100%;
-  min-width: max-content;
-  grid-template-columns: repeat(4, minmax(var(--year-cell-min-width), 1fr));
+  min-width: 0;
+  grid-template-columns: repeat(4, minmax(var(--year-cell-min-width, 220px), 1fr));
   grid-auto-flow: row;
   gap: var(--space-5);
+  padding-top: var(--space-4);
   box-sizing: border-box;
 }
 
 @media (max-width: 1200px) {
   .yv-grid {
-    grid-template-columns: repeat(3, minmax(var(--year-cell-min-width), 1fr));
-    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(var(--year-cell-min-width, 220px), 1fr));
   }
 }
 
 @media (max-width: 900px) {
   .yv-grid {
-    grid-template-columns: repeat(2, minmax(var(--year-cell-min-width), 1fr));
-    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(var(--year-cell-min-width, 220px), 1fr));
   }
 }
 
 @media (max-width: 600px) {
   .yv-wrapper {
-    padding: var(--space-4);
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    height: calc(100vh - var(--scroll-offset, 120px));
+  }
+
+  .yv-filter-area {
+    padding: var(--space-4) var(--space-4) var(--space-3);
+  }
+
+  .yv-scroll-body {
+    padding: 0 var(--space-4) var(--space-4);
   }
 
   .yv-grid {
-    min-width: var(--year-cell-min-width);
-    grid-template-columns: minmax(var(--year-cell-min-width), 1fr);
-    grid-auto-flow: row;
+    min-width: var(--year-cell-min-width, 220px);
+    grid-template-columns: minmax(var(--year-cell-min-width, 220px), 1fr);
     gap: var(--space-4);
-  }
-
-  .yv-filter-panel {
-    top: 56px;
-    left: var(--space-3);
-    right: var(--space-3);
   }
 }

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { CalendarCell } from './CalendarCell';
+import coffeeCupIcon from '../assets/coffee_cup_icon.png';
 import type { Task } from '../types';
+import { isTodayDate } from '../utils/dateUtils';
 
 interface Props {
   date: Date;
@@ -10,6 +12,7 @@ interface Props {
   onCellClick: (date: Date, hour: number) => void;
   onTaskClick: (task: Task) => void;
 }
+
 
 export const CalendarMonthCell: React.FC<Props> = ({
   date,
@@ -22,6 +25,8 @@ export const CalendarMonthCell: React.FC<Props> = ({
   const [hoverPercent, setHoverPercent] = useState<number>(0);
   const [mousePos, setMousePos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState<boolean>(false);
+
+  const isToday = isTodayDate(date);
 
   const calcHourFromEvent = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -68,7 +73,11 @@ export const CalendarMonthCell: React.FC<Props> = ({
       : null;
 
   return (
-    <div className={`month-cell ${!isCurrentMonth ? 'disabled' : ''}`}>
+    <div
+      className={`month-cell ${!isCurrentMonth ? 'disabled' : ''} ${
+        isToday ? 'is-today' : ''
+      }`}
+    >
       <div className="month-cell-top">
         <div
           className={`month-time-bar ${isDragging ? 'is-dragging' : ''}`}
@@ -89,8 +98,20 @@ export const CalendarMonthCell: React.FC<Props> = ({
           </span>
         </div>
 
-        <div className="month-date-number">
-          <span>{date.getDate()}</span>
+        <div className={`month-date-number ${isToday ? 'is-today' : ''}`}>
+          {isToday ? (
+            <span className="month-today-cup-badge" aria-label={`Today, ${date.getDate()}`}>
+              <img
+                src={coffeeCupIcon}
+                alt=""
+                aria-hidden="true"
+                className="month-today-cup-img"
+              />
+              <span className="month-today-cup-day">{date.getDate()}</span>
+            </span>
+          ) : (
+            <span>{date.getDate()}</span>
+          )}
           {date.getDate() === 1 && (
             <span className="month-name-label">
               {date.toLocaleDateString(undefined, { month: 'short' })}

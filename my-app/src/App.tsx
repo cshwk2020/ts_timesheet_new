@@ -8,7 +8,6 @@ import { CookieBanner } from './components/CookieBanner';
 import { ConsentBlocked } from './components/ConsentBlocked';
 import CalendarMain from './components/CalendarMain';
  
-
 const CONSENT_KEY = 'timesheet_consent_v2';
 
 function App() {

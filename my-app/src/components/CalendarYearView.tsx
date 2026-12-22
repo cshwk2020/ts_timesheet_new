@@ -1,10 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { type RootState } from '../reducers';
 import { fetchYearStatsAsync, setStatsFilters } from '../actions/statsThunks';
 import { CalendarYearCell, type MonthStatItem } from './CalendarYearCell';
 import './CalendarYearView.css';
- 
+
 interface StatsFiltersShape {
   includeZeroDifficulty: boolean;
   allTaskTypes: boolean;
@@ -28,10 +28,21 @@ export const CalendarYearView: React.FC = () => {
   };
 
   const [isPanelOpen, setIsPanelOpen] = useState(false);
-  const [draftFilters, setDraftFilters] = useState<StatsFiltersShape>(appliedFilters);
+  const [isAtListBottom, setIsAtListBottom] = useState(false);
   const filterAreaRef = useRef<HTMLDivElement>(null);
+  const typeListRef = useRef<HTMLDivElement>(null);
+  const scrollBodyRef = useRef<HTMLDivElement>(null);
+  const savedScrollTopRef = useRef<number>(0);
+  const shouldRestoreScrollRef = useRef<boolean>(false);
 
-  // Fetch only when APPLIED filters change
+  const captureScrollPosition = () => {
+    if (scrollBodyRef.current) {
+      savedScrollTopRef.current = scrollBodyRef.current.scrollTop;
+      shouldRestoreScrollRef.current = true;
+    }
+  };
+
+  // Fetch immediately whenever APPLIED filters change
   useEffect(() => {
     dispatch(fetchYearStatsAsync(currentYear, appliedFilters) as any);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -43,42 +54,51 @@ export const CalendarYearView: React.FC = () => {
     appliedFilters.taskTypeIds.join(','),
   ]);
 
-  // When opening the panel, initialize draft from applied
-  useEffect(() => {
-    if (isPanelOpen) {
-      setDraftFilters(appliedFilters);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPanelOpen]);
+  // Restore calendar scroll position after stats re-render (e.g. staying on December)
+  useLayoutEffect(() => {
+    if (!shouldRestoreScrollRef.current) return;
+    const el = scrollBodyRef.current;
+    if (!el) return;
 
-  const commitAndClose = () => {
-    setIsPanelOpen(false);
-    // Only dispatch if draft differs from applied
-    const same =
-      draftFilters.includeZeroDifficulty === appliedFilters.includeZeroDifficulty &&
-      draftFilters.allTaskTypes === appliedFilters.allTaskTypes &&
-      draftFilters.taskTypeIds.join(',') === appliedFilters.taskTypeIds.join(',');
+    el.scrollTop = savedScrollTopRef.current;
+    const raf = requestAnimationFrame(() => {
+      if (scrollBodyRef.current) {
+        scrollBodyRef.current.scrollTop = savedScrollTopRef.current;
+      }
+      shouldRestoreScrollRef.current = false;
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [stats, isLoading]);
 
-    if (!same) {
-      dispatch(setStatsFilters(draftFilters));
-    }
+  const updateListScrollState = () => {
+    const el = typeListRef.current;
+    if (!el) return;
+    const hasOverflow = el.scrollHeight > el.clientHeight + 2;
+    const atBottom = !hasOverflow || el.scrollTop + el.clientHeight >= el.scrollHeight - 4;
+    setIsAtListBottom(atBottom);
   };
 
-  // Close on outside click → commit draft
+  useEffect(() => {
+    if (!isPanelOpen) return;
+    const raf = requestAnimationFrame(updateListScrollState);
+    return () => cancelAnimationFrame(raf);
+  }, [isPanelOpen, taskTypes.length]);
+
+  // Outside click -> close accordion (filters are already applied live)
   useEffect(() => {
     if (!isPanelOpen) return;
     const handleOutside = (e: MouseEvent) => {
       if (filterAreaRef.current && !filterAreaRef.current.contains(e.target as Node)) {
-        commitAndClose();
+        setIsPanelOpen(false);
       }
     };
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPanelOpen, draftFilters, appliedFilters]);
+  }, [isPanelOpen]);
 
-  const allTaskTypes = draftFilters.allTaskTypes;
-  const selectedIds = draftFilters.taskTypeIds;
+  const allTaskTypes = appliedFilters.allTaskTypes;
+  const selectedIds = appliedFilters.taskTypeIds;
+  const selectedCount = allTaskTypes ? taskTypes.length : selectedIds.length;
 
   const summaryParts: string[] = [];
   summaryParts.push(
@@ -101,10 +121,15 @@ export const CalendarYearView: React.FC = () => {
     appliedFilters.allTaskTypes &&
     appliedFilters.taskTypeIds.length === 0;
 
+  const applyFilters = (next: StatsFiltersShape) => {
+    captureScrollPosition();
+    dispatch(setStatsFilters(next));
+  };
+
   const toggleTaskType = (id: string) => {
     if (allTaskTypes) {
-      setDraftFilters({
-        ...draftFilters,
+      applyFilters({
+        ...appliedFilters,
         allTaskTypes: false,
         taskTypeIds: [id],
       });
@@ -112,35 +137,35 @@ export const CalendarYearView: React.FC = () => {
     }
 
     const exists = selectedIds.includes(id);
-    const next = exists
+    const nextIds = exists
       ? selectedIds.filter((x) => x !== id)
       : [...selectedIds, id];
 
-    setDraftFilters({
-      ...draftFilters,
+    applyFilters({
+      ...appliedFilters,
       allTaskTypes: false,
-      taskTypeIds: next,
+      taskTypeIds: nextIds,
     });
   };
 
   const handleAllTaskTypes = (checked: boolean) => {
     if (checked) {
-      setDraftFilters({
-        ...draftFilters,
+      applyFilters({
+        ...appliedFilters,
         allTaskTypes: true,
         taskTypeIds: [],
       });
     } else {
-      setDraftFilters({
-        ...draftFilters,
+      applyFilters({
+        ...appliedFilters,
         allTaskTypes: false,
         taskTypeIds: [],
       });
     }
   };
 
-  const handleClearDraft = () => {
-    setDraftFilters({
+  const handleClearFilters = () => {
+    applyFilters({
       includeZeroDifficulty: true,
       allTaskTypes: true,
       taskTypeIds: [],
@@ -149,19 +174,19 @@ export const CalendarYearView: React.FC = () => {
 
   const handleClearImmediate = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const cleared = {
-      includeZeroDifficulty: true,
-      allTaskTypes: true,
-      taskTypeIds: [],
-    };
-    setDraftFilters(cleared);
-    dispatch(setStatsFilters(cleared));
+    handleClearFilters();
   };
+
+  const monthStats = (stats as MonthStatItem[]) || [];
+  const hasExistingData = monthStats.length > 0;
 
   return (
     <div className="yv-wrapper">
-      <div ref={filterAreaRef}>
-        <div className="yv-filter-bar" onClick={() => (isPanelOpen ? commitAndClose() : setIsPanelOpen(true))}>
+      <div className="yv-filter-area" ref={filterAreaRef}>
+        <div
+          className="yv-filter-bar"
+          onClick={() => setIsPanelOpen((prev) => !prev)}
+        >
           <div className="yv-filter-summary">
             {!isDefaultFilters && <span className="yv-filter-dot" />}
             <span>Filters: {summaryText}</span>
@@ -180,77 +205,132 @@ export const CalendarYearView: React.FC = () => {
           </div>
         </div>
 
-        {isPanelOpen && (
-          <div className="yv-filter-panel" onClick={(e) => e.stopPropagation()}>
-            <label className="yv-filter-checkbox">
-              <input
-                type="checkbox"
-                checked={draftFilters.includeZeroDifficulty}
-                onChange={(e) =>
-                  setDraftFilters({
-                    ...draftFilters,
-                    includeZeroDifficulty: e.target.checked,
-                  })
-                }
-              />
-              Include 0-difficulty tasks
-            </label>
-
-            <div className="yv-filter-section-title">Task Types</div>
-
-            <label className="yv-filter-checkbox">
-              <input
-                type="checkbox"
-                checked={allTaskTypes}
-                onChange={(e) => handleAllTaskTypes(e.target.checked)}
-              />
-              All Task Types
-            </label>
-
-            <div className="yv-filter-type-list">
-              {taskTypes.map((t) => {
-                const isChecked = allTaskTypes || selectedIds.includes(t.id);
-                return (
-                  <label key={t.id} className="yv-filter-checkbox">
+        <div
+          className={`yv-filter-collapse ${isPanelOpen ? 'is-open' : ''}`}
+          aria-hidden={!isPanelOpen}
+        >
+          <div className="yv-filter-collapse-inner">
+            <div className="yv-filter-panel" onClick={(e) => e.stopPropagation()}>
+              <div className="yv-filter-options-col">
+                <div className="yv-filter-options-header">
+                  <span className="yv-filter-section-title">Difficulty</span>
+                </div>
+                <div className="yv-filter-options-body">
+                  <label className="yv-filter-checkbox">
                     <input
                       type="checkbox"
-                      checked={isChecked}
-                      onChange={() => toggleTaskType(t.id)}
+                      checked={appliedFilters.includeZeroDifficulty}
+                      onChange={(e) =>
+                        applyFilters({
+                          ...appliedFilters,
+                          includeZeroDifficulty: e.target.checked,
+                        })
+                      }
                     />
-                    <span
-                      className="yv-filter-type-dot"
-                      style={{ backgroundColor: t.color || '#ccc' }}
-                    />
-                    {t.name}
+                    Include 0-difficulty tasks
                   </label>
-                );
-              })}
-            </div>
+                </div>
+              </div>
 
-            <div className="yv-filter-panel-actions">
-              <button type="button" onClick={handleClearDraft} className="yv-filter-clear-btn">
-                Clear Filters
-              </button>
-              <button type="button" onClick={commitAndClose} className="yv-filter-clear-btn">
-                Apply
-              </button>
+              <div className="yv-filter-types-box">
+                <div className="yv-filter-types-header">
+                  <div className="yv-filter-types-title-group">
+                    <span className="yv-filter-section-title">Task Types</span>
+                    <span className="yv-filter-count-pill">
+                      {selectedCount}/{taskTypes.length}
+                    </span>
+                  </div>
+                  <label className="yv-filter-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={allTaskTypes}
+                      onChange={(e) => handleAllTaskTypes(e.target.checked)}
+                    />
+                    All Task Types
+                  </label>
+                </div>
+
+                <div className="yv-filter-type-viewport">
+                  <div
+                    ref={typeListRef}
+                    onScroll={updateListScrollState}
+                    className="yv-filter-type-list"
+                    role="listbox"
+                    aria-multiselectable="true"
+                    aria-label="Task Types"
+                  >
+                    {taskTypes.map((t) => {
+                      const isChecked = allTaskTypes || selectedIds.includes(t.id);
+                      return (
+                        <label
+                          key={t.id}
+                          role="option"
+                          aria-selected={isChecked}
+                          className="yv-filter-checkbox yv-filter-type-option"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => toggleTaskType(t.id)}
+                          />
+                          <span
+                            className="yv-filter-type-dot"
+                            style={{ backgroundColor: t.color || '#ccc' }}
+                          />
+                          <span className="yv-filter-type-name">{t.name}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  {!isAtListBottom && (
+                    <div className="yv-filter-scroll-fade" aria-hidden="true" />
+                  )}
+                </div>
+              </div>
+
+              <div className="yv-filter-panel-actions">
+                <button type="button" onClick={handleClearFilters} className="yv-filter-clear-btn">
+                  Clear Filters
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsPanelOpen(false)}
+                  className="yv-filter-clear-btn"
+                >
+                  Done
+                </button>
+              </div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        ref={scrollBodyRef}
+        className="yv-scroll-body"
+        onScroll={() => {
+          if (scrollBodyRef.current && !shouldRestoreScrollRef.current) {
+            savedScrollTopRef.current = scrollBodyRef.current.scrollTop;
+          }
+        }}
+      >
+        {isLoading && !hasExistingData ? (
+          <div className="yv-loading">Loading Year Statistics...</div>
+        ) : (
+          <div className={`yv-grid ${isLoading ? 'is-refreshing' : ''}`}>
+            {monthStats.map((month) => (
+              <CalendarYearCell
+                key={month.month_number}
+                month={month}
+                currentYear={currentYear}
+              />
+            ))}
           </div>
         )}
       </div>
 
-      {isLoading ? (
-        <div className="yv-loading">Loading Year Statistics...</div>
-      ) : (
-        <div className="yv-grid">
-          {(stats as MonthStatItem[]).map((month) => (
-            <CalendarYearCell
-              key={month.month_number}
-              month={month}
-              currentYear={currentYear}
-            />
-          ))}
-        </div>
+      {isLoading && hasExistingData && (
+        <div className="yv-refreshing">Updating...</div>
       )}
     </div>
   );

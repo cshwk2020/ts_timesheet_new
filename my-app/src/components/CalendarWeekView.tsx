@@ -2,6 +2,8 @@ import React, { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { type RootState } from '../reducers';
 import type { Task } from '../types';
+import { isTodayDate } from '../utils/dateUtils';
+import coffeeCupIcon from '../assets/coffee_cup_icon.png';
 import './CalendarNavHeader.css';
 import './CalendarWeekView.css';
 import { CalendarCell } from './CalendarCell';
@@ -53,7 +55,7 @@ const CalendarWeekView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
           <div className="wv-row wv-header-row">
             <div className="wv-corner" />
             {weekDays.map((day) => {
-              const isToday = day.toDateString() === new Date().toDateString();
+              const isToday = isTodayDate(day);
               return (
                 <div
                   key={day.toISOString()}
@@ -62,7 +64,22 @@ const CalendarWeekView: React.FC<Props> = ({ onCellClick, onTaskClick }) => {
                   <span className="wv-day-name">
                     {day.toLocaleDateString(undefined, { weekday: 'short' })}
                   </span>
-                  <span className="wv-day-num">{day.getDate()}</span>
+                  {isToday ? (
+                    <span
+                      className="wv-today-cup-group"
+                      aria-label={`Today, ${day.getDate()}`}
+                    >
+                      <img
+                        src={coffeeCupIcon}
+                        alt=""
+                        aria-hidden="true"
+                        className="wv-today-cup-img"
+                      />
+                      <span className="wv-day-num">{day.getDate()}</span>
+                    </span>
+                  ) : (
+                    <span className="wv-day-num">{day.getDate()}</span>
+                  )}
                 </div>
               );
             })}

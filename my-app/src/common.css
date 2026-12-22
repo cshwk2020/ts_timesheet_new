@@ -1,4 +1,68 @@
  
+.util-month-today-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px 2px 6px;
+  border-radius: var(--radius-pill, 999px);
+  border: 1.5px solid #4a2815;
+  background: #fbf5ef;
+  color: #2c180c;
+  font-family: inherit;
+  font-size: var(--fs-sm, 0.875rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: var(--shadow-xs);
+}
+
+.util-month-today-img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.util-month-today-label {
+  line-height: 1;
+  pointer-events: none;
+}
+
+.util-month-today-btn {
+  appearance: none;
+  height: 32px;
+  padding: 0 12px 0 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    background-color var(--dur-fast, 120ms) var(--ease-out, ease-out),
+    box-shadow var(--dur-fast, 120ms) var(--ease-out),
+    transform var(--dur-fast, 120ms) var(--ease-out);
+}
+
+.util-month-today-btn:hover {
+  background: #f3e6d8;
+  border: 1px solid #4a2815;
+}
+
+.util-month-today-btn:active {
+  transform: translateY(1px);
+  background: #ead7c3;
+}
+
+.util-month-today-btn:focus-visible {
+  outline: 2px solid #4a2815;
+  outline-offset: 2px;
+}
+
+.util-month-today-btn.is-active {
+  background: #f3e6d8;
+}
+
+
 .util-vertical-center {
   display: flex;
   align-items: center;

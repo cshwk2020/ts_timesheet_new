@@ -143,6 +143,40 @@
   user-select: none;
 }
 
+.month-date-number.is-today {
+  align-items: center;
+}
+
+.month-today-cup-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px 2px 4px;
+  border-radius: var(--radius-pill, 999px);
+  border: 1.5px solid transparent;
+  background: #fbf5ef;
+  box-shadow: var(--shadow-xs);
+}
+
+.month-today-cup-img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.month-today-cup-day {
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: #2c180c;
+  pointer-events: none;
+}
+
 .month-name-label {
   font-family: inherit;
   font-size: var(--fs-2xs);

@@ -171,6 +171,22 @@
   justify-content: center;
 }
 
+
+.today-btn-cup {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.today-btn.is-active {
+  background: #f3e6d8;
+  opacity: 1;
+}
+
+/*
 .today-btn {
   appearance: none;
   background: transparent;
@@ -188,6 +204,7 @@
   border-color: var(--accent);
   color: var(--accent);
 }
+*/
 
 /* =========================================
    SPINNER ICON
