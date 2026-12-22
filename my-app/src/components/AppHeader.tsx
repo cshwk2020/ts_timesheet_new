@@ -11,7 +11,6 @@ import { Menu, Settings, X, RefreshCw, UserCheck } from 'lucide-react';
 import coffeeCupIcon from '../assets/coffee_cup_icon.png';
 import './AppHeader.css';
 
-
 function readStoredUsername(): string | null {
   try {
     const raw = localStorage.getItem('user_info');
@@ -92,7 +91,11 @@ export const AppHeader = () => {
 
           {isMenuOpen && (
             <div className="nav-dropdown" role="menu">
-              <div className="dropdown-user-header" title={currentUsername}>
+              <div
+                className="dropdown-user-header"
+                title={currentUsername}
+                aria-disabled="true"
+              >
                 <UserCheck size={16} className="dropdown-user-icon" />
                 <div className="dropdown-user-meta">
                   <span className="dropdown-user-label">Signed in as</span>
@@ -100,12 +103,21 @@ export const AppHeader = () => {
                 </div>
               </div>
 
-              <button type="button" className="nav-item" role="menuitem" onClick={handleOpenTaskTypes}>
+              <button
+                type="button"
+                className="nav-item"
+                role="menuitem"
+                onClick={handleOpenTaskTypes}
+              >
                 <Settings size={16} />
                 Manage Task Types
               </button>
-              <button type="button" className="dropdown-logout" role="menuitem" onClick={handleLogoutClick}>
-
+              <button
+                type="button"
+                className="dropdown-logout"
+                role="menuitem"
+                onClick={handleLogoutClick}
+              >
                 <img
                   src={coffeeCupIcon}
                   alt=""

@@ -191,11 +191,11 @@
 
 .addon-sprig {
   z-index: 1;
-  top: 26px;
-  left: -68px;
-  width: 96px;
+  top: -55px;
+  left: -90px;
+  width: 164px;
   opacity: 0.42;
-  transform: rotate(-18deg);
+  transform: rotate(-68deg);
 }
 
 .addon-cup {
@@ -231,8 +231,5 @@
     left: -14px;
   }
 
-  .addon-sprig {
-    width: 72px;
-    left: -32px;
-  }
+ 
 }

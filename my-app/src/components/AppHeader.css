@@ -141,40 +141,43 @@
   cursor: not-allowed;
 }
 
-
 /* Top-Left Popup Menu */
 .nav-dropdown {
   position: absolute;
   top: calc(var(--header-height) - var(--space-2));
   left: 0;
   background: var(--surface-card);
-  border: 1px solid var(--line-subtle);
+  border: 1px solid var(--line-strong, var(--line-subtle));
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
-  min-width: 220px;
+  min-width: 232px;
   max-width: 280px;
   display: flex;
   flex-direction: column;
-  padding: var(--space-2);
-  gap: var(--space-1);
+  padding: var(--space-3);
+  gap: var(--space-2);
   z-index: 200;
   animation: navDropdownIn var(--dur-base) var(--ease-out);
 }
 
+/* Non-interactive header: clearly distinct from bordered buttons below */
 .dropdown-user-header {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  margin-bottom: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: 2px;
   border-bottom: 1px solid var(--line-subtle);
   background: var(--surface-inset);
   border-radius: var(--radius-sm);
   min-width: 0;
+  cursor: default;
+  user-select: none;
+  pointer-events: none;
 }
 
 .dropdown-user-icon {
-  color: var(--accent);
+  color: var(--ink-secondary);
   flex-shrink: 0;
 }
 
@@ -208,44 +211,69 @@
   pointer-events: none;
 }
 
+/* Bordered, interactive action buttons */
 .nav-item,
 .dropdown-logout {
   appearance: none;
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
   width: 100%;
+  box-sizing: border-box;
   padding: var(--space-3) var(--space-4);
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-sm);
-  color: var(--ink-primary);
+  background: var(--surface-card);
+  border: 1px solid var(--line-strong, var(--line-subtle));
+  border-radius: var(--radius-md);
+  color: var(--ink-heading);
   font-family: inherit;
   font-size: var(--fs-sm);
   font-weight: 500;
   cursor: pointer;
   text-align: left;
+  box-shadow: var(--shadow-xs);
   transition:
     background-color var(--dur-base) var(--ease-out),
-    color var(--dur-base) var(--ease-out);
+    color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .nav-item:hover {
   background: var(--accent-bg);
+  border-color: var(--accent);
   color: var(--accent);
+ 
+}
+
+.nav-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.nav-item:active {
+  transform: translateY(1px);
 }
 
 .dropdown-logout {
   color: var(--status-danger);
-  border-top: 1px solid var(--line-subtle);
-  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
-  margin-top: var(--space-1);
-  padding-top: var(--space-3);
+  border-color: var(--status-danger-border, var(--line-strong, var(--line-subtle)));
+  margin-top: 2px;
 }
 
 .dropdown-logout:hover {
   background: var(--status-danger-bg);
+  border-color: var(--status-danger);
   color: var(--status-danger);
+}
+
+.dropdown-logout:focus-visible {
+  outline: 2px solid var(--status-danger);
+  outline-offset: 1px;
+}
+
+.dropdown-logout:active {
+  transform: translateY(1px);
 }
 
 /* View Switcher Segmented Control */
