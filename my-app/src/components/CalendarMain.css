@@ -8,6 +8,11 @@
   margin: 0 auto;
   padding: 0 16px;
   box-sizing: border-box;
+  overflow-y: auto;
+
+ 
+  height: 100dvh;
+  overflow-y: auto;
 }
 
 .calendar-sync-banner {

@@ -32,6 +32,9 @@
   transform: translateY(100%);
   transition: transform var(--dur-drawer, 0.28s) var(--ease-out, ease-out);
   pointer-events: none;
+
+  /* 2026_2027 */
+  visibility: hidden;
 }
 
 .command-bar-wrapper.open {

@@ -103,7 +103,7 @@ const CalendarMain: React.FC = () => {
         className={`view-container view-container--mode-${viewMode} ${
           isLoading ? 'view-container--loading' : ''
         }`}
-        style={{ paddingBottom: '100px' }}
+        style={{ paddingBottom: isBarOpen ? '100px' : '24px' }}
       >
         {viewMode === 'day' && (
           <CalendarDayView
@@ -128,13 +128,15 @@ const CalendarMain: React.FC = () => {
 
       
 
-      <TaskCommandBar
-        isOpen={isBarOpen}
-        onClose={handleCloseBar}
-        selectedDate={clickedDate}
-        selectedHour={clickedHour}
-        editingTask={editingTask}
-      />
+      {
+        isBarOpen && <TaskCommandBar
+          isOpen={isBarOpen}
+          onClose={handleCloseBar}
+          selectedDate={clickedDate}
+          selectedHour={clickedHour}
+          editingTask={editingTask}
+        />
+      }
 
       <TaskTypeManager />
     </div>
