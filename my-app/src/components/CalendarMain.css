@@ -41,6 +41,7 @@
   transition: opacity 0.2s ease;
 }
 
+
 .view-container--loading {
   opacity: 0.72;
 }

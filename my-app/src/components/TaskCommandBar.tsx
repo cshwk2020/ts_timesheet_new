@@ -307,7 +307,7 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
                 </div>
                 <TimeSelect
                   idPrefix="task-start"
-                  label="Start Time"
+                  label=" "
                   value={startDateTime}
                   onChange={setStartDateTime}
                 />
@@ -328,7 +328,7 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
                 </div>
                 <TimeSelect
                   idPrefix="task-end"
-                  label="End Time"
+                  label=" "
                   value={endDateTime}
                   onChange={setEndDateTime}
                 />
