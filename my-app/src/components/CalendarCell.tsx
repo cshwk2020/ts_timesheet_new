@@ -10,7 +10,7 @@ import { setError } from '../actions/errorActions';
 import { StarRating } from './StarRating';
 import './CalendarCell.css';
 import '../common.css';
-import type { RootState } from '../reducers';
+
 
 const DEFAULT_COFFEE_COLOR = '#4a2815';
 
@@ -77,8 +77,9 @@ export const CalendarCell: React.FC<CalendarCellProps> = ({
   onTaskClick,
 }) => {
   const dispatch = useDispatch();
-  const { isLoading: isGlobalSyncing } = useSelector((state: RootState) => state.ui);
-  
+  //const { isLoading: isGlobalSyncing } = useSelector((state: RootState) => state.ui);
+ 
+
   const [isHovered, setIsHovered] = useState(false);
 
   const taskTypes: TaskType[] = useSelector((state: any) =>
@@ -176,18 +177,18 @@ export const CalendarCell: React.FC<CalendarCellProps> = ({
   task.syncStatus === 'success' ||
   task.syncStatus === 'error';
 
-const syncIndicator =
-  isGlobalSyncing || hasSyncStatus ? (
+ 
+  const syncIndicator = hasSyncStatus ? (
     <div className="task-sync-indicator">
-      {(isGlobalSyncing || task.syncStatus === 'saving') && (
+      {task.syncStatus === 'saving' && (
         <Loader2 size={16} className="nav-spinner-icon" />
       )}
 
-      {!isGlobalSyncing && task.syncStatus === 'success' && (
+      {task.syncStatus === 'success' && (
         <CheckCircle size={15} className="icon-sync-success" />
       )}
 
-      {!isGlobalSyncing && task.syncStatus === 'error' && (
+      {task.syncStatus === 'error' && (
         <div className="sync-error-group">
           <XCircle size={15} className="icon-sync-error" />
           <button
@@ -202,6 +203,7 @@ const syncIndicator =
       )}
     </div>
   ) : null;
+
 
 
   /*
