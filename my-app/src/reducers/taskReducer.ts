@@ -26,6 +26,8 @@ const initialState: TaskState = {
   taskTypes: [],
 };
 
+const byStartAsc = (a: Task, b: Task) => a.from_timestamp - b.from_timestamp;
+
 const taskReducer = (
   state = initialState,
   action: TaskAction
@@ -36,7 +38,7 @@ const taskReducer = (
 
       return {
         ...state,
-        tasks: [...state.tasks, action.payload],
+        tasks: [...state.tasks, action.payload].sort(byStartAsc),
       };
 
     case UPDATE_TASK:
@@ -51,7 +53,7 @@ const taskReducer = (
     case DELETE_TASK:
       return {
         ...state,
-        tasks: state.tasks.filter((t) => t.id !== action.payload),
+        tasks: state.tasks.filter((t) => t.id !== action.payload).sort(byStartAsc),
       };
 
     case SET_TASK_TYPES:
@@ -104,7 +106,7 @@ const taskReducer = (
       // If server returns [], the UI correctly reflects the deletion for this window!
       return {
         ...state,
-        tasks: [...tasksOutsideRange, ...newTasks], 
+        tasks: [...tasksOutsideRange, ...newTasks].sort(byStartAsc), 
       };
 
 
