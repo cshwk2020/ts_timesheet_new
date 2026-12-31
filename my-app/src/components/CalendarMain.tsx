@@ -44,6 +44,9 @@ const CalendarMain: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const { user } = useSelector((state: RootState) => state.auth);
 
+ 
+ 
+
   useEffect(() => {
     if (!user) return;
     setIsLoading(true);
@@ -122,6 +125,8 @@ const CalendarMain: React.FC = () => {
         )}
         {viewMode === 'year' && <CalendarYearView />}
       </div>
+
+      
 
       <TaskCommandBar
         isOpen={isBarOpen}

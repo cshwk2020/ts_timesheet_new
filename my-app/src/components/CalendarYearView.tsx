@@ -42,6 +42,38 @@ export const CalendarYearView: React.FC = () => {
     }
   };
 
+
+
+    //  
+    const scrollToCurrentMonthRef = useRef<HTMLDivElement | null>(null);
+
+    const handleScrollToCurrent = () => {
+      const container = scrollBodyRef.current;
+      const target = scrollToCurrentMonthRef.current;
+      if (!container || !target) return;
+
+      const containerRect = container.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+
+      // Scroll the nested .yv-scroll-body so the current month card is centered
+      const targetTop =
+        container.scrollTop +
+        (targetRect.top - containerRect.top) -
+        container.clientHeight / 2 +
+        targetRect.height / 2;
+
+      container.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: 'smooth',
+      });
+
+      // Keep savedScrollTopRef in sync so the restore effect doesn't fight it
+      savedScrollTopRef.current = Math.max(0, targetTop);
+    };
+
+
+
+
   // Fetch immediately whenever APPLIED filters change
   useEffect(() => {
     dispatch(fetchYearStatsAsync(currentYear, appliedFilters) as any);
@@ -314,20 +346,45 @@ export const CalendarYearView: React.FC = () => {
           }
         }}
       >
+
+
+         {/* FAB as sibling of scroll body — fixed to viewport */}
+      <button
+        type="button"
+        className="yv-scroll-fab"
+        aria-label="Scroll to current month"
+        onClick={handleScrollToCurrent}
+      >
+        ↓
+      </button>
+
+
         {isLoading && !hasExistingData ? (
           <div className="yv-loading">Loading Year Statistics...</div>
         ) : (
           <div className={`yv-grid ${isLoading ? 'is-refreshing' : ''}`}>
-            {monthStats.map((month) => (
-              <CalendarYearCell
-                key={month.month_number}
-                month={month}
-                currentYear={currentYear}
-              />
-            ))}
+            {monthStats.map((month) => {
+              const isCurrentMonth =
+                currentYear === new Date().getFullYear() &&
+                month.month_number === new Date().getMonth() + 1;
+
+              return (
+                <div
+                  key={month.month_number}
+                  ref={isCurrentMonth ? scrollToCurrentMonthRef : undefined}
+                >
+                  <CalendarYearCell
+                    month={month}
+                    currentYear={currentYear}
+                  />
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
+
+       
 
       {isLoading && hasExistingData && (
         <div className="yv-refreshing">Updating...</div>
