@@ -42,8 +42,7 @@ const TimeSelect: React.FC<TimeSelectProps> = ({ idPrefix, value, onChange, labe
   const hour24 = value.getHours();
   const isPm = hour24 >= 12;
   const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
-  // Snap existing minutes to nearest 5-min step for display
-  const minute = Math.round(value.getMinutes() / 5) * 5 % 60;
+  const minute = (Math.round(value.getMinutes() / 5) * 5) % 60;
 
   const update = (h12: number, min: number, pm: boolean) => {
     const next = new Date(value);
@@ -55,9 +54,9 @@ const TimeSelect: React.FC<TimeSelectProps> = ({ idPrefix, value, onChange, labe
   };
 
   return (
-    <div className="time-group">
+    <>
       <label htmlFor={`${idPrefix}-hour`}>{label}</label>
-      <div className="time-inputs time-select-row">
+      <div className="time-inputs">
         <select
           id={`${idPrefix}-hour`}
           className="time-select"
@@ -91,7 +90,7 @@ const TimeSelect: React.FC<TimeSelectProps> = ({ idPrefix, value, onChange, labe
           <option value="PM">PM</option>
         </select>
       </div>
-    </div>
+    </>
   );
 };
 
@@ -107,7 +106,6 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
   const allTasks = useSelector((state: RootState) => state.tasks.tasks);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  // Form State
   const [details, setDetails] = useState('');
   const [typeId, setTypeId] = useState('');
   const [isDone, setIsDone] = useState(false);
@@ -215,7 +213,6 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
     if (isSaving) return;
     if (!details.trim() || !typeId) return;
 
-    // Guard against reversed time range (end <= start)
     if (endDateTime.getTime() <= startDateTime.getTime()) {
       dispatch(setError('End time must be after start time.'));
       return;
@@ -296,29 +293,17 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="time-section">
-              <TimeSelect
-                idPrefix="task-start"
-                label="Start"
-                value={startDateTime}
-                onChange={setStartDateTime}
-              />
-
-              <span className="time-arrow">➔</span>
-
-              <TimeSelect
-                idPrefix="task-end"
-                label="End"
-                value={endDateTime}
-                onChange={setEndDateTime}
-              />
-            </div>
-
-            <div className="date-section">
+              {/* Start: time selects + date input grouped together */}
               <div className="time-group">
-                <label htmlFor="task-start-date">Start Date</label>
+                <TimeSelect
+                  idPrefix="task-start"
+                  label="Start"
+                  value={startDateTime}
+                  onChange={setStartDateTime}
+                />
                 <input
-                  id="task-start-date"
                   type="date"
+                  aria-label="Start date"
                   className="date-input"
                   value={toDateStr(startDateTime)}
                   onChange={handleStartDateChange}
@@ -327,11 +312,17 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
 
               <span className="time-arrow">➔</span>
 
+              {/* End: time selects + date input grouped together */}
               <div className="time-group">
-                <label htmlFor="task-end-date">End Date</label>
+                <TimeSelect
+                  idPrefix="task-end"
+                  label="End"
+                  value={endDateTime}
+                  onChange={setEndDateTime}
+                />
                 <input
-                  id="task-end-date"
                   type="date"
+                  aria-label="End date"
                   className="date-input"
                   value={toDateStr(endDateTime)}
                   onChange={handleEndDateChange}
