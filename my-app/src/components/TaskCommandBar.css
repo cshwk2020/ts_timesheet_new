@@ -42,8 +42,10 @@
 /* 3. Drawer Surface */
 .command-bar-content {
   width: 100%;
+  max-width: 100%;
   max-height: 85dvh;
   overflow-y: auto;
+  overflow-x: hidden;
   opacity: 1;
   background: var(--surface-card, #ffffff);
   color: var(--ink-primary, #2b1d12);
@@ -63,6 +65,7 @@
   padding: var(--space-5, 20px) var(--space-6, 24px)
     calc(var(--space-6, 24px) + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
+  min-width: 0;
 }
 
 /* Flatten wrapper divs into direct grid children */
@@ -72,27 +75,51 @@
 }
 
 /* =========================================
-   GRID AREAS
+   TIME & DATE SECTION
    ========================================= */
 .time-section {
   grid-area: time;
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: var(--space-4, 16px);
-  flex-wrap: wrap;
+  width: 100%;
   min-width: 0;
+}
+
+/* Each side holds Date + Time. ≥1024: same row, aligned */
+.time-side {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;          /* both date and time groups bottom-align */
+  gap: var(--space-3, 12px);
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.time-side .time-group {
+  min-width: 0;
+}
+
+.time-side .time-group:first-child {
+  flex: 1 1 140px;                /* date group takes remaining width */
+}
+
+.time-side .time-group:last-child {
+  flex: 0 1 auto;                 /* time group keeps intrinsic width */
 }
 
 .time-group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2, 8px);
+  justify-content: flex-end;
+  gap: var(--space-1, 4px);
   min-width: 0;
-  flex: 1 1 180px;
 }
 
 .time-group label {
   font-size: var(--fs-xs, 0.75rem);
+  line-height: 1;                 /* consistent label height for date + time */
+  margin: 0;
   text-transform: uppercase;
   color: var(--ink-secondary, #5c4e44);
   font-weight: 700;
@@ -105,24 +132,31 @@
   gap: var(--space-1, 4px);
   flex-wrap: nowrap;
   min-width: 0;
+  width: 100%;
+  height: 36px;                   /* same height as date-input */
 }
 
-/* New 5-minute step <select> controls */
+/* 5-minute step <select> controls */
 .time-select {
   appearance: none;
   -webkit-appearance: none;
-  padding: var(--space-2, 8px) var(--space-2, 8px);
+  height: 36px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 6px;
   border: var(--border-width-default, 1px) solid var(--line-subtle, #d6ccc2);
   border-radius: var(--radius-md, 8px);
   font-family: inherit;
   font-size: var(--fs-md, 0.95rem);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 34px;
   background-color: var(--surface-inset, #f8f5f1);
   color: var(--ink-heading, #2b1d12);
   box-shadow: var(--shadow-xs, none);
   cursor: pointer;
-  min-width: 48px;
+  min-width: 44px;
+  max-width: 100%;
+  box-sizing: border-box;
   text-align: center;
   text-align-last: center;
   transition:
@@ -132,7 +166,7 @@
 }
 
 .time-select:hover {
-  border-width: var(--border-width-highlight, 1.5px);
+  border-color: var(--line-strong, #b8aa9a);
 }
 
 .time-select:focus {
@@ -144,41 +178,104 @@
 }
 
 .time-select-meridiem {
-  min-width: 58px;
+  min-width: 54px;
 }
 
 .time-colon {
   font-weight: 700;
   font-size: var(--fs-md, 0.95rem);
   color: var(--ink-heading, #2b1d12);
+  flex: 0 0 auto;
+  height: 36px;
+  line-height: 36px;
+  display: inline-flex;
+  align-items: center;
 }
 
-/* Date input directly below the time selects inside the same group */
+/* Native <input type="time"> styling if used */
+.time-inputs input[type='time'] {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 36px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 8px;
+  border: var(--border-width-default, 1px) solid var(--line-subtle, #d6ccc2);
+  border-radius: var(--radius-md, 8px);
+  font-family: inherit;
+  font-size: var(--fs-md, 0.95rem);
+  font-weight: 600;
+  line-height: 34px;
+  background-color: var(--surface-inset, #f8f5f1);
+  color: var(--ink-heading, #2b1d12);
+  box-shadow: var(--shadow-xs, none);
+  cursor: pointer;
+  min-width: 0;
+  box-sizing: border-box;
+  transition:
+    border-color var(--dur-fast, 0.15s) var(--ease-out, ease-out),
+    background-color var(--dur-fast, 0.15s) var(--ease-out, ease-out),
+    box-shadow var(--dur-fast, 0.15s) var(--ease-out, ease-out);
+}
+
+.time-inputs input[type='time']:focus {
+  outline: none;
+  background-color: #ffffff;
+  color: #2b1d12;
+  border-color: var(--accent, #432613);
+  box-shadow: 0 0 0 3px var(--accent-bg, rgba(67, 38, 19, 0.12));
+}
+
+/* Date input — same 36px height & box model as time selects; fixes iOS Safari width */
 .date-input {
-  padding: 6px 8px;
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 36px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 8px;
   border: 1px solid var(--line-subtle, #d6ccc2);
-  border-radius: 6px;
+  border-radius: var(--radius-md, 8px);
   background: var(--surface-card, #ffffff);
   color: var(--ink-heading, #2b1d12);
-  font-size: 0.9rem;
-  min-height: 36px;
+  font-family: inherit;
+  font-size: var(--fs-md, 0.95rem);
+  font-weight: 600;
+  line-height: 34px;
   box-sizing: border-box;
-  width: 100%;
+  display: block;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
+/* Arrow between START and END — aligned to control row (36px) */
 .time-arrow {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-end;           /* sits on same baseline as inputs */
   font-size: var(--fs-xl, 1.15rem);
   color: var(--ink-muted, #7c6f64);
-  align-self: flex-end;
-  padding-bottom: var(--space-3, 10px);
+  pointer-events: none;
+  padding: 0;
+  margin: 0;
 }
 
+/* =========================================
+   TYPE SELECT & META
+   ========================================= */
 .type-select {
   grid-area: type;
   width: 100%;
   min-width: 0;
-  padding: var(--space-3, 10px) var(--space-4, 14px);
-  border: var(--border-width-default) solid var(--line-subtle, #d6ccc2);
+  height: 40px;
+  padding: 0 var(--space-4, 14px);
+  border: var(--border-width-default, 1px) solid var(--line-subtle, #d6ccc2);
   border-radius: var(--radius-md, 8px);
   font-family: inherit;
   font-size: var(--fs-lg, 1rem);
@@ -195,7 +292,7 @@
 
 .type-select:hover,
 .type-select:focus {
-  border-width: var(--border-width-highlight);
+  border-color: var(--line-strong, #b8aa9a);
 }
 
 .type-select:focus {
@@ -271,7 +368,7 @@
 
 .task-textarea:hover,
 .task-textarea:focus {
-  border-width: var(--border-width-highlight);
+  border-color: var(--line-strong, #b8aa9a);
 }
 
 .task-textarea:focus {
@@ -300,7 +397,7 @@
   width: 20px;
   height: 20px;
   border-radius: var(--radius-xs, 4px);
-  border: var(--checkbox-border-width-default) solid var(--line-strong, #8c7e73);
+  border: var(--checkbox-border-width-default, 1.5px) solid var(--line-strong, #8c7e73);
   background: var(--surface-card, #ffffff);
   color: var(--ink-secondary, #5c4e44);
   transition:
@@ -328,12 +425,31 @@
 /* =========================================
    RESPONSIVE BREAKPOINTS
    ========================================= */
+/* < 1024px → Date and Time stack vertically inside each side,
+   but START / END sides remain side-by-side → keep arrow horizontal */
+@media (max-width: 1023px) {
+  .time-side {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2, 8px);
+  }
 
+  .time-side .time-group:first-child,
+  .time-side .time-group:last-child {
+    flex: 1 1 auto;
+    width: 100%;
+  }
 
- 
+  .time-arrow {
+    align-self: flex-end;      /* stay aligned with the time/date row, not rotated */
+    height: 36px;
+    width: 24px;
+    transform: none;           /* ✅ keep horizontal arrow */
+  }
+}
 
-/* Portrait / Narrow 1-Column Layout */
-@media (max-width: 480px) {
+/* < 1100px → single-column drawer layout */
+@media (max-width: 1100px) {
   .command-bar-content {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
@@ -352,24 +468,33 @@
   .task-textarea {
     min-height: 110px;
   }
+}
 
+
+/* ≤ 480px → START / END sides stack full-width → rotate arrow to ↓ */
+@media (max-width: 480px) {
   .time-section {
     flex-direction: column;
     align-items: stretch;
+    gap: 8px;
+  }
+
+  .time-side {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .time-side .time-inputs {
+    width: 100%;
+    flex-wrap: nowrap;
   }
 
   .time-arrow {
     align-self: center;
-    padding-bottom: 0;
-    transform: rotate(90deg);
-  }
-
-  .time-group {
-    flex: 1 1 auto;
-    width: 100%;
-  }
-
-  .time-inputs {
-    flex-wrap: wrap;
+    width: auto;
+    height: auto;
+    padding: 0;
+    transform: rotate(90deg);  /* ↓ only when sides are stacked */
   }
 }

@@ -42,7 +42,7 @@ const TimeSelect: React.FC<TimeSelectProps> = ({ idPrefix, value, onChange, labe
   const hour24 = value.getHours();
   const isPm = hour24 >= 12;
   const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
-  const minute = (Math.round(value.getMinutes() / 5) * 5) % 60;
+  const minute = Math.round(value.getMinutes() / 5) * 5 % 60;
 
   const update = (h12: number, min: number, pm: boolean) => {
     const next = new Date(value);
@@ -54,9 +54,9 @@ const TimeSelect: React.FC<TimeSelectProps> = ({ idPrefix, value, onChange, labe
   };
 
   return (
-    <>
+    <div className="time-group">
       <label htmlFor={`${idPrefix}-hour`}>{label}</label>
-      <div className="time-inputs">
+      <div className="time-inputs time-select-row">
         <select
           id={`${idPrefix}-hour`}
           className="time-select"
@@ -90,7 +90,7 @@ const TimeSelect: React.FC<TimeSelectProps> = ({ idPrefix, value, onChange, labe
           <option value="PM">PM</option>
         </select>
       </div>
-    </>
+    </div>
   );
 };
 
@@ -292,40 +292,45 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
             onSubmit={handleSubmit}
             onClick={(e) => e.stopPropagation()}
           >
+            {/* START / END section: each side is a stacked Date + Time block */}
             <div className="time-section">
-              {/* Start: time selects + date input grouped together */}
-              <div className="time-group">
+              <div className="time-side">
+                <div className="time-group">
+                  <label htmlFor="task-start-date">Start</label>
+                  <input
+                    id="task-start-date"
+                    type="date"
+                    className="date-input"
+                    value={toDateStr(startDateTime)}
+                    onChange={handleStartDateChange}
+                  />
+                </div>
                 <TimeSelect
                   idPrefix="task-start"
-                  label="Start"
+                  label="Start Time"
                   value={startDateTime}
                   onChange={setStartDateTime}
                 />
-                <input
-                  type="date"
-                  aria-label="Start date"
-                  className="date-input"
-                  value={toDateStr(startDateTime)}
-                  onChange={handleStartDateChange}
-                />
               </div>
 
-              <span className="time-arrow">➔</span>
+              <span className="time-arrow" aria-hidden="true">➔</span>
 
-              {/* End: time selects + date input grouped together */}
-              <div className="time-group">
+              <div className="time-side">
+                <div className="time-group">
+                  <label htmlFor="task-end-date">End</label>
+                  <input
+                    id="task-end-date"
+                    type="date"
+                    className="date-input"
+                    value={toDateStr(endDateTime)}
+                    onChange={handleEndDateChange}
+                  />
+                </div>
                 <TimeSelect
                   idPrefix="task-end"
-                  label="End"
+                  label="End Time"
                   value={endDateTime}
                   onChange={setEndDateTime}
-                />
-                <input
-                  type="date"
-                  aria-label="End date"
-                  className="date-input"
-                  value={toDateStr(endDateTime)}
-                  onChange={handleEndDateChange}
                 />
               </div>
             </div>
