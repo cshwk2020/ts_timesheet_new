@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { type RootState } from '../reducers';
 import { ErrorMessages } from '../constants/errorMessages';
 import { getErrorMessage } from '../utils/errorHandler';
- 
+
 import { checkTaskOverlap, formatLocalDateTime } from '../utils/dateUtils';
 import { StarRating } from './StarRating';
 import { createTaskAsync, updateTaskAsync, deleteTaskAsync } from '../actions/taskThunks';
@@ -28,6 +28,73 @@ interface TaskCommandBarProps {
   editingTask: Task | null;
 }
 
+const HOURS_12 = Array.from({ length: 12 }, (_, i) => i + 1); // 1..12
+const MINUTES_5 = Array.from({ length: 12 }, (_, i) => i * 5); // 0,5,10..55
+
+interface TimeSelectProps {
+  idPrefix: string;
+  value: Date;
+  onChange: (d: Date) => void;
+  label: string;
+}
+
+const TimeSelect: React.FC<TimeSelectProps> = ({ idPrefix, value, onChange, label }) => {
+  const hour24 = value.getHours();
+  const isPm = hour24 >= 12;
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+  // Snap existing minutes to nearest 5-min step for display
+  const minute = Math.round(value.getMinutes() / 5) * 5 % 60;
+
+  const update = (h12: number, min: number, pm: boolean) => {
+    const next = new Date(value);
+    const h24 = pm
+      ? (h12 === 12 ? 12 : h12 + 12)
+      : (h12 === 12 ? 0 : h12);
+    next.setHours(h24, min, 0, 0);
+    onChange(next);
+  };
+
+  return (
+    <div className="time-group">
+      <label htmlFor={`${idPrefix}-hour`}>{label}</label>
+      <div className="time-inputs time-select-row">
+        <select
+          id={`${idPrefix}-hour`}
+          className="time-select"
+          value={hour12}
+          onChange={(e) => update(Number(e.target.value), minute, isPm)}
+        >
+          {HOURS_12.map((h) => (
+            <option key={h} value={h}>{h}</option>
+          ))}
+        </select>
+        <span className="time-colon">:</span>
+        <select
+          aria-label={`${label} minute`}
+          className="time-select"
+          value={minute}
+          onChange={(e) => update(hour12, Number(e.target.value), isPm)}
+        >
+          {MINUTES_5.map((m) => (
+            <option key={m} value={m}>
+              {String(m).padStart(2, '0')}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label={`${label} meridiem`}
+          className="time-select time-select-meridiem"
+          value={isPm ? 'PM' : 'AM'}
+          onChange={(e) => update(hour12, minute, e.target.value === 'PM')}
+        >
+          <option value="AM">AM</option>
+          <option value="PM">PM</option>
+        </select>
+      </div>
+    </div>
+  );
+};
+
 export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
   isOpen,
   onClose,
@@ -46,8 +113,6 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
   const [isDone, setIsDone] = useState(false);
   const [startDateTime, setStartDateTime] = useState<Date>(new Date());
   const [endDateTime, setEndDateTime] = useState<Date>(new Date());
-  const [startTimeStr, setStartTimeStr] = useState('');
-  const [endTimeStr, setEndTimeStr] = useState('');
   const [difficulty, setDifficulty] = useState<number>(0);
 
   const { loadingContext } = useSelector((state: RootState) => state.ui);
@@ -59,9 +124,6 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
     if (editingTask && editingTask.task_type_id === t.id) return true;
     return false;
   });
-
-  const toTimeStr = (d: Date) =>
-    `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
   const toDateStr = (d: Date) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
@@ -76,8 +138,6 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
       const end = new Date(editingTask.to_timestamp);
       setStartDateTime(start);
       setEndDateTime(end);
-      setStartTimeStr(toTimeStr(start));
-      setEndTimeStr(toTimeStr(end));
       setDetails(editingTask.task_details);
       setTypeId(editingTask.task_type_id);
       setIsDone(editingTask.status === 'done');
@@ -101,8 +161,6 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
 
       setStartDateTime(start);
       setEndDateTime(end);
-      setStartTimeStr(toTimeStr(start));
-      setEndTimeStr(toTimeStr(end));
       setDetails('');
 
       const isPast = start.getTime() < new Date().getTime();
@@ -114,24 +172,6 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, editingTask, selectedDate, selectedHour]);
-
-  const handleStartTimeChange = (timeStr: string) => {
-    setStartTimeStr(timeStr);
-    const [hours, minutes] = timeStr.split(':').map(Number);
-    if (isNaN(hours) || isNaN(minutes)) return;
-    const newStart = new Date(startDateTime);
-    newStart.setHours(hours, minutes);
-    setStartDateTime(newStart);
-  };
-
-  const handleEndTimeChange = (timeStr: string) => {
-    setEndTimeStr(timeStr);
-    const [hours, minutes] = timeStr.split(':').map(Number);
-    if (isNaN(hours) || isNaN(minutes)) return;
-    const newEnd = new Date(endDateTime);
-    newEnd.setHours(hours, minutes);
-    setEndDateTime(newEnd);
-  };
 
   const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.value) return;
@@ -174,6 +214,12 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
 
     if (isSaving) return;
     if (!details.trim() || !typeId) return;
+
+    // Guard against reversed time range (end <= start)
+    if (endDateTime.getTime() <= startDateTime.getTime()) {
+      dispatch(setError('End time must be after start time.'));
+      return;
+    }
 
     const { hasOverlap, conflictingTask } = checkTaskOverlap(
       startDateTime,
@@ -250,44 +296,46 @@ export const TaskCommandBar: React.FC<TaskCommandBarProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="time-section">
+              <TimeSelect
+                idPrefix="task-start"
+                label="Start"
+                value={startDateTime}
+                onChange={setStartDateTime}
+              />
+
+              <span className="time-arrow">➔</span>
+
+              <TimeSelect
+                idPrefix="task-end"
+                label="End"
+                value={endDateTime}
+                onChange={setEndDateTime}
+              />
+            </div>
+
+            <div className="date-section">
               <div className="time-group">
-                <label htmlFor="task-start-time">Start</label>
-                <div className="time-inputs">
-                  <input
-                    id="task-start-time"
-                    type="time"
-                    value={startTimeStr}
-                    onChange={(e) => handleStartTimeChange(e.target.value)}
-                    required
-                  />
-                  <input
-                    type="date"
-                    className="date-input"
-                    value={toDateStr(startDateTime)}
-                    onChange={handleStartDateChange}
-                  />
-                </div>
+                <label htmlFor="task-start-date">Start Date</label>
+                <input
+                  id="task-start-date"
+                  type="date"
+                  className="date-input"
+                  value={toDateStr(startDateTime)}
+                  onChange={handleStartDateChange}
+                />
               </div>
 
               <span className="time-arrow">➔</span>
 
               <div className="time-group">
-                <label htmlFor="task-end-time">End</label>
-                <div className="time-inputs">
-                  <input
-                    id="task-end-time"
-                    type="time"
-                    value={endTimeStr}
-                    onChange={(e) => handleEndTimeChange(e.target.value)}
-                    required
-                  />
-                  <input
-                    type="date"
-                    className="date-input"
-                    value={toDateStr(endDateTime)}
-                    onChange={handleEndDateChange}
-                  />
-                </div>
+                <label htmlFor="task-end-date">End Date</label>
+                <input
+                  id="task-end-date"
+                  type="date"
+                  className="date-input"
+                  value={toDateStr(endDateTime)}
+                  onChange={handleEndDateChange}
+                />
               </div>
             </div>
 
