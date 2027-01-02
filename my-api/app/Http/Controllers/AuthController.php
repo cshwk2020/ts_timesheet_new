@@ -33,8 +33,12 @@ class AuthController extends Controller
         // Purge expired sessions to limit retention of IP / user-agent records
         CurrentUserSession::where('expire_datetime', '<=', now())->delete();
 
+        // ✅ Revoke all previous sessions for this user so only the newly issued
+        // token is valid immediately after login. This prevents stale in-flight
+        // requests carrying yesterday's token from racing with the new session.
+        CurrentUserSession::where('user_id', $user->user_id)->delete();
+
         // TTL Resolution (clamped to 1-24 hours)
-        //$defaultTtl = (int) config('services.jwt_default_ttl_hours', 12);
         $defaultTtl = (int) config('services.jwt.ttl', 12);
 
         $ttl = $user->jwt_ttl_hours ?? $defaultTtl;
